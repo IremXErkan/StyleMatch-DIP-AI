@@ -39,7 +39,7 @@ _CSS = f"""
 <style>
 /* 1. Content width */
 [data-testid="stMainBlockContainer"] {{
-  max-width: 1200px; padding-top: 2.5rem; padding-bottom: 4rem;
+  max-width: 1200px; padding-top: 5rem; padding-bottom: 4rem;   /* 5rem clears the top nav */
 }}
 
 /* 2. Cards */
