@@ -1,0 +1,12 @@
+numpy
+opencv-python
+scikit-image
+scikit-learn
+matplotlib
+pandas
+Pillow
+torch
+torchvision
+rembg
+streamlit
+pytest

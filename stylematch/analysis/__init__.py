@@ -1,0 +1,1 @@
+"""Renk ve doku analizi."""
