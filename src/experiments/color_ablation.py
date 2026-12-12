@@ -25,7 +25,8 @@ Outputs (deterministic for a given --seed):
     reports/tables/color_ablation_summary.csv and .md
     reports/figures/color_ablation_bars.png
     reports/figures/color_ablation_conditions.png
-    reports/figures/color_ablation_swatches.png
+    reports/figures/color_ablation_swatches.png          (main slide, --swatch-item)
+    reports/figures/color_ablation_swatches_<item>.png   (one per --extra-swatch-items)
 """
 
 from __future__ import annotations
@@ -425,7 +426,8 @@ def swatches_figure(data: dict, columns: list[tuple[str, CorrectionConfig]], seg
                  fontsize=15, fontweight="semibold")
     fig.text(0.01, 1 - 0.78 / fig_h,
              f"{garment.replace('_', ' ')} on {background}, {data['paper']}. ΔE00 to the "
-             "reference color: green = same name and ΔE ≤ 5, terracotta = clearly different.",
+             "reference color: green = same name and ΔE ≤ 5, terracotta = clearly different. "
+             "Sheet outline: terracotta = used, amber = overexposed (not used).",
              fontsize=10, color=palette.TEXT_SECONDARY, va="top")
     fig.savefig(out, dpi=200)
     plt.close(fig)
@@ -466,7 +468,10 @@ def main():
     parser.add_argument("--k", type=int, default=4, help="number of dominant colors")
     parser.add_argument("--paper", default="both", choices=["both", "with", "without"],
                         help="synthetic scenes with/without a sheet of white paper")
-    parser.add_argument("--swatch-item", default="solid_red__gray",
+    parser.add_argument("--extra-swatch-items", nargs="*", default=["solid_red__gray"],
+                        help="more swatch figures, saved as "
+                             "color_ablation_swatches_<item>.png")
+    parser.add_argument("--swatch-item", default="solid_red__wood",
                         help="item id (or its prefix) for the swatches figure; "
                              "the scene with paper is used when there is one")
     parser.add_argument("--seed", type=int, default=42)
@@ -535,12 +540,19 @@ def main():
     bars_figure(summary, mode, paper, n_conditions, out / "figures/color_ablation_bars.png")
     conditions_figure(raw, summary, mode, paper, out / "figures/color_ablation_conditions.png")
     candidates = [s for s in sets if s["paper"] == paper] or sets
-    match = [s for s in candidates if s["item"] == args.swatch_item] or \
-            [s for s in candidates if s["item"].startswith(args.swatch_item)] or candidates[:1]
-    data = match[0]
-    swatches_figure(data, swatch_columns(by_bg, mode, data["background"], paper),
-                    args.seg_method, mode, args.seed, args.k,
-                    out / "figures/color_ablation_swatches.png")
+
+    def find(item_id: str) -> dict:
+        match = [s for s in candidates if s["item"] == item_id] or \
+                [s for s in candidates if s["item"].startswith(item_id)] or candidates[:1]
+        return match[0]
+
+    swatch_files = [(args.swatch_item, "color_ablation_swatches.png")]
+    swatch_files += [(item, f"color_ablation_swatches_{item.replace('__', '_')}.png")
+                     for item in args.extra_swatch_items if item != args.swatch_item]
+    for item_id, name in swatch_files:
+        data = find(item_id)
+        swatches_figure(data, swatch_columns(by_bg, mode, data["background"], paper),
+                        args.seg_method, mode, args.seed, args.k, out / "figures" / name)
 
     for p in papers_present:
         sub = select(summary, mode, p)
