@@ -50,7 +50,8 @@ from stylematch.analysis.color import dominant_colors  # noqa: E402
 from stylematch.conditions import all_lighting_conditions  # noqa: E402
 from stylematch.evaluation.color_ablation import (BASELINE, JND_DELTA_E,  # noqa: E402
                                                   MASK_MODES, PAPER_LEVELS,
-                                                  CorrectionConfig,
+                                                  WHITE_BALANCE_ORDER, CorrectionConfig,
+                                                  config_grid,
                                                   condition_breakdown, config_from_row,
                                                   evaluate_item, nearest_delta_e, select,
                                                   summarize, summary_markdown)
@@ -199,8 +200,9 @@ def _evaluate(task: tuple[dict, dict]) -> list[dict]:
 
 
 def run(sets: list[dict], modes: list[str], seg_method: str, k: int, seed: int,
-        jobs: int) -> pd.DataFrame:
-    tasks = [(data, {"mask_mode": mode, "seg_method": seg_method, "k": k, "seed": seed})
+        jobs: int, configs: list[CorrectionConfig] | None = None) -> pd.DataFrame:
+    tasks = [(data, {"mask_mode": mode, "seg_method": seg_method, "k": k, "seed": seed,
+                     "configs": configs})
              for mode in modes for data in sets]
     if jobs > 1:
         with ProcessPoolExecutor(max_workers=jobs) as pool:
@@ -213,6 +215,25 @@ def run(sets: list[dict], modes: list[str], seg_method: str, k: int, seed: int,
 # ---------------------------------------------------------------------------
 # Figures
 # ---------------------------------------------------------------------------
+
+_SCENE_KEYS = ["source", "item", "background", "paper", "mask_mode", "condition"]
+
+
+def update_raw(old: pd.DataFrame, new: pd.DataFrame, white_balance: str) -> pd.DataFrame:
+    """Replace the rows of one white-balance method by a fresh run of it.
+
+    Configurations of other methods do not use the sheet, so their results
+    cannot change; only the per-scene sheet columns are refreshed for them
+    from the new rows.
+    """
+    kept = old[old["white_balance"] != white_balance].drop(
+        columns=["patch_detected", "patch_usable"], errors="ignore")
+    sheet = new[_SCENE_KEYS + ["patch_detected", "patch_usable"]].drop_duplicates(_SCENE_KEYS)
+    kept = kept.merge(sheet, on=_SCENE_KEYS, how="left", validate="many_to_one")
+    if kept["patch_usable"].isna().any():
+        raise ValueError("The new run does not cover every scene of the saved results")
+    return pd.concat([kept, new], ignore_index=True)[new.columns]
+
 
 def _style():
     import matplotlib
@@ -331,7 +352,8 @@ def swatches_figure(data: dict, columns: list[tuple[str, CorrectionConfig]], seg
     """Rows = conditions; one column per (title, config): corrected scene + main color.
 
     The whole corrected scene is shown so the effect on the background is
-    visible too; for the reference patch the detected sheet is outlined.
+    visible too; for the reference patch the detected sheet is outlined (terracotta when
+    used, the warning color when overexposed and therefore not used).
     """
     plt = _style()
     images, reference = data["images"], data["reference"]
@@ -351,10 +373,12 @@ def swatches_figure(data: dict, columns: list[tuple[str, CorrectionConfig]], seg
             corrected = cv2.cvtColor(cfg.apply(img, mask), cv2.COLOR_BGR2RGB)
             if cfg.white_balance == "reference_patch":
                 patch = detect_reference_patch(img, mask)
-                if patch is not None:
+                if patch is not None:       # terracotta if used, warning color if overexposed
+                    color = palette.ACCENT if patch.usable else palette.WARNING
+                    rgb = tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
                     corrected = corrected.copy()
                     cv2.polylines(corrected, [patch.corners.reshape(-1, 1, 2)], True,
-                                  (194, 85, 59), max(2, img.shape[0] // 80))
+                                  rgb, max(2, img.shape[0] // 80))
             colors = dominant_colors(cfg.apply(img, mask), mask, k=k, seed=seed)
             cells.append((corrected, colors[0], nearest_delta_e(ref.lab, colors)))
         rows.append((cond, cells))
@@ -449,6 +473,10 @@ def main():
     parser.add_argument("--out", default="reports/")
     parser.add_argument("--figures-only", action="store_true",
                         help="redraw tables and figures from the saved raw CSV")
+    parser.add_argument("--only-white-balance", choices=WHITE_BALANCE_ORDER,
+                        help="rerun only the configurations of this white-balance method "
+                             "and replace their rows in the saved raw CSV "
+                             "(e.g. reference_patch after a detector change)")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")  # ΔE in the output on Windows consoles
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
@@ -477,7 +505,16 @@ def main():
         log.info("Evaluating %d garment sets x %d mask mode(s) with %d jobs",
                  len(sets), len(modes), args.jobs)
         start = time.perf_counter()
-        raw = run(sets, modes, args.seg_method, args.k, args.seed, args.jobs)
+        if args.only_white_balance:
+            old = pd.read_csv(out / "tables/color_ablation_raw.csv", keep_default_na=False,
+                              na_values=[""])
+            configs = [c for c in config_grid() if c.white_balance == args.only_white_balance]
+            log.info("Rerunning %d %s configurations only", len(configs),
+                     args.only_white_balance)
+            new = run(sets, modes, args.seg_method, args.k, args.seed, args.jobs, configs)
+            raw = update_raw(old, new, args.only_white_balance)
+        else:
+            raw = run(sets, modes, args.seg_method, args.k, args.seed, args.jobs)
         log.info("Done in %.0f s", time.perf_counter() - start)
 
     (out / "tables").mkdir(parents=True, exist_ok=True)

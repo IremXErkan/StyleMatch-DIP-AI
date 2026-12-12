@@ -152,3 +152,44 @@ def test_condition_breakdown_shape(synthetic_raw):
     table = condition_breakdown(synthetic_raw, "reference")
     assert table.shape == (7, N_CONFIGS)
     assert table.loc["original", BASELINE.label] == pytest.approx(0.0)
+
+
+def test_overexposed_sheet_is_detected_but_not_used():
+    from stylematch.conditions import change_exposure_gain
+    from stylematch.evaluation.color_ablation import sheet_status_markdown
+    img, _ = synthetic_garments(size=96, garments=("solid_red",), backgrounds=("wood",),
+                                paper=True)["solid_red__wood"]
+    images = {"original": img, "bright_gain": change_exposure_gain(img, 1.8)}
+    raw = pd.DataFrame(evaluate_item("solid_red__wood", images, mask_mode="reference",
+                                     configs=[BASELINE, REFERENCE_PATCH], background="wood",
+                                     paper="with paper"))
+    bright = raw[raw["condition"] == "bright_gain"].set_index("config")
+    assert bright["patch_detected"].all() and not bright["patch_usable"].any()
+    # Not usable: the reference patch falls back to no white balance.
+    assert bright.loc[REFERENCE_PATCH.label, "delta_e_ref"] == pytest.approx(
+        bright.loc[BASELINE.label, "delta_e_ref"])
+    table = "\n".join(sheet_status_markdown(raw, "reference"))
+    assert "| bright_gain | 0% | 100% | 0% |" in table
+    assert "| original | 100% | 0% | 0% |" in table
+
+
+def test_update_raw_replaces_one_method_and_refreshes_sheet_columns(paper_raw):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+    from color_ablation import update_raw
+
+    old = paper_raw.copy()
+    old.loc[old["white_balance"] == "reference_patch", "delta_e_ref"] = 99.0
+    old["patch_usable"] = False                                       # stale flags
+    new = paper_raw[paper_raw["white_balance"] == "reference_patch"]
+    merged = update_raw(old, new, "reference_patch")
+    assert len(merged) == len(paper_raw) and list(merged.columns) == list(paper_raw.columns)
+    assert (merged["delta_e_ref"] != 99.0).all()
+    assert merged["patch_usable"].all()
+    key = ["item", "config", "condition"]
+    pd.testing.assert_frame_equal(
+        merged.sort_values(key).reset_index(drop=True),
+        paper_raw.sort_values(key).reset_index(drop=True), check_dtype=False)
+    with pytest.raises(ValueError):
+        update_raw(old, new[new["item"] != new["item"].iloc[0]], "reference_patch")

@@ -187,7 +187,9 @@ def evaluate_item(item_id: str, images: dict[str, np.ndarray], reference: str = 
     ``images`` maps condition name to BGR image and must contain ``reference``.
     ``background`` (e.g. ``"wood"``) and ``paper`` (``"with paper"`` or
     ``"without paper"``) are labels stored with every row; ``patch_detected``
-    records whether a white sheet was found in that condition.
+    records whether a white sheet was found in that condition and
+    ``patch_usable`` whether it was not overexposed (the reference patch is
+    only used when it is usable).
     Returns one row (dict) per configuration x condition.
     """
     if mask_mode not in MASK_MODES:
@@ -210,8 +212,9 @@ def evaluate_item(item_id: str, images: dict[str, np.ndarray], reference: str = 
         else:
             masks[cond] = _segment(img, seg_method, seed)
 
-    detected = {cond: detect_reference_patch(img, masks[cond]) is not None
-                for cond, img in images.items()}
+    patches = {cond: detect_reference_patch(img, masks[cond]) for cond, img in images.items()}
+    detected = {cond: p is not None for cond, p in patches.items()}
+    usable = {cond: p is not None and p.usable for cond, p in patches.items()}
     rows = []
     for cfg in configs:
         colors = {cond: dominant_colors(cfg.apply(img, masks[cond]), masks[cond],
@@ -235,6 +238,7 @@ def evaluate_item(item_id: str, images: dict[str, np.ndarray], reference: str = 
                 "condition": cond,
                 "is_reference": cond == reference,
                 "patch_detected": detected[cond],
+                "patch_usable": usable[cond],
                 "ref_name": ref.name,
                 "ref_hex": ref.hex,
                 "main_name": main.name if main else "",
@@ -373,6 +377,37 @@ LIMITATION_NOTE = (
     "clipping to white. `dim_gain` (x0.4) and `bright_gain` (x1.8) model that and are "
     "reported separately below; real photos are the final test."
 )
+
+SHEET_NOTE = (
+    "**Overexposed sheet.** A detected sheet is not used when more than 20% of its "
+    "interior pixels are clipped in all three channels (>= 250): it no longer records the "
+    "color of the light, so the reference patch falls back to no white balance, as when "
+    "no sheet is found. Share of scenes with paper per condition:"
+)
+
+
+def sheet_status_markdown(raw: pd.DataFrame, mask_mode: str) -> list[str]:
+    """Share of scenes with paper where the sheet was usable, overexposed or not found."""
+    sub = raw[(raw["mask_mode"] == mask_mode) & (raw["paper"] == "with paper")
+              & raw["is_baseline"]]
+    if sub.empty or "patch_usable" not in sub:
+        return []
+    detected = sub["patch_detected"].astype(bool)
+    usable = sub["patch_usable"].astype(bool)
+    status = pd.Series("not found", index=sub.index)
+    status[detected & usable] = "usable"
+    status[detected & ~usable] = "overexposed"
+    order = list(dict.fromkeys(sub["condition"]))
+    table = (pd.crosstab(sub["condition"], status, normalize="index")
+             .reindex(index=order, columns=["usable", "overexposed", "not found"],
+                      fill_value=0.0))
+    lines = [SHEET_NOTE, "", "| Condition | usable | overexposed | not found |",
+             "|---|---:|---:|---:|"]
+    for cond, r in table.iterrows():
+        lines.append(f"| {cond} | {r['usable']:.0%} | {r['overexposed']:.0%} | "
+                     f"{r['not found']:.0%} |")
+    return lines
+
 
 CONDITION_GROUPS = {
     "Color casts": ("warm", "fluorescent", "cool"),
@@ -528,6 +563,9 @@ def summary_markdown(summary: pd.DataFrame, by_background: pd.DataFrame | None =
             out += [f"### By type of lighting change ({mode} masks, {paper}): mean ΔE00", ""]
             out += condition_group_markdown(
                 condition_group_table(raw, summary, mode, paper)) + [""]
+    if raw is not None:
+        sheet_lines = sheet_status_markdown(raw, summary["mask_mode"].iloc[0])
+        out += sheet_lines + ([""] if sheet_lines else [])
     for mode in summary["mask_mode"].unique():
         out += [f"### {titles.get(mode, mode)}", ""]
         for paper in summary[summary["mask_mode"] == mode]["paper"].unique():
