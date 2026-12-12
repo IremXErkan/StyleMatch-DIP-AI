@@ -60,7 +60,7 @@ from stylematch.synthetic import BACKGROUND_COLORS, split_item_id, synthetic_gar
 
 log = logging.getLogger("color_ablation")
 
-APP_DEFAULT = CorrectionConfig("shades_of_gray", True, True, "garment")  # current app default
+APP_DEFAULT = CorrectionConfig("shades_of_gray", True, True, "garment")  # app default before the ablation
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 REAL_LIGHTING = ("daylight", "warm", "fluorescent", "dim")
 
@@ -293,7 +293,7 @@ def conditions_figure(raw: pd.DataFrame, summary: pd.DataFrame, mode: str, paper
     fig, ax = plt.subplots(figsize=(9, 0.27 * len(table) + 1.8))
     vmax = float(np.nanpercentile(table.values, 98))
     im = ax.imshow(table.values, cmap=cmap, vmin=0, vmax=vmax, aspect="auto")
-    ax.set_xticks(range(table.shape[1]), table.columns, fontsize=10)
+    ax.set_xticks(range(table.shape[1]), [c.replace("_", "\n(") + (")" if "_" in c else "") for c in table.columns], fontsize=10)
     ax.xaxis.tick_top()
     ax.set_yticks(range(table.shape[0]), table.index, fontsize=9)
     ax.tick_params(length=0)
@@ -413,7 +413,7 @@ def swatch_columns(summary: pd.DataFrame, mode: str, background: str,
     group = select(summary, mode, paper, background)
     if group.empty:
         group = select(summary, mode, paper)
-    columns = [("No correction", BASELINE), ("Current app default", APP_DEFAULT)]
+    columns = [("No correction", BASELINE), ("Previous app default", APP_DEFAULT)]
     others = group[(group["white_balance"] != "reference_patch") & ~group["is_baseline"]]
     columns.append(("Best other method", config_from_row(others.iloc[0])))
     patch = group[group["white_balance"] == "reference_patch"]

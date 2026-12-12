@@ -414,7 +414,8 @@ def condition_group_markdown(table: pd.DataFrame) -> list[str]:
     lines = ["| Correction | " + " | ".join(groups) + " |", "|---|" + "---:|" * len(groups)]
     for _, r in table.iterrows():
         cells = [f"{r[g]:.2f}" if pd.notna(r.get(g)) else "—" for g in groups]
-        lines.append(f"| {r['row']}<br><sub>{r['config']}</sub> | " + " | ".join(cells) + " |")
+        label = r['row'] if r['row'] == r['config'] else f"{r['row']}<br><sub>{r['config']}</sub>"
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
     return lines
 
 
