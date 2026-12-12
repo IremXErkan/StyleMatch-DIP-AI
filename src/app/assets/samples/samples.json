@@ -1,0 +1,38 @@
+[
+  {
+    "key": "red_tee_warm",
+    "file": "red_tee_warm.jpg",
+    "title": "Red tee, warm lamp",
+    "caption": "Wooden floor, white sheet, tungsten-like light"
+  },
+  {
+    "key": "striped_tee_daylight",
+    "file": "striped_tee_daylight.jpg",
+    "title": "Striped tee, daylight",
+    "caption": "Beige sheet, white paper, neutral light"
+  },
+  {
+    "key": "two_tone_fluorescent",
+    "file": "two_tone_fluorescent.jpg",
+    "title": "Two-tone top, office light",
+    "caption": "Teal fabric, white sheet, fluorescent cast"
+  },
+  {
+    "key": "navy_tee_no_sheet",
+    "file": "navy_tee_no_sheet.jpg",
+    "title": "Navy tee, no sheet",
+    "caption": "Gray wall, cool shade, no white reference"
+  },
+  {
+    "key": "white_tee_dim",
+    "file": "white_tee_dim.jpg",
+    "title": "White tee, dim room",
+    "caption": "Wooden floor, white sheet, low light"
+  },
+  {
+    "key": "black_stripes_shadow",
+    "file": "black_stripes_shadow.jpg",
+    "title": "Black stripes, side shadow",
+    "caption": "Beige sheet, white paper, uneven light"
+  }
+]

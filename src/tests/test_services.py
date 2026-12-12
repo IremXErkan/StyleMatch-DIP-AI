@@ -1,0 +1,256 @@
+"""Tests for the app's service layer (no UI)."""
+
+import io
+import json
+import sys
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+
+import services  # noqa: E402
+from services import ImageError, Settings  # noqa: E402
+from stylematch.analysis.color import DominantColor  # noqa: E402
+from stylematch.conditions import apply_color_cast  # noqa: E402
+from stylematch.evaluation.color_ablation import CorrectionConfig  # noqa: E402
+from stylematch.synthetic import synthetic_garments  # noqa: E402
+
+
+def encode(image_bgr, fmt):
+    buf = io.BytesIO()
+    Image.fromarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)).save(buf, format=fmt)
+    return buf.getvalue()
+
+
+@pytest.fixture(scope="module")
+def scenes():
+    """A red shirt on gray under a warm lamp, with and without the white sheet."""
+    out = {}
+    for paper in (True, False):
+        scene, mask = synthetic_garments(size=240, garments=("solid_red",),
+                                         paper=paper)["solid_red__gray"]
+        out[paper] = (apply_color_cast(scene, "warm"), mask)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Images
+
+@pytest.mark.parametrize("fmt", ["PNG", "JPEG", "WEBP"])
+def test_decode_accepts_jpg_png_webp(fmt):
+    image = np.full((20, 30, 3), (40, 90, 200), np.uint8)
+    decoded = services.decode_image(encode(image, fmt))
+    assert decoded.shape == (20, 30, 3) and decoded.dtype == np.uint8
+    assert np.abs(decoded.astype(int) - image).max() <= 8              # BGR order kept
+
+
+@pytest.mark.parametrize("data, message", [
+    (b"", "empty"),
+    (b"not an image at all", "couldn't read"),
+    (encode(np.zeros((8, 8, 3), np.uint8), "GIF"), "JPG, PNG or WebP"),
+    (encode(np.zeros((8, 8, 3), np.uint8), "BMP"), "JPG, PNG or WebP"),
+])
+def test_decode_rejects_other_files_politely(data, message):
+    with pytest.raises(ImageError, match=message):
+        services.decode_image(data)
+
+
+def test_decode_rejects_large_files(monkeypatch):
+    monkeypatch.setattr(services, "MAX_UPLOAD_MB", 0.001)
+    with pytest.raises(ImageError, match="larger than"):
+        noise = np.random.default_rng(0).integers(0, 255, (64, 64, 3), dtype=np.uint8)
+        services.decode_image(encode(noise, "PNG"))                    # ~12 KB > 1 KB
+
+
+def test_decode_applies_exif_rotation():
+    img = Image.new("RGB", (40, 20))
+    exif = img.getexif()
+    exif[0x0112] = 6                                                    # rotate 90° on display
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", exif=exif)
+    assert services.decode_image(buf.getvalue()).shape[:2] == (40, 20)
+
+
+def test_downscale_keeps_aspect_and_never_upscales():
+    big = np.zeros((1200, 900, 3), np.uint8)
+    assert services.downscale(big).shape[:2] == (512, 384)
+    small = np.zeros((100, 50, 3), np.uint8)
+    assert services.downscale(small) is small
+
+
+def test_crop_and_thumbnail():
+    image = np.full((100, 200, 3), 255, np.uint8)
+    mask = np.zeros((100, 200), np.uint8)
+    mask[40:60, 50:90] = 255
+    crop = services.crop_to_mask(image, mask)
+    assert crop.shape[0] == crop.shape[1] and crop.shape[0] < 60
+    assert services.crop_to_mask(image, np.zeros_like(mask)) is image
+    png = services.thumbnail(image, mask, size=64)
+    assert Image.open(io.BytesIO(png)).size == (64, 64)
+
+
+# ---------------------------------------------------------------------------
+# Settings
+
+def test_default_settings_use_the_white_sheet_without_gamma():
+    settings = Settings()
+    assert settings.is_default
+    assert settings.correction() == CorrectionConfig("reference_patch", False, False, "patch")
+    assert Settings(clahe=True).correction() == CorrectionConfig("reference_patch", False,
+                                                                 True, "patch")
+    assert Settings(white_balance="none").correction().white_balance == "none"
+    assert Settings(white_balance="shades_of_gray", wb_stats="image",
+                    gamma=True).correction() == CorrectionConfig("shades_of_gray", True,
+                                                                 False, "image")
+    assert settings.describe(True) == "White sheet"
+    assert settings.describe(False) == "No white balance"
+    assert Settings(white_balance="gray_world", wb_stats="background",
+                    clahe=True).describe() == "Gray World (background) + CLAHE"
+
+
+def test_unknown_settings_are_rejected():
+    with pytest.raises(ValueError):
+        Settings(white_balance="magic")
+    with pytest.raises(ValueError):
+        Settings(wb_stats="sky")
+
+
+def test_settings_are_hashable_cache_keys():
+    assert hash(Settings()) == hash(Settings())
+    assert len({Settings(), Settings(clahe=True), Settings()}) == 2
+
+
+# ---------------------------------------------------------------------------
+# Colors
+
+def _color(lab, ratio):
+    return DominantColor(bgr=(0, 0, 0), lab=lab, ratio=ratio, name="x")
+
+
+def test_merge_similar_merges_close_shades_only():
+    colors = [_color((50, 60, 40), 0.4), _color((51, 61, 40), 0.3), _color((30, 0, -40), 0.3)]
+    merged = services.merge_similar(colors)
+    assert len(merged) == 2
+    assert merged[0].ratio == pytest.approx(0.7)
+    assert merged[0].lab[0] == pytest.approx((50 * 0.4 + 51 * 0.3) / 0.7)
+    assert merged[0].name == "red" and merged[0].hex.startswith("#")
+    assert services.merge_similar([]) == []
+
+
+# ---------------------------------------------------------------------------
+# Analysis
+
+def test_analysis_with_sheet_balances_the_photo(scenes):
+    image, _ = scenes[True]
+    steps = []
+    result = services.analyze(image, progress=steps.append)
+    assert result.sheet_found and not result.messages
+    assert steps == list(services.STEP_NAMES)
+    assert all(step.ok for step in result.steps) and result.total_ms > 0
+    assert result.main_color.name == "red"
+    # The warm cast is removed: the sheet turns neutral.
+    sheet = result.corrected[result.sheet.mask > 0].astype(float).mean(axis=0)
+    assert np.ptp(sheet) < 6
+    assert result.prediction.is_empty
+    assert result.hsv_hist.shape == (18, 8)
+    assert result.image.shape == result.corrected.shape
+
+
+def test_analysis_without_sheet_skips_white_balance_and_shows_the_tip(scenes):
+    image, _ = scenes[False]
+    result = services.analyze(image)
+    assert not result.sheet_found
+    assert ("tip", services.SHEET_TIP) in result.messages
+    assert np.array_equal(result.corrected, result.image)               # nothing applied
+    assert result.color_shift == pytest.approx(0, abs=1e-6)
+
+
+def test_other_methods_stay_selectable(scenes):
+    image, _ = scenes[True]
+    result = services.analyze(image, Settings(white_balance="gray_world", wb_stats="image"))
+    assert not any(kind == "tip" for kind, _ in result.messages)
+    assert not np.array_equal(result.corrected, result.image)
+
+
+def test_analysis_never_raises_on_odd_images():
+    for image in (np.zeros((40, 40, 3), np.uint8), np.full((3, 500, 3), 200, np.uint8)):
+        result = services.analyze(image)
+        assert isinstance(result, services.Analysis)
+        assert all(kind in {"tip", "info", "error"} for kind, _ in result.messages)
+
+
+def test_failing_step_gives_a_friendly_message(scenes, monkeypatch):
+    def boom(*args, **kwargs):
+        raise RuntimeError("internal detail")
+
+    monkeypatch.setattr(services, "dominant_colors", boom)
+    result = services.analyze(scenes[True][0])
+    errors = [text for kind, text in result.messages if kind == "error"]
+    assert errors and "internal detail" not in errors[0]
+    assert result.colors == [] and result.main_color is None
+
+
+def test_analyze_bytes_is_cached_by_content_and_settings(scenes):
+    data = encode(scenes[True][0], "PNG")
+    assert not services.is_cached(data, Settings(clahe=True))
+    first = services.analyze_bytes(data, Settings(clahe=True))
+    assert services.is_cached(data, Settings(clahe=True))
+    assert services.analyze_bytes(data, Settings(clahe=True)) is first
+    assert not services.is_cached(data, Settings())
+    with pytest.raises(ImageError):
+        services.analyze_bytes(b"junk", Settings())
+
+
+def test_lru_cache_evicts_the_oldest_entry():
+    cache = services.LRUCache(2)
+    cache.put("a", 1)
+    cache.put("b", 2)
+    assert cache.get("a") == 1                                          # a is now recent
+    cache.put("c", 3)
+    assert "b" not in cache and cache.get("a") == 1 and cache.get("c") == 3
+
+
+def test_wardrobe_item_from_analysis(scenes):
+    result = services.analyze(scenes[True][0])
+    item = services.make_wardrobe_item(result, "Red tee")
+    assert item.name == "Red tee" and item.main_color.name == "red"
+    assert item.thumbnail.startswith(b"\x89PNG") and item.category is None
+
+
+# ---------------------------------------------------------------------------
+# Lighting lab and samples
+
+def test_lighting_lab_correction_reduces_the_shift():
+    scene, _ = synthetic_garments(size=240, garments=("solid_red",),
+                                  paper=True)["solid_red__gray"]
+    result = services.lighting_lab(scene)
+    keys = [c.key for c in result.conditions]
+    assert keys[0] == "original" and {"dim_gain", "bright_gain", "warm"} <= set(keys)
+    assert result.reference.name == "red"
+    assert result.mean_shift(corrected=True) < result.mean_shift(corrected=False)
+    warm = next(c for c in result.conditions if c.key == "warm")
+    assert warm.sheet_found and warm.corrected_delta_e < warm.raw_delta_e
+
+
+def test_bundled_samples_load_and_match_their_manifest():
+    samples = services.list_samples()
+    assert 4 <= len(samples) <= 6
+    manifest = json.loads((services.SAMPLES_DIR / "samples.json").read_text("utf-8"))
+    assert [s.key for s in samples] == [e["key"] for e in manifest]
+    for sample in samples:
+        assert sample.title and sample.caption
+        image = services.decode_image(sample.read())
+        assert max(image.shape[:2]) <= 1024
+
+
+def test_samples_missing_manifest_or_files(tmp_path):
+    assert services.list_samples(tmp_path) == []
+    (tmp_path / "samples.json").write_text(json.dumps(
+        [{"key": "a", "title": "A", "file": "missing.jpg"}]), encoding="utf-8")
+    assert services.list_samples(tmp_path) == []
+    (tmp_path / "samples.json").write_text("{broken", encoding="utf-8")
+    assert services.list_samples(tmp_path) == []
