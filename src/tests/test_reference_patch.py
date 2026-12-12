@@ -80,3 +80,24 @@ def test_balance_falls_back_to_no_white_balance(caplog):
         out, patch = reference_patch_balance(img, mask)
     assert patch is None and np.array_equal(out, img)
     assert "No reference patch found" in caplog.text
+
+
+def test_overexposed_sheet_is_found_but_not_used(caplog):
+    from stylematch.conditions import change_exposure_gain
+    img, mask = synthetic_garments(size=120, backgrounds=("wood",), paper=True,
+                                   garments=("solid_red",))["solid_red__wood"]
+    bright = change_exposure_gain(img, 1.8)
+    patch = detect_reference_patch(bright, mask)
+    assert patch is not None and patch.status == "overexposed" and not patch.usable
+    with caplog.at_level(logging.INFO):
+        out, returned = reference_patch_balance(bright, mask)
+    assert returned is not None and not returned.usable and np.array_equal(out, bright)
+    assert "overexposed" in caplog.text
+
+
+@pytest.mark.parametrize("cast", ["warm", "cool", "fluorescent"])
+def test_color_cast_alone_does_not_count_as_overexposed(cast):
+    img, mask = synthetic_garments(size=120, backgrounds=("gray",), paper=True,
+                                   garments=("solid_red",))["solid_red__gray"]
+    patch = detect_reference_patch(apply_color_cast(img, cast), mask)
+    assert patch is not None and patch.usable and patch.clipped_share < 0.2

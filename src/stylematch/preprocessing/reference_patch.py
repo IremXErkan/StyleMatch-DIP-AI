@@ -22,6 +22,20 @@ and on a shading-flattened lightness (lightness divided by a heavy Gaussian
 blur of itself), because under a shadow gradient one part of the paper can be
 darker than another part of the background. Among the valid shapes the
 brightest is kept (the largest if several are about equally bright).
+
+An overexposed sheet is still detected (so it can be shown) but marked as
+not usable: once all three channels clip, the photo no longer records the
+color of the light on the paper. A pixel counts as clipped when every channel
+is at least ``CLIP_LEVEL`` (250); the sheet is overexposed when more than
+``MAX_CLIPPED_SHARE`` (20%) of its interior pixels are clipped.
+
+Why all channels and 20%: on the synthetic scenes (40 garments x 4
+backgrounds, added noise sigma 0/3/8), "any channel >= 250" marks the sheet
+as clipped in 94-100% of its pixels under every color cast (the red channel
+under a warm lamp, blue under cool shade), where the sheet works best. With
+"all channels", conditions that are not overexposed reach at most 6.8%
+(bright gamma, sigma 8), while the x1.8 camera-like gain gives 39-99.5%.
+20% sits between the two with a margin on both sides.
 """
 
 from __future__ import annotations
@@ -44,6 +58,8 @@ def srgb_from_lightness(l_star: float) -> float:
 
 PAPER_TARGET_L = 95.0                           # white paper, slightly below pure white
 PAPER_TARGET = srgb_from_lightness(PAPER_TARGET_L)
+CLIP_LEVEL = 250                                # a channel this bright may be clipped
+MAX_CLIPPED_SHARE = 0.20                        # above this the sheet is overexposed
 
 
 @dataclass
@@ -53,6 +69,16 @@ class ReferencePatch:
     color_bgr: tuple[float, float, float]   # robust (median) color of the interior
     area_ratio: float                   # share of the image
     rectangularity: float               # contour area / minimum-area rectangle
+    clipped_share: float = 0.0          # interior pixels with every channel >= CLIP_LEVEL
+
+    @property
+    def status(self) -> str:
+        """``"ok"`` or ``"overexposed"`` (too clipped to measure the light)."""
+        return "overexposed" if self.clipped_share > MAX_CLIPPED_SHARE else "ok"
+
+    @property
+    def usable(self) -> bool:
+        return self.status == "ok"
 
 
 def _odd(n: float) -> int:
@@ -141,10 +167,13 @@ def detect_reference_patch(image_bgr: np.ndarray, garment_mask: np.ndarray | Non
     interior = cv2.erode(patch, erode_k)
     if not (interior > 0).any():
         interior = patch
-    color = np.median(image_bgr[interior > 0].astype(np.float64), axis=0)
+    pixels = image_bgr[interior > 0]
+    color = np.median(pixels.astype(np.float64), axis=0)
+    clipped = float((pixels >= CLIP_LEVEL).all(axis=1).mean())
     return ReferencePatch(mask=patch, corners=corners,
                           color_bgr=tuple(float(c) for c in color),
-                          area_ratio=float(ratio), rectangularity=float(rectangularity))
+                          area_ratio=float(ratio), rectangularity=float(rectangularity),
+                          clipped_share=clipped)
 
 
 def _check_shape(contour, h, w, min_area, max_area, min_rectangularity, max_aspect):
@@ -176,13 +205,19 @@ def reference_patch_balance(image_bgr: np.ndarray, garment_mask: np.ndarray | No
                             ) -> tuple[np.ndarray, ReferencePatch | None]:
     """White-balance with the detected paper; returns ``(image, patch or None)``.
 
-    Without a detectable sheet the image is returned unchanged (no white
-    balance) and the fallback is logged.
+    Without a detectable sheet, or with an overexposed one (``patch.usable``
+    is False), the image is returned unchanged (no white balance) and the
+    fallback is logged. An overexposed patch is still returned so callers can
+    show it.
     """
     patch = detect_reference_patch(image_bgr, garment_mask)
     if patch is None:
         log.info("No reference patch found; skipping white balance")
         return image_bgr.copy(), None
+    if not patch.usable:
+        log.info("Reference patch overexposed (%.0f%% clipped); skipping white balance",
+                 100 * patch.clipped_share)
+        return image_bgr.copy(), patch
     gains = reference_patch_gains(patch, target).astype(np.float32)
     out = np.clip(image_bgr.astype(np.float32) * gains, 0, 255).astype(np.uint8)
     return out, patch
