@@ -97,6 +97,9 @@ to `reports/tables/color_ablation_*` and `reports/figures/color_ablation_*.png`.
 **Photo protocol:** put a sheet of white A4 paper flat in a corner of every photo, not
 touching the garment. It is detected automatically
 (`stylematch.preprocessing.reference_patch`) and used as a known white reference.
+Keep the sheet from turning pure white: if more than 20% of it is clipped, it is
+reported as overexposed and not used. Lower the exposure (or tap-to-expose on the
+sheet) in bright light.
 
 ## Datasets
 
