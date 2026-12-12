@@ -49,6 +49,13 @@ MAX_UPLOAD_MB = 15
 UPLOAD_TYPES = ["jpg", "jpeg", "png", "webp"]
 SAMPLES_DIR = Path(__file__).resolve().parent / "assets" / "samples"
 SHEET_TIP = "For more accurate colors, place a white A4 sheet in the photo."
+OVEREXPOSED_TIP = ("The white sheet is overexposed. Retake the photo with less light or "
+                   "lower exposure.")
+
+
+def sheet_status(sheet: ReferencePatch | None) -> str:
+    """``"missing"``, ``"ok"`` or ``"overexposed"``."""
+    return "missing" if sheet is None else sheet.status
 
 
 class ImageError(ValueError):
@@ -227,10 +234,14 @@ class Settings:
         stats = "garment" if self.white_balance == "none" else self.wb_stats
         return CorrectionConfig(self.white_balance, self.gamma, self.clahe, stats)
 
-    def describe(self, sheet_found: bool | None = None) -> str:
-        """Plain-language summary, e.g. 'White sheet + CLAHE'."""
+    def describe(self, sheet_usable: bool | None = None) -> str:
+        """Plain-language summary, e.g. 'White sheet + CLAHE'.
+
+        ``sheet_usable`` False (no sheet, or an overexposed one) means the
+        white-sheet setting applied no white balance.
+        """
         if self.white_balance == "reference_sheet":
-            parts = ["White sheet" if sheet_found is not False else "No white balance"]
+            parts = ["White sheet" if sheet_usable is not False else "No white balance"]
         elif self.white_balance == "none":
             parts = ["No white balance"]
         else:
@@ -282,7 +293,16 @@ class Analysis:
 
     @property
     def sheet_found(self) -> bool:
+        """A sheet was detected (it may still be overexposed)."""
         return self.sheet is not None
+
+    @property
+    def sheet_status(self) -> str:
+        return sheet_status(self.sheet)
+
+    @property
+    def sheet_usable(self) -> bool:
+        return self.sheet_status == "ok"
 
     @property
     def total_ms(self) -> float:
@@ -346,8 +366,12 @@ def analyze(image_bgr: np.ndarray, settings: Settings = Settings(),
     prediction = _run(steps, STEP_NAMES[5], lambda: predict(image, mask), Prediction(),
                       messages, "The garment classifier had a problem.", progress)
 
-    if settings.white_balance == "reference_sheet" and sheet is None:
-        messages.append(("tip", SHEET_TIP))
+    if settings.white_balance == "reference_sheet":
+        status = sheet_status(sheet)
+        if status == "missing":
+            messages.append(("tip", SHEET_TIP))
+        elif status == "overexposed":
+            messages.append(("warning", OVEREXPOSED_TIP))
     if (mask > 0).mean() > 0.97:
         messages.append(("info", "The garment seems to fill the whole photo; "
                                  "colors may include some background."))
@@ -398,7 +422,11 @@ class LabCondition:
     corrected_main: DominantColor | None
     raw_delta_e: float                    # nearest-match ΔE00 to the reference color
     corrected_delta_e: float
-    sheet_found: bool
+    sheet_status: str                     # "missing", "ok" or "overexposed"
+
+    @property
+    def sheet_found(self) -> bool:
+        return self.sheet_status != "missing"
 
 
 @dataclass
@@ -440,7 +468,7 @@ def lighting_lab(image_bgr: np.ndarray, settings: Settings = Settings(),
             raw_main=raw_c[0] if raw_c else None, corrected_main=cor_c[0] if cor_c else None,
             raw_delta_e=nearest_delta_e(ref_lab, raw_c) if ref_lab else float("nan"),
             corrected_delta_e=nearest_delta_e(ref_lab, cor_c) if ref_lab else float("nan"),
-            sheet_found=detect_reference_patch(img, mask) is not None))
+            sheet_status=sheet_status(detect_reference_patch(img, mask))))
     return LabResult(results, reference)
 
 

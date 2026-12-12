@@ -16,7 +16,10 @@ from stylematch.analysis.color import DominantColor
 from stylematch.classification.predict import Prediction
 from stylematch.wardrobe.outfits import Outfit
 
-ICONS = {"tip": "lightbulb", "info": "info", "error": "error", "success": "check_circle"}
+ICONS = {"tip": "lightbulb", "info": "info", "error": "error", "success": "check_circle",
+         "warning": "warning"}
+SHEET_OK_RGB = (194, 85, 59)          # accent
+SHEET_WARNING_RGB = (183, 121, 31)    # warning: overexposed sheet
 
 
 # ---------------------------------------------------------------------------
@@ -64,7 +67,7 @@ def main_color(color: DominantColor | None, label: str = "Main color") -> None:
 # ---------------------------------------------------------------------------
 
 def callout(text: str, kind: str = "tip") -> None:
-    css = {"tip": "", "info": "", "error": "error", "success": "success"}[kind]
+    css = {"tip": "", "info": "", "warning": "", "error": "error", "success": "success"}[kind]
     st.html(f'<div class="sm-callout {css}" role="note"><span class="ic" aria-hidden="true">'
             f'{ICONS[kind]}</span><div>{escape(text)}</div></div>')
 
@@ -98,11 +101,13 @@ def empty_state(icon: str, title: str, body: str, key: str,
         st.space("small")
 
 
-def outline_sheet(image_rgb: np.ndarray, corners: np.ndarray | None) -> np.ndarray:
+def outline_sheet(image_rgb: np.ndarray, corners: np.ndarray | None,
+                  warning: bool = False) -> np.ndarray:
     """Spotlight the detected white sheet: dim the rest, outline the sheet.
 
     The outline alone can vanish on a background of similar hue (terracotta
-    on wood), so everything outside the sheet is darkened as well.
+    on wood), so everything outside the sheet is darkened as well. An
+    overexposed sheet (``warning``) is outlined in the warning color.
     """
     if corners is None:
         return image_rgb.copy()
@@ -112,7 +117,8 @@ def outline_sheet(image_rgb: np.ndarray, corners: np.ndarray | None) -> np.ndarr
     dimmed = (image_rgb.astype(np.float32) * 0.4).astype(np.uint8)
     out = np.where(inside[..., None] > 0, image_rgb, dimmed)
     thickness = max(3, image_rgb.shape[0] // 90)
-    cv2.polylines(out, poly, True, (194, 85, 59), thickness + 2, lineType=cv2.LINE_AA)
+    color = SHEET_WARNING_RGB if warning else SHEET_OK_RGB
+    cv2.polylines(out, poly, True, color, thickness + 2, lineType=cv2.LINE_AA)
     cv2.polylines(out, poly, True, (255, 255, 255), max(1, thickness // 3),
                   lineType=cv2.LINE_AA)
     return out

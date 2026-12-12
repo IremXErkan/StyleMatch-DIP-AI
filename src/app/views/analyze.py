@@ -72,15 +72,22 @@ def photo_input() -> None:
 def _captions(a: services.Analysis) -> dict[str, str]:
     s = a.settings
     seg = services.SEGMENTATION_OPTIONS[s.segmentation]
-    if a.sheet_found:
+    if a.sheet_status == "ok":
         sheet = "Found a bright, low-saturation rectangle: thresholds, morphology, contour fit."
+    elif a.sheet_status == "overexposed":
+        sheet = (f"Found the sheet, but {a.sheet.clipped_share:.0%} of it is clipped to pure "
+                 "white, so it can't measure the light.")
     else:
         sheet = "No white sheet found. Colors may carry the light's tint."
-    if s.white_balance != "reference_sheet" and a.sheet_found:
+    if s.white_balance != "reference_sheet" and a.sheet_usable:
         sheet += " Not used with the current setting."
     if s.white_balance == "reference_sheet":
-        corrected = ("Channel gains turn the sheet neutral white, removing the color cast."
-                     if a.sheet_found else "No white balance applied, nothing to calibrate on.")
+        if a.sheet_usable:
+            corrected = "Channel gains turn the sheet neutral white, removing the color cast."
+        elif a.sheet_found:
+            corrected = "No white balance applied: the overexposed sheet is not reliable."
+        else:
+            corrected = "No white balance applied, nothing to calibrate on."
     else:
         corrected = f"Corrected with {s.describe()}."
     if s.clahe and s.white_balance == "reference_sheet":
@@ -98,7 +105,8 @@ def pipeline(a: services.Analysis) -> None:
     st.subheader("How the photo was processed", anchor=False)
     cap = _captions(a)
     original = services.to_rgb(a.image)
-    sheet_img = ui.outline_sheet(original, a.sheet.corners if a.sheet else None)
+    sheet_img = ui.outline_sheet(original, a.sheet.corners if a.sheet else None,
+                                 warning=a.sheet_status == "overexposed")
     if not a.sheet_found:                     # faded: nothing was found here
         sheet_img = cv2.addWeighted(sheet_img, 0.45, np.full_like(sheet_img, 255), 0.55, 0)
     steps = [("Original", original, cap["original"]),
@@ -178,7 +186,7 @@ def technical_details(a: services.Analysis) -> None:
                      "ok" if s.ok else "failed"} for s in a.steps]
             rows.append({"Step": "Total", "Time (ms)": round(a.total_ms), "Status": ""})
             st.dataframe(rows, hide_index=True, width="stretch")
-            st.caption(f"Settings: {a.settings.describe(a.sheet_found)} · segmentation "
+            st.caption(f"Settings: {a.settings.describe(a.sheet_usable)} · segmentation "
                        f"{services.SEGMENTATION_OPTIONS[a.settings.segmentation]}")
 
 

@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 import services  # noqa: E402
 from services import ImageError, Settings  # noqa: E402
 from stylematch.analysis.color import DominantColor  # noqa: E402
-from stylematch.conditions import apply_color_cast  # noqa: E402
+from stylematch.conditions import apply_color_cast, change_exposure_gain  # noqa: E402
 from stylematch.evaluation.color_ablation import CorrectionConfig  # noqa: E402
 from stylematch.synthetic import synthetic_garments  # noqa: E402
 
@@ -106,7 +106,7 @@ def test_default_settings_use_the_white_sheet_without_gamma():
     assert Settings(white_balance="shades_of_gray", wb_stats="image",
                     gamma=True).correction() == CorrectionConfig("shades_of_gray", True,
                                                                  False, "image")
-    assert settings.describe(True) == "White sheet"
+    assert settings.describe(True) == "White sheet" == settings.describe()
     assert settings.describe(False) == "No white balance"
     assert Settings(white_balance="gray_world", wb_stats="background",
                     clahe=True).describe() == "Gray World (background) + CLAHE"
@@ -169,6 +169,25 @@ def test_analysis_without_sheet_skips_white_balance_and_shows_the_tip(scenes):
     assert result.color_shift == pytest.approx(0, abs=1e-6)
 
 
+def test_overexposed_sheet_is_shown_but_not_used():
+    scene, _ = synthetic_garments(size=240, backgrounds=("wood",), garments=("solid_red",),
+                                  paper=True)["solid_red__wood"]
+    bright = change_exposure_gain(scene, 1.8)
+    result = services.analyze(bright)
+    assert result.sheet_found and result.sheet_status == "overexposed"
+    assert not result.sheet_usable and result.sheet.clipped_share > 0.2
+    assert ("warning", services.OVEREXPOSED_TIP) in result.messages
+    assert ("tip", services.SHEET_TIP) not in result.messages
+    assert np.array_equal(result.corrected, result.image)               # no white balance
+    assert result.settings.describe(result.sheet_usable) == "No white balance"
+
+
+def test_sheet_status_values(scenes):
+    assert services.sheet_status(None) == "missing"
+    assert services.analyze(scenes[True][0]).sheet_status == "ok"
+    assert services.analyze(scenes[False][0]).sheet_status == "missing"
+
+
 def test_other_methods_stay_selectable(scenes):
     image, _ = scenes[True]
     result = services.analyze(image, Settings(white_balance="gray_world", wb_stats="image"))
@@ -180,7 +199,8 @@ def test_analysis_never_raises_on_odd_images():
     for image in (np.zeros((40, 40, 3), np.uint8), np.full((3, 500, 3), 200, np.uint8)):
         result = services.analyze(image)
         assert isinstance(result, services.Analysis)
-        assert all(kind in {"tip", "info", "error"} for kind, _ in result.messages)
+        assert all(kind in {"tip", "info", "warning", "error"}
+                   for kind, _ in result.messages)
 
 
 def test_failing_step_gives_a_friendly_message(scenes, monkeypatch):
@@ -233,7 +253,16 @@ def test_lighting_lab_correction_reduces_the_shift():
     assert result.reference.name == "red"
     assert result.mean_shift(corrected=True) < result.mean_shift(corrected=False)
     warm = next(c for c in result.conditions if c.key == "warm")
-    assert warm.sheet_found and warm.corrected_delta_e < warm.raw_delta_e
+    assert warm.sheet_status == "ok" and warm.corrected_delta_e < warm.raw_delta_e
+    statuses = {c.key: c.sheet_status for c in result.conditions}
+    assert set(statuses.values()) <= {"ok", "overexposed", "missing"}
+
+
+def test_lighting_lab_flags_the_overexposed_sheet():
+    scene, _ = synthetic_garments(size=240, backgrounds=("wood",), garments=("solid_red",),
+                                  paper=True)["solid_red__wood"]
+    bright = next(c for c in services.lighting_lab(scene).conditions if c.key == "bright_gain")
+    assert bright.sheet_found and bright.sheet_status == "overexposed"
 
 
 def test_bundled_samples_load_and_match_their_manifest():

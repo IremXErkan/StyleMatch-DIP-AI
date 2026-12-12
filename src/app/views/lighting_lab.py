@@ -48,7 +48,9 @@ def condition_card(c: services.LabCondition, corrected: bool) -> None:
             st.space("stretch")
             if c.key == "original":
                 st.badge("Reference", color="gray")
-            elif corrected and c.sheet_found:
+            elif c.sheet_status == "overexposed":
+                st.badge("Sheet overexposed", icon=":material/warning:", color="orange")
+            elif corrected and c.sheet_status == "ok":
                 st.badge("Sheet found", icon=":material/check:", color="green")
         image = c.corrected if corrected else c.image
         st.image(services.to_rgb(image), width="stretch")
