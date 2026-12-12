@@ -50,7 +50,7 @@ from stylematch.analysis.color import dominant_colors  # noqa: E402
 from stylematch.conditions import all_lighting_conditions  # noqa: E402
 from stylematch.evaluation.color_ablation import (BASELINE, JND_DELTA_E,  # noqa: E402
                                                   MASK_MODES, PAPER_LEVELS,
-                                                  WHITE_BALANCE_ORDER, CorrectionConfig,
+                                                  CorrectionConfig,
                                                   config_grid,
                                                   condition_breakdown, config_from_row,
                                                   evaluate_item, nearest_delta_e, select,
@@ -216,6 +216,7 @@ def run(sets: list[dict], modes: list[str], seg_method: str, k: int, seed: int,
 # Figures
 # ---------------------------------------------------------------------------
 
+WHITE_BALANCE_METHODS = list(dict.fromkeys(c.white_balance for c in config_grid()))
 _SCENE_KEYS = ["source", "item", "background", "paper", "mask_mode", "condition"]
 
 
@@ -473,7 +474,7 @@ def main():
     parser.add_argument("--out", default="reports/")
     parser.add_argument("--figures-only", action="store_true",
                         help="redraw tables and figures from the saved raw CSV")
-    parser.add_argument("--only-white-balance", choices=WHITE_BALANCE_ORDER,
+    parser.add_argument("--only-white-balance", choices=WHITE_BALANCE_METHODS,
                         help="rerun only the configurations of this white-balance method "
                              "and replace their rows in the saved raw CSV "
                              "(e.g. reference_patch after a detector change)")

@@ -193,3 +193,13 @@ def test_update_raw_replaces_one_method_and_refreshes_sheet_columns(paper_raw):
         paper_raw.sort_values(key).reset_index(drop=True), check_dtype=False)
     with pytest.raises(ValueError):
         update_raw(old, new[new["item"] != new["item"].iloc[0]], "reference_patch")
+
+
+def test_partial_rerun_option_accepts_every_method():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+    from color_ablation import WHITE_BALANCE_METHODS
+
+    assert {c.white_balance for c in config_grid()} == set(WHITE_BALANCE_METHODS)
+    assert "reference_patch" in WHITE_BALANCE_METHODS
