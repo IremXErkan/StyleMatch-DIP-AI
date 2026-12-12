@@ -1,1 +1,1 @@
-"""Renk ve doku analizi."""
+"""Color and texture analysis."""

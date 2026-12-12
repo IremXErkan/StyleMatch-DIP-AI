@@ -1,16 +1,16 @@
-# Veri
+# Data
 
-Bu klasördeki görüntüler repoya eklenmez (`.gitignore`).
+Images in this folder are not tracked by git (see `.gitignore`).
 
-- `raw/` indirilen veri setleri (DeepFashion, Fashionpedia, Kaggle Fashion Product Images)
-- `processed/` segmentasyon ve ışık düzeltmesi uygulanmış görüntüler
-- `test_conditions/` kendi çektiğimiz fotoğraflar
+- `raw/` downloaded datasets (DeepFashion, Fashionpedia, Kaggle Fashion Product Images)
+- `processed/` images after segmentation and illumination correction
+- `test_conditions/` our own photos
 
-## test_conditions adlandırma kuralı
+## test_conditions naming convention
 
-`<kiyafet_id>_<isik>_<arkaplan>.jpg`
+`<item_id>_<lighting>_<background>.jpg`
 
-- isik: `gunisigi`, `sari`, `floresan`, `los`
-- arkaplan: `duz`, `desenli`, `karisik`
+- lighting: `daylight`, `warm`, `fluorescent`, `dim`
+- background: `plain`, `patterned`, `cluttered`
 
-Örnek: `k012_sari_desenli.jpg`
+Example: `i012_warm_patterned.jpg`

@@ -1,1 +1,1 @@
-"""Dijital gardırop ve kombin önerisi."""
+"""Digital wardrobe and outfit recommendation."""

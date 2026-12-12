@@ -1,1 +1,1 @@
-"""Kategori ve desen sınıflandırıcıları."""
+"""Category and pattern classifiers."""

@@ -1,1 +1,1 @@
-"""Arka plan segmentasyonu ve aydınlatma düzeltme."""
+"""Background segmentation and illumination correction."""

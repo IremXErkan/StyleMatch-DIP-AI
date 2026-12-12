@@ -1,82 +1,82 @@
 # StyleMatch: Intelligent Fashion Analysis Using DIP and AI
 
-Kıyafet görüntülerini analiz ederek **kategori**, **baskın renk** ve **desen** bilgisini çıkaran, kıyafetleri dijital bir gardıropta düzenleyen ve **renk uyumuna göre kombin önerisi** sunan bir sistem.
+A digital wardrobe system that analyzes clothing images to identify **garment categories**, **dominant colors** and **patterns**, organizes items into a digital wardrobe, and suggests **outfit combinations based on color harmony**.
 
-Görüntü İşleme dersi final projesi.
+Final project for the Digital Image Processing course.
 
-## Amaç
+## Goal
 
-Klasik dijital görüntü işleme (DIP) teknikleri ile yapay zekâ tabanlı sınıflandırmayı birleştirmek ve farklı **aydınlatma** ve **arka plan** koşullarında, ön işleme **öncesi ve sonrası** şunları karşılaştırmak:
+Combine classical digital image processing (DIP) techniques with AI-based classification, and compare the following **before and after preprocessing** under different **lighting** and **background** conditions:
 
-- sınıflandırma doğruluğu (accuracy, makro F1)
-- renk tutarlılığı (CIEDE2000 ΔE)
-- segmentasyon kalitesi (IoU)
+- classification accuracy (accuracy, macro F1)
+- color consistency (CIEDE2000 ΔE)
+- segmentation quality (IoU)
 
-## Sistem akışı
+## Pipeline
 
 ```
-Görüntü
-  → Arka plan segmentasyonu   (GrabCut / Otsu + morfoloji / U²-Net)
-  → Aydınlatma düzeltme       (Gray World, White Patch, LAB-L üzerinde CLAHE, Retinex)
-  → Renk analizi              (HSV/LAB, renk histogramı, LAB'de K-means)
-  → Doku çıkarımı             (LBP, GLCM, Gabor, FFT)
-  → Sınıflandırma             (CNN transfer öğrenme + klasik özellik + SVM/RF)
-  → Dijital gardırop          (SQLite/JSON)
-  → Kombin önerisi            (renk çarkı uyumu + desen/kategori kuralları)
+Input image
+  → Background segmentation   (GrabCut / Otsu + morphology / U²-Net)
+  → Illumination correction   (Gray World, White Patch, CLAHE on LAB-L, Retinex)
+  → Color analysis            (HSV/LAB, color histograms, K-means in LAB)
+  → Texture extraction        (LBP, GLCM, Gabor, FFT)
+  → Classification            (CNN transfer learning + handcrafted features with SVM/RF)
+  → Digital wardrobe          (SQLite/JSON)
+  → Outfit recommendation     (color wheel harmony + pattern/category rules)
 ```
 
-## Klasör yapısı
+## Project structure
 
 ```
 stylematch/
-  preprocessing/   segmentasyon ve aydınlatma düzeltme
-  analysis/        renk ve doku analizi
-  classification/  kategori ve desen sınıflandırıcıları
-  wardrobe/        gardırop veritabanı ve kombin motoru
-app/               Streamlit arayüzü
-experiments/       öncesi/sonrası deney betikleri
-notebooks/         keşif ve görselleştirme
-data/              veri setleri (git'e eklenmez)
-models/            eğitilmiş modeller (git'e eklenmez)
-reports/           rapor, tablolar, şekiller
-tests/             birim testleri
+  preprocessing/   segmentation and illumination correction
+  analysis/        color and texture analysis
+  classification/  category and pattern classifiers
+  wardrobe/        wardrobe database and outfit engine
+app/               Streamlit interface
+experiments/       before/after experiment scripts
+notebooks/         exploration and visualization
+data/              datasets (not tracked by git)
+models/            trained models (not tracked by git)
+reports/           report, tables, figures
+tests/             unit tests
 ```
 
-## Kurulum
+## Installation
 
 ```bash
-git clone https://github.com/<kullanici>/stylematch-dip-ai.git
-cd stylematch-dip-ai
+git clone https://github.com/IremXErkan/StyleMatch-DIP-AI.git
+cd StyleMatch-DIP-AI
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Veri setleri
+## Datasets
 
-- DeepFashion / DeepFashion2: kategori ve öznitelikler
-- Fashionpedia: desen ve öznitelik etiketleri
-- Fashion Product Images (Kaggle): temiz arka planlı ürün fotoğrafları
-- Kendi çektiğimiz fotoğraflar: farklı ışık ve arka plan koşulları (`data/test_conditions/`)
+- DeepFashion / DeepFashion2: categories and attributes
+- Fashionpedia: pattern and attribute labels
+- Fashion Product Images (Kaggle): product photos with clean backgrounds
+- Our own photos: varied lighting and background conditions (`data/test_conditions/`)
 
-Veri dosyaları boyut nedeniyle repoya eklenmez; `data/README.md` dosyasına bakın.
+Data files are not included in the repository due to their size; see `data/README.md`.
 
-## Ekip
+## Team
 
-| İsim | Sorumluluk |
-|------|------------|
-|      |            |
-|      |            |
+| Name | Responsibility |
+|------|----------------|
+|      |                |
+|      |                |
 
-## Yol haritası
+## Roadmap
 
-- [ ] Veri toplama ve kendi fotoğraflarımızın çekimi
-- [ ] Segmentasyon modülü
-- [ ] Aydınlatma düzeltme modülü
-- [ ] Renk analizi (baskın renkler, renk adlandırma)
-- [ ] Doku özellikleri (LBP, GLCM, Gabor, FFT)
-- [ ] Kategori ve desen sınıflandırıcıları
-- [ ] Gardırop ve kombin motoru
-- [ ] Streamlit arayüzü
-- [ ] Öncesi/sonrası deneyleri ve sonuç tabloları
-- [ ] Rapor ve sunum
+- [ ] Data collection and capturing our own photos
+- [ ] Segmentation module
+- [ ] Illumination correction module
+- [ ] Color analysis (dominant colors, color naming)
+- [ ] Texture features (LBP, GLCM, Gabor, FFT)
+- [ ] Category and pattern classifiers
+- [ ] Wardrobe and outfit engine
+- [ ] Streamlit interface
+- [ ] Before/after experiments and result tables
+- [ ] Report and presentation
