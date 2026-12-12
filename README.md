@@ -52,6 +52,25 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+## Experiments
+
+### Color ablation: which correction keeps the garment color stable?
+
+```bash
+python src/experiments/color_ablation.py                       # synthetic set (about 20 min on 4 cores)
+python src/experiments/color_ablation.py --real-sets data/test_conditions/
+python src/experiments/color_ablation.py --figures-only        # redraw from the saved CSV
+```
+
+Compares 44 illumination-correction settings (white balance algorithm x where its
+statistics come from x gamma x CLAHE, plus a white-paper reference patch) by the
+CIEDE2000 distance between the detected main color and the reference color. Results go
+to `reports/tables/color_ablation_*` and `reports/figures/color_ablation_*.png`.
+
+**Photo protocol:** put a sheet of white A4 paper flat in a corner of every photo, not
+touching the garment. It is detected automatically
+(`stylematch.preprocessing.reference_patch`) and used as a known white reference.
+
 ## Datasets
 
 - DeepFashion / DeepFashion2: categories and attributes
