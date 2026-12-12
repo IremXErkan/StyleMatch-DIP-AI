@@ -47,7 +47,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from stylematch import palette  # noqa: E402
 from stylematch.analysis.color import dominant_colors  # noqa: E402
-from stylematch.conditions import lighting_conditions  # noqa: E402
+from stylematch.conditions import all_lighting_conditions  # noqa: E402
 from stylematch.evaluation.color_ablation import (BASELINE, JND_DELTA_E,  # noqa: E402
                                                   MASK_MODES, PAPER_LEVELS,
                                                   CorrectionConfig,
@@ -94,7 +94,7 @@ def synthetic_sets(size: int, backgrounds: list[str], seed: int,
         items = synthetic_garments(size=size, seed=seed, backgrounds=tuple(backgrounds),
                                    paper=paper)
         for item, (img, _) in items.items():
-            sets.append({"item": item, "images": lighting_conditions(img),
+            sets.append({"item": item, "images": all_lighting_conditions(img),
                          "reference": "original", "source": "synthetic",
                          "background": split_item_id(item)[1],
                          "paper": PAPER_LEVELS[int(paper)]})
@@ -113,7 +113,7 @@ def photo_sets(pattern: str, max_size: int) -> list[dict]:
     for path in _image_files(pattern):
         img = _read(path, max_size)
         if img is not None:
-            sets.append({"item": path.stem, "images": lighting_conditions(img),
+            sets.append({"item": path.stem, "images": all_lighting_conditions(img),
                          "reference": "original", "source": "photo-synthetic",
                          "background": "unknown", "paper": _paper_label(img)})
     return sets
@@ -239,7 +239,7 @@ def _style():
     return plt
 
 
-def bars_figure(summary: pd.DataFrame, mode: str, paper: str, out: Path):
+def bars_figure(summary: pd.DataFrame, mode: str, paper: str, n_conditions: int, out: Path):
     plt = _style()
     sub = select(summary, mode, paper)
     n_items = int(sub["n_items"].max())
@@ -274,7 +274,7 @@ def bars_figure(summary: pd.DataFrame, mode: str, paper: str, out: Path):
         ax.spines[side].set_visible(False)
     ax.tick_params(axis="y", length=0)
     ax.set_title("Garment color shift under changing light, by correction setting")
-    fig.text(0.01, 0.005, f"{n_items} garment scenes {paper} x 6 degraded lighting "
+    fig.text(0.01, 0.005, f"{n_items} garment scenes {paper} x {n_conditions} degraded lighting "
              f"conditions, {mode} masks. Bold: baseline (gray) and best (terracotta).",
              fontsize=9, color=palette.TEXT_SECONDARY)
     fig.tight_layout(rect=(0, 0.02, 1, 1))
@@ -488,12 +488,13 @@ def main():
     pd.concat([summary, by_bg if by_bg["background"].nunique() > 1 else None]).to_csv(
         out / "tables/color_ablation_summary.csv", index=False, float_format="%.4f")
     (out / "tables/color_ablation_summary.md").write_text(
-        summary_markdown(summary, by_bg), encoding="utf-8")
+        summary_markdown(summary, by_bg, raw), encoding="utf-8")
 
     mode = modes[0]
     papers_present = [p for p in PAPER_LEVELS if p in set(raw["paper"])]
     paper = papers_present[-1]          # figures show the scenes with paper if any
-    bars_figure(summary, mode, paper, out / "figures/color_ablation_bars.png")
+    n_conditions = raw[~raw["is_reference"]]["condition"].nunique()
+    bars_figure(summary, mode, paper, n_conditions, out / "figures/color_ablation_bars.png")
     conditions_figure(raw, summary, mode, paper, out / "figures/color_ablation_conditions.png")
     candidates = [s for s in sets if s["paper"] == paper] or sets
     match = [s for s in candidates if s["item"] == args.swatch_item] or \

@@ -365,6 +365,59 @@ FINDING_NOTE = (
 )
 
 
+LIMITATION_NOTE = (
+    "**Limitation of the synthetic setup.** The `dim` and `bright` conditions change "
+    "exposure with a power law (gamma) on the sRGB values, which also changes contrast "
+    "and saturation; a per-channel gain cannot undo it. A real camera under less or more "
+    "light behaves mostly like a multiplicative gain in linear RGB, with highlights "
+    "clipping to white. `dim_gain` (x0.4) and `bright_gain` (x1.8) model that and are "
+    "reported separately below; real photos are the final test."
+)
+
+CONDITION_GROUPS = {
+    "Color casts": ("warm", "fluorescent", "cool"),
+    "Exposure, gamma model": ("dim", "bright"),
+    "Exposure, gain model": ("dim_gain", "bright_gain"),
+    "Shadow": ("shadow",),
+}
+
+
+def condition_group_table(raw: pd.DataFrame, summary: pd.DataFrame,
+                          mask_mode: str = "per-condition",
+                          paper: str | None = None) -> pd.DataFrame:
+    """Mean ΔE00 per condition group for the baseline, the best non-patch
+    configuration and the best reference-patch configuration (chosen overall)."""
+    ranked = select(summary, mask_mode, paper)
+    paper = ranked["paper"].iloc[0]
+    picks = [("No correction (baseline)", ranked[ranked["is_baseline"]])]
+    others = ranked[(ranked["white_balance"] != "reference_patch") & ~ranked["is_baseline"]]
+    picks.append(("Best other method", others))
+    picks.append(("Best reference patch", ranked[ranked["white_balance"] == "reference_patch"]))
+    sub = raw[(raw["mask_mode"] == mask_mode) & (raw["paper"] == paper)]
+    records = []
+    for title, rows in picks:
+        if rows.empty:
+            continue
+        config = rows.iloc[0]["config"]
+        rec = {"row": title, "config": config}
+        cfg_rows = sub[sub["config"] == config]
+        for group, conditions in CONDITION_GROUPS.items():
+            values = cfg_rows[cfg_rows["condition"].isin(conditions)]["delta_e_ref"]
+            if len(values):
+                rec[group] = float(values.mean())
+        records.append(rec)
+    return pd.DataFrame(records)
+
+
+def condition_group_markdown(table: pd.DataFrame) -> list[str]:
+    groups = [c for c in table.columns if c not in ("row", "config")]
+    lines = ["| Correction | " + " | ".join(groups) + " |", "|---|" + "---:|" * len(groups)]
+    for _, r in table.iterrows():
+        cells = [f"{r[g]:.2f}" if pd.notna(r.get(g)) else "—" for g in groups]
+        lines.append(f"| {r['row']}<br><sub>{r['config']}</sub> | " + " | ".join(cells) + " |")
+    return lines
+
+
 def _config_table(sub: pd.DataFrame) -> list[str]:
     lines = ["| Rank | Configuration | ΔE00 to reference | Improvement | "
              "Pairwise ΔE00 | Name agreement |",
@@ -447,7 +500,8 @@ def headline_markdown(table: pd.DataFrame) -> list[str]:
     return lines
 
 
-def summary_markdown(summary: pd.DataFrame, by_background: pd.DataFrame | None = None) -> str:
+def summary_markdown(summary: pd.DataFrame, by_background: pd.DataFrame | None = None,
+                     raw: pd.DataFrame | None = None) -> str:
     """Markdown report: finding, headline table, then full tables per group.
 
     ΔE values are mean ± std across garments. The baseline row is in bold;
@@ -466,6 +520,13 @@ def summary_markdown(summary: pd.DataFrame, by_background: pd.DataFrame | None =
                 "Lower is better. Without paper, the reference patch finds no sheet and "
                 "falls back to no white balance.", ""]
         out += headline_markdown(headline_table(summary, by_background, mode)) + [""]
+    if raw is not None and set(raw["condition"]) & {"dim_gain", "bright_gain"}:
+        mode = summary["mask_mode"].iloc[0]
+        out += [LIMITATION_NOTE, ""]
+        for paper in [p for p in PAPER_LEVELS if p in set(summary["paper"])]:
+            out += [f"### By type of lighting change ({mode} masks, {paper}): mean ΔE00", ""]
+            out += condition_group_markdown(
+                condition_group_table(raw, summary, mode, paper)) + [""]
     for mode in summary["mask_mode"].unique():
         out += [f"### {titles.get(mode, mode)}", ""]
         for paper in summary[summary["mask_mode"] == mode]["paper"].unique():
