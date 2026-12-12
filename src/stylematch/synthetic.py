@@ -61,24 +61,127 @@ def add_fabric_noise(image_bgr: np.ndarray, sigma: float = 3.0, seed: int = 0) -
     return np.clip(image_bgr.astype(np.float64) + noise, 0, 255).astype(np.uint8)
 
 
-def synthetic_garments(size: int = 240, noise_sigma: float = 0.0,
-                       seed: int = 42) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+def make_background(kind: str, size: int | tuple[int, int] = 200, seed: int = 0) -> np.ndarray:
+    """A plain or lightly textured background image (BGR) of the given kind.
+
+    ``size`` is an int (square) or ``(height, width)``.
+
+    ``gray``    neutral wall, the only kind that is a fair "gray card"
+    ``beige``   warm off-white wall or bed sheet
+    ``wood``    warm brown floor with a soft grain
+    ``fabric``  saturated teal fabric with a fine weave
+    """
+    if kind not in BACKGROUND_COLORS:
+        raise ValueError(f"Unknown background '{kind}', choose from {list(BACKGROUND_COLORS)}")
+    h, w = (size, size) if isinstance(size, int) else size
+    base = np.array(BACKGROUND_COLORS[kind], np.float32)
+    img = np.ones((h, w, 3), np.float32) * base
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    if kind == "wood":
+        rng = np.random.default_rng(seed)
+        phase = rng.uniform(0, 2 * np.pi)
+        grain = 0.12 * np.sin(xx / h * 40 + 3 * np.sin(yy / h * 5 + phase))
+        img *= (1.0 + grain)[..., None]
+    elif kind == "fabric":
+        weave = np.where((xx.astype(int) // 2 + yy.astype(int) // 2) % 2 == 0, 1.05, 0.95)
+        img *= weave[..., None]
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+
+BACKGROUND_COLORS = {
+    "gray": BACKGROUND,
+    "beige": (185, 215, 232),
+    "wood": (60, 105, 160),
+    "fabric": (150, 128, 0),
+}
+
+PAPER_BGR = (245, 245, 245)     # white printer paper, before any lighting change
+
+
+def scene_shape(size: int) -> tuple[int, int]:
+    """Synthetic scenes are 3:4 landscape: the garment fills the left square."""
+    return size, round(size * 4 / 3)
+
+
+def paper_patch_mask(height: int, width: int, angle: float = 4.0) -> np.ndarray:
+    """Mask of the white paper sheet in the bottom-right corner of a scene.
+
+    An A4-like rectangle (aspect 1:1.41), slightly rotated as a real sheet would
+    be, covering about 8% of the image and never touching the garment.
+    """
+    pw = 0.21 * width
+    ph = pw * 1.41
+    center = (width - 0.12 * width, height - 0.06 * height - ph / 2)
+    box = cv2.boxPoints((center, (pw, ph), angle)).astype(np.int32)
+    mask = np.zeros((height, width), np.uint8)
+    cv2.fillPoly(mask, [box], 255)
+    return mask
+
+
+def add_paper_patch(image_bgr: np.ndarray, color_bgr=PAPER_BGR,
+                    angle: float = 4.0) -> tuple[np.ndarray, np.ndarray]:
+    """Paint the paper sheet onto ``image_bgr``; returns ``(image, patch_mask)``."""
+    out = image_bgr.copy()
+    mask = paper_patch_mask(*image_bgr.shape[:2], angle=angle)
+    out[mask > 0] = color_bgr
+    return out, mask
+
+
+def _base_garments(size: int) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    base: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    for name, bgr in SOLID_COLORS.items():
+        base[f"solid_{name}"] = make_shirt(bgr, BACKGROUND, size)
+    base["striped_blue"] = make_striped_shirt(BLUE, (240, 240, 240), size=size)
+    base["striped_black"] = make_striped_shirt(SOLID_COLORS["black"], (240, 240, 240),
+                                               size=size)
+    base["two_tone_red_navy"] = make_two_tone_shirt(SOLID_COLORS["red"],
+                                                    SOLID_COLORS["navy"], size=size)
+    base["two_tone_beige_green"] = make_two_tone_shirt(SOLID_COLORS["beige"],
+                                                       SOLID_COLORS["green"], size=size)
+    return base
+
+
+GARMENT_NAMES = tuple(_base_garments(20))
+
+
+def synthetic_garments(size: int = 240, noise_sigma: float = 0.0, seed: int = 42,
+                       backgrounds: tuple[str, ...] = ("gray",),
+                       garments: tuple[str, ...] | None = None,
+                       paper: bool = False,
+                       ) -> dict[str, tuple[np.ndarray, np.ndarray]]:
     """The standard synthetic set: six solid colors, two striped, two two-tone.
 
-    Returns ``{item_id: (image_bgr, true_mask)}`` in a fixed order. The result
-    is deterministic for a given ``seed``.
+    Each scene is ``scene_shape(size)`` (3:4 landscape) with the garment in the
+    left ``size`` x ``size`` square, so there is room for a sheet of paper.
+    Every garment is placed on every background in ``backgrounds``; with
+    ``paper`` a white sheet is put in the bottom-right corner of the background
+    first, so later lighting changes affect it exactly like the garment.
+    Item ids are ``<garment>__<background>``; ``garments`` optionally restricts
+    the set. Returns ``{item_id: (image_bgr, true_garment_mask)}`` in a fixed
+    order and is deterministic for a given ``seed``.
     """
+    base = _base_garments(size)
+    if garments is not None:
+        base = {k: v for k, v in base.items() if k in garments}
+    h, w = scene_shape(size)
+
     items: dict[str, tuple[np.ndarray, np.ndarray]] = {}
-    for name, bgr in SOLID_COLORS.items():
-        items[f"solid_{name}"] = make_shirt(bgr, BACKGROUND, size)
-    items["striped_blue"] = make_striped_shirt(BLUE, (240, 240, 240), size=size)
-    items["striped_black"] = make_striped_shirt(SOLID_COLORS["black"], (240, 240, 240),
-                                                size=size)
-    items["two_tone_red_navy"] = make_two_tone_shirt(SOLID_COLORS["red"],
-                                                     SOLID_COLORS["navy"], size=size)
-    items["two_tone_beige_green"] = make_two_tone_shirt(SOLID_COLORS["beige"],
-                                                        SOLID_COLORS["green"], size=size)
+    for b_idx, kind in enumerate(backgrounds):
+        bg = make_background(kind, (h, w), seed + b_idx)
+        if paper:
+            bg, _ = add_paper_patch(bg)
+        for name, (img, mask) in base.items():
+            scene, full_mask = bg.copy(), np.zeros((h, w), np.uint8)
+            full_mask[:, :size] = mask
+            scene[full_mask > 0] = img[mask > 0]
+            items[f"{name}__{kind}"] = (scene, full_mask)
     if noise_sigma > 0:
         items = {key: (add_fabric_noise(img, noise_sigma, seed + i), mask)
                  for i, (key, (img, mask)) in enumerate(items.items())}
     return items
+
+
+def split_item_id(item_id: str) -> tuple[str, str]:
+    """``"striped_blue__wood"`` -> ``("striped_blue", "wood")``."""
+    garment, _, background = item_id.partition("__")
+    return garment, background or "unknown"
