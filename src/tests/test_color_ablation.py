@@ -203,3 +203,50 @@ def test_partial_rerun_option_accepts_every_method():
 
     assert {c.white_balance for c in config_grid()} == set(WHITE_BALANCE_METHODS)
     assert "reference_patch" in WHITE_BALANCE_METHODS
+
+
+def test_app_default_matches_the_app_settings():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+    from services import Settings
+    from stylematch.evaluation.color_ablation import APP_DEFAULT
+
+    assert Settings().correction() == APP_DEFAULT
+
+
+def test_swatch_columns_are_fixed_across_backgrounds(synthetic_raw, paper_raw):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+    from color_ablation import PREVIOUS_APP_DEFAULT, swatch_columns
+    from stylematch.evaluation.color_ablation import APP_DEFAULT
+
+    summary = summarize(pd.concat([synthetic_raw, paper_raw]))
+    columns = swatch_columns(summary, "reference", "with paper")
+    configs = [cfg for _, cfg in columns]
+    assert configs[0] == BASELINE and configs[1] == PREVIOUS_APP_DEFAULT
+    assert configs[-1] == APP_DEFAULT
+    overall = select(summary, "reference", "with paper")
+    others = overall[overall["white_balance"] != "reference_patch"]
+    assert configs[2].label == others.iloc[0]["config"]
+    assert configs[2].white_balance != "reference_patch"
+
+
+def test_raw_csv_round_trip_reproduces_the_tables(synthetic_raw, paper_raw, tmp_path):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+    from color_ablation import load_raw, save_raw
+
+    raw = pd.concat([synthetic_raw, paper_raw], ignore_index=True)
+    path = tmp_path / "raw.csv"
+    save_raw(raw, path)
+    loaded = load_raw(path)
+    pd.testing.assert_frame_equal(loaded, raw, check_dtype=False, check_exact=True)
+
+    def tables(frame):
+        summary, by_bg = summarize(frame), summarize(frame, by_background=True)
+        return summary_markdown(summary, by_bg, frame), summary.to_csv(float_format="%.4f")
+
+    assert tables(loaded) == tables(raw)

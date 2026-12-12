@@ -49,7 +49,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from stylematch import palette  # noqa: E402
 from stylematch.analysis.color import dominant_colors  # noqa: E402
 from stylematch.conditions import all_lighting_conditions  # noqa: E402
-from stylematch.evaluation.color_ablation import (BASELINE, JND_DELTA_E,  # noqa: E402
+from stylematch.evaluation.color_ablation import (APP_DEFAULT, BASELINE,  # noqa: E402
+                                                  JND_DELTA_E, best_config,
                                                   MASK_MODES, PAPER_LEVELS,
                                                   CorrectionConfig,
                                                   config_grid,
@@ -62,7 +63,7 @@ from stylematch.synthetic import BACKGROUND_COLORS, split_item_id, synthetic_gar
 
 log = logging.getLogger("color_ablation")
 
-APP_DEFAULT = CorrectionConfig("shades_of_gray", True, True, "garment")  # app default before the ablation
+PREVIOUS_APP_DEFAULT = CorrectionConfig("shades_of_gray", True, True, "garment")  # before the ablation
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 REAL_LIGHTING = ("daylight", "warm", "fluorescent", "dim")
 
@@ -216,6 +217,19 @@ def run(sets: list[dict], modes: list[str], seg_method: str, k: int, seed: int,
 # ---------------------------------------------------------------------------
 # Figures
 # ---------------------------------------------------------------------------
+
+RAW_CSV = "tables/color_ablation_raw.csv"
+
+
+def save_raw(raw: pd.DataFrame, path: Path) -> None:
+    """Full float precision, so ``load_raw`` gives back exactly the same numbers
+    and --figures-only reproduces the tables of the run."""
+    raw.to_csv(path, index=False)
+
+
+def load_raw(path: Path) -> pd.DataFrame:
+    return pd.read_csv(path, keep_default_na=False, na_values=[""], float_precision="round_trip")
+
 
 WHITE_BALANCE_METHODS = list(dict.fromkeys(c.white_balance for c in config_grid()))
 _SCENE_KEYS = ["source", "item", "background", "paper", "mask_mode", "condition"]
@@ -427,26 +441,26 @@ def swatches_figure(data: dict, columns: list[tuple[str, CorrectionConfig]], seg
     fig.text(0.01, 1 - 0.78 / fig_h,
              f"{garment.replace('_', ' ')} on {background}, {data['paper']}. ΔE00 to the "
              "reference color: green = same name and ΔE ≤ 5, terracotta = clearly different. "
-             "Sheet outline: terracotta = used, amber = overexposed (not used).",
-             fontsize=10, color=palette.TEXT_SECONDARY, va="top")
+             "Sheet outline: terracotta = used, amber = overexposed (not used).\n"
+             f"Best other method (overall) = {columns[2][1].label}: lowest mean ΔE00 "
+             "without the white sheet over all garments and backgrounds, the same in every "
+             f"scene. App default = {columns[-1][1].label}, as in the live app.",
+             fontsize=10, color=palette.TEXT_SECONDARY, va="top", linespacing=1.6)
     fig.savefig(out, dpi=200)
     plt.close(fig)
 
 
-def swatch_columns(summary: pd.DataFrame, mode: str, background: str,
+def swatch_columns(summary: pd.DataFrame, mode: str,
                    paper: str) -> list[tuple[str, CorrectionConfig]]:
-    """No correction, the app default, the best non-patch config and the best
-    reference-patch config for this background (by mean ΔE00 over all garments)."""
-    group = select(summary, mode, paper, background)
-    if group.empty:
-        group = select(summary, mode, paper)
-    columns = [("No correction", BASELINE), ("Previous app default", APP_DEFAULT)]
-    others = group[(group["white_balance"] != "reference_patch") & ~group["is_baseline"]]
-    columns.append(("Best other method", config_from_row(others.iloc[0])))
-    patch = group[group["white_balance"] == "reference_patch"]
-    if len(patch):
-        columns.append(("Reference patch (white paper)", config_from_row(patch.iloc[0])))
-    return columns
+    """The same four columns for every scene, chosen without looking at it:
+
+    no correction, the previous app default, the best method without the
+    reference patch on the overall results (all garments and backgrounds of
+    this paper level), and the current app default.
+    """
+    best_other = best_config(summary, mode, "all", paper, exclude_patch=True)
+    return [("No correction", BASELINE), ("Previous app default", PREVIOUS_APP_DEFAULT),
+            ("Best other method (overall)", best_other), ("App default", APP_DEFAULT)]
 
 
 # ---------------------------------------------------------------------------
@@ -503,8 +517,7 @@ def main():
 
     out = Path(args.out)
     if args.figures_only:
-        raw = pd.read_csv(out / "tables/color_ablation_raw.csv", keep_default_na=False,
-                          na_values=[""])
+        raw = load_raw(out / RAW_CSV)
         modes = [m for m in MASK_MODES if m in set(raw["mask_mode"])]
     else:
         modes = list(MASK_MODES) if args.mask_mode == "both" else [args.mask_mode]
@@ -512,8 +525,7 @@ def main():
                  len(sets), len(modes), args.jobs)
         start = time.perf_counter()
         if args.only_white_balance:
-            old = pd.read_csv(out / "tables/color_ablation_raw.csv", keep_default_na=False,
-                              na_values=[""])
+            old = load_raw(out / RAW_CSV)
             configs = [c for c in config_grid() if c.white_balance == args.only_white_balance]
             log.info("Rerunning %d %s configurations only", len(configs),
                      args.only_white_balance)
@@ -527,7 +539,7 @@ def main():
     (out / "figures").mkdir(parents=True, exist_ok=True)
     summary = summarize(raw)
     by_bg = summarize(raw, by_background=True)
-    raw.to_csv(out / "tables/color_ablation_raw.csv", index=False, float_format="%.4f")
+    save_raw(raw, out / RAW_CSV)
     pd.concat([summary, by_bg if by_bg["background"].nunique() > 1 else None]).to_csv(
         out / "tables/color_ablation_summary.csv", index=False, float_format="%.4f")
     (out / "tables/color_ablation_summary.md").write_text(
@@ -551,7 +563,7 @@ def main():
                      for item in args.extra_swatch_items if item != args.swatch_item]
     for item_id, name in swatch_files:
         data = find(item_id)
-        swatches_figure(data, swatch_columns(by_bg, mode, data["background"], paper),
+        swatches_figure(data, swatch_columns(summary, mode, paper),
                         args.seg_method, mode, args.seed, args.k, out / "figures" / name)
 
     for p in papers_present:

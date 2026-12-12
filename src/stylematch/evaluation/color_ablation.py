@@ -136,6 +136,9 @@ class CorrectionConfig:
 
 
 BASELINE = CorrectionConfig("none", False, False)
+# What the app does by default (src/app/services.py, Settings()): white balance from
+# the white sheet, no gamma, CLAHE off. A test keeps the two in step.
+APP_DEFAULT = CorrectionConfig("reference_patch", False, False, "patch")
 
 
 def config_grid() -> list[CorrectionConfig]:
