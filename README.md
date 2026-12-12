@@ -52,6 +52,33 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+## Run the app
+
+```bash
+streamlit run src/app/Home.py
+```
+
+Opens at http://localhost:8501. Five screens: **Home**, **Analyze** (upload, camera or one
+of the bundled samples; every pipeline step is shown, including the detected white
+sheet), **Wardrobe**, **Outfits** and **Lighting Lab** (the garment under nine simulated
+lights, color shift with and without correction). By default the white balance comes
+from a white A4 sheet in the photo; without a sheet no white balance is applied and the
+app suggests adding one. The other methods are under *Settings → Advanced*.
+
+![Analyze screen](reports/figures/app_analyze.png)
+
+![Lighting Lab](reports/figures/app_lighting_lab.png)
+
+The sample photos in `src/app/assets/samples/` are synthetic
+(`python src/app/assets/make_samples.py`); replace them with real photos and edit
+`samples.json`. To check the layout headless at 1280x720 and 1920x1080:
+
+```bash
+pip install -r requirements-dev.txt
+python -m playwright install chromium
+python tools/screenshots.py          # writes to .screenshots/ (not tracked)
+```
+
 ## Experiments
 
 ### Color ablation: which correction keeps the garment color stable?
