@@ -12,19 +12,7 @@ from stylematch.preprocessing.illumination import (clahe_lab, correct_illuminati
                                                    white_patch)
 from stylematch.preprocessing.segmentation import (apply_mask, fill_holes, mask_iou,
                                                    refine_mask, segment)
-
-
-def make_shirt(color_bgr=(40, 40, 200), bg_bgr=(235, 235, 235), size=200):
-    """A T-shirt-like polygon on a plain background, plus its true mask."""
-    img = np.full((size, size, 3), bg_bgr, np.uint8)
-    s = size / 200
-    pts = (np.array([[60, 30], [140, 30], [180, 70], [155, 90], [145, 80],
-                     [145, 175], [55, 175], [55, 80], [45, 90], [20, 70]]) * s)
-    pts = pts.astype(np.int32)
-    mask = np.zeros((size, size), np.uint8)
-    cv2.fillPoly(mask, [pts], 255)
-    img[mask > 0] = color_bgr
-    return img, mask
+from stylematch.synthetic import make_shirt
 
 
 # -- segmentation -----------------------------------------------------------
