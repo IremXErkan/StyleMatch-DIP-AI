@@ -66,3 +66,40 @@ def lighting_conditions(image_bgr: np.ndarray) -> dict[str, np.ndarray]:
         "bright": change_exposure(image_bgr, 0.6),
         "shadow": add_shadow(image_bgr, 0.5),
     }
+
+
+# ---------------------------------------------------------------------------
+# Camera-like exposure (multiplicative gain in linear RGB)
+# ---------------------------------------------------------------------------
+
+def srgb_to_linear(image_bgr: np.ndarray) -> np.ndarray:
+    """8-bit sRGB to linear RGB in [0, 1] (float32), per channel."""
+    v = image_bgr.astype(np.float32) / 255.0
+    return np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
+
+
+def linear_to_srgb(linear: np.ndarray) -> np.ndarray:
+    """Linear RGB in [0, 1] back to 8-bit sRGB (values outside are clipped)."""
+    v = np.clip(linear, 0.0, 1.0)
+    s = np.where(v <= 0.0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - 0.055)
+    return np.clip(np.round(s * 255.0), 0, 255).astype(np.uint8)
+
+
+def change_exposure_gain(image_bgr: np.ndarray, gain: float = 0.4) -> np.ndarray:
+    """Exposure change as a camera sees it: scale linear RGB by ``gain`` and clip.
+
+    Less light (``gain < 1``) or more light (``gain > 1``) multiplies the sensor
+    signal; highlights that exceed the sensor range clip to white. This is more
+    realistic than the power-law ``change_exposure``.
+    """
+    return linear_to_srgb(srgb_to_linear(image_bgr) * gain)
+
+
+def all_lighting_conditions(image_bgr: np.ndarray) -> dict[str, np.ndarray]:
+    """``lighting_conditions`` plus camera-like exposure: ``dim_gain``, ``bright_gain``."""
+    conditions = lighting_conditions(image_bgr)
+    shadow = conditions.pop("shadow")
+    conditions["dim_gain"] = change_exposure_gain(image_bgr, 0.4)
+    conditions["bright_gain"] = change_exposure_gain(image_bgr, 1.8)
+    conditions["shadow"] = shadow
+    return conditions
