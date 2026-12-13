@@ -57,14 +57,14 @@ Lower is better. Without paper, the reference patch finds no sheet and falls bac
 |---:|---|---:|---:|---:|---:|
 | 1 | No WB + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 71% ± 27% |
 | 2 | Reference patch (white paper) + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 71% ± 27% |
-| 3 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.05 ± 5.19 | 68% ± 31% |
-| 4 | Reference patch (white paper) | 9.49 ± 3.08 | -0.0% | 14.06 ± 5.19 | 68% ± 31% |
+| 3 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.06 ± 5.19 | 68% ± 31% |
+| 4 | Reference patch (white paper) | 9.49 ± 3.08 | +0.0% | 14.06 ± 5.19 | 68% ± 31% |
 | 5 | Shades of Gray (whole image) + CLAHE | 11.20 ± 6.69 | -18.1% | 12.02 ± 4.60 | 61% ± 38% |
-| 6 | Reference patch (white paper) + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
-| 7 | No WB + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
+| 6 | No WB + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
+| 7 | Reference patch (white paper) + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
 | 8 | Shades of Gray (whole image) | 11.60 ± 6.83 | -22.3% | 11.51 ± 4.11 | 63% ± 36% |
-| 9 | Reference patch (white paper) + gamma | 11.88 ± 5.96 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
-| 10 | No WB + gamma | 11.88 ± 5.96 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
+| 9 | No WB + gamma | 11.88 ± 5.96 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
+| 10 | Reference patch (white paper) + gamma | 11.88 ± 5.96 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
 | 11 | White Patch (whole image) | 12.93 ± 11.51 | -36.2% | 7.36 ± 3.81 | 62% ± 43% |
 | 12 | White Patch (whole image) + CLAHE | 13.43 ± 11.29 | -41.5% | 8.08 ± 4.77 | 60% ± 43% |
 | 13 | White Patch (whole image) + gamma + CLAHE | 13.57 ± 11.10 | -43.0% | 6.65 ± 5.74 | 56% ± 43% |
@@ -109,11 +109,11 @@ Per background type (without paper): mean ΔE00 to reference
 | No correction (baseline) | 9.48 | 9.49 | 9.48 | 9.51 |
 | Reference patch (white paper) | 9.48 | 9.49 | 9.48 | 9.51 |
 | Shades of Gray (whole image) + CLAHE | 7.37 | 9.24 | 14.02 | 14.19 |
-| Reference patch (white paper) + gamma + CLAHE | 12.86 | 13.03 | **7.34** | 12.32 |
-| No WB + gamma + CLAHE | 12.86 | 13.03 | 7.34 | 12.32 |
+| No WB + gamma + CLAHE | 12.86 | 13.03 | **7.34** | 12.32 |
+| Reference patch (white paper) + gamma + CLAHE | 12.86 | 13.03 | 7.34 | 12.32 |
 | Shades of Gray (whole image) | 7.49 | 9.48 | 15.04 | 14.40 |
-| Reference patch (white paper) + gamma | 14.29 | 14.44 | 8.15 | 10.65 |
 | No WB + gamma | 14.29 | 14.44 | 8.15 | 10.65 |
+| Reference patch (white paper) + gamma | 14.29 | 14.44 | 8.15 | 10.65 |
 | White Patch (whole image) | **6.72** | **7.27** | 17.00 | 20.71 |
 | White Patch (whole image) + CLAHE | 8.05 | 8.47 | 15.78 | 21.43 |
 | White Patch (whole image) + gamma + CLAHE | 10.99 | 10.08 | 11.87 | 21.32 |
@@ -171,7 +171,7 @@ Per background type (without paper): mean ΔE00 to reference
 | 14 | No WB + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 71% ± 27% |
 | 15 | White Patch (whole image) + gamma | 9.15 ± 6.71 | +3.6% | 7.58 ± 5.98 | 70% ± 37% |
 | 16 | White Patch (background) + gamma | 9.15 ± 6.68 | +3.5% | 7.42 ± 5.89 | 71% ± 37% |
-| 17 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.05 ± 5.19 | 68% ± 31% |
+| 17 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.06 ± 5.19 | 68% ± 31% |
 | 18 | Reference patch (white paper) + gamma | 9.63 ± 7.07 | -1.4% | 6.79 ± 5.35 | 72% ± 38% |
 | 19 | Shades of Gray (whole image) + gamma + CLAHE | 10.03 ± 5.46 | -5.7% | 7.97 ± 5.16 | 67% ± 35% |
 | 20 | Shades of Gray (background) + gamma + CLAHE | 10.26 ± 5.49 | -8.1% | 8.64 ± 5.21 | 67% ± 36% |
@@ -260,13 +260,13 @@ Per background type (with paper): mean ΔE00 to reference
 | 1 | No WB + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 71% ± 27% |
 | 2 | Reference patch (white paper) + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 71% ± 27% |
 | 3 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.05 ± 5.19 | 68% ± 31% |
-| 4 | Reference patch (white paper) | 9.49 ± 3.08 | -0.0% | 14.05 ± 5.19 | 68% ± 31% |
+| 4 | Reference patch (white paper) | 9.49 ± 3.08 | +0.0% | 14.05 ± 5.19 | 68% ± 31% |
 | 5 | Shades of Gray (whole image) + CLAHE | 11.20 ± 6.69 | -18.1% | 12.02 ± 4.60 | 61% ± 38% |
-| 6 | Reference patch (white paper) + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
-| 7 | No WB + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
+| 6 | No WB + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
+| 7 | Reference patch (white paper) + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
 | 8 | Shades of Gray (whole image) | 11.60 ± 6.83 | -22.2% | 11.51 ± 4.11 | 63% ± 36% |
-| 9 | Reference patch (white paper) + gamma | 11.88 ± 5.95 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
-| 10 | No WB + gamma | 11.88 ± 5.95 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
+| 9 | No WB + gamma | 11.88 ± 5.95 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
+| 10 | Reference patch (white paper) + gamma | 11.88 ± 5.95 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
 | 11 | White Patch (whole image) | 12.92 ± 11.51 | -36.2% | 7.36 ± 3.81 | 62% ± 43% |
 | 12 | White Patch (whole image) + CLAHE | 13.43 ± 11.29 | -41.5% | 8.08 ± 4.77 | 60% ± 43% |
 | 13 | White Patch (whole image) + gamma + CLAHE | 13.57 ± 11.10 | -42.9% | 6.65 ± 5.74 | 56% ± 43% |
@@ -311,11 +311,11 @@ Per background type (without paper): mean ΔE00 to reference
 | No correction (baseline) | 9.48 | 9.49 | 9.48 | 9.51 |
 | Reference patch (white paper) | 9.48 | 9.49 | 9.48 | 9.51 |
 | Shades of Gray (whole image) + CLAHE | 7.37 | 9.24 | 14.02 | 14.19 |
-| Reference patch (white paper) + gamma + CLAHE | 12.86 | 13.03 | **7.34** | 12.32 |
-| No WB + gamma + CLAHE | 12.86 | 13.03 | 7.34 | 12.32 |
+| No WB + gamma + CLAHE | 12.86 | 13.03 | **7.34** | 12.32 |
+| Reference patch (white paper) + gamma + CLAHE | 12.86 | 13.03 | 7.34 | 12.32 |
 | Shades of Gray (whole image) | 7.49 | 9.48 | 15.04 | 14.40 |
-| Reference patch (white paper) + gamma | 14.28 | 14.44 | 8.15 | 10.65 |
 | No WB + gamma | 14.28 | 14.44 | 8.15 | 10.65 |
+| Reference patch (white paper) + gamma | 14.28 | 14.44 | 8.15 | 10.65 |
 | White Patch (whole image) | **6.72** | **7.27** | 17.00 | 20.71 |
 | White Patch (whole image) + CLAHE | 8.05 | 8.47 | 15.78 | 21.43 |
 | White Patch (whole image) + gamma + CLAHE | 10.99 | 10.08 | 11.87 | 21.32 |
