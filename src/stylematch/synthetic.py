@@ -185,3 +185,222 @@ def split_item_id(item_id: str) -> tuple[str, str]:
     """``"striped_blue__wood"`` -> ``("striped_blue", "wood")``."""
     garment, _, background = item_id.partition("__")
     return garment, background or "unknown"
+
+
+# ---------------------------------------------------------------------------
+# Pattern classes (texture features)
+# ---------------------------------------------------------------------------
+
+PATTERN_CLASSES = ("solid", "striped", "checked", "dotted", "floral", "printed")
+
+
+def _random_color(rng: np.random.Generator) -> np.ndarray:
+    """A random fabric color (BGR) with moderate saturation and value."""
+    hsv = np.array([[[rng.integers(0, 180), rng.integers(40, 230), rng.integers(50, 245)]]],
+                   np.uint8)
+    return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)[0, 0].astype(np.float32)
+
+
+def _lab_distance(a: np.ndarray, b: np.ndarray) -> float:
+    lab = cv2.cvtColor(np.array([[a, b]], np.uint8), cv2.COLOR_BGR2LAB).astype(np.float32)
+    return float(np.linalg.norm(lab[0, 0] - lab[0, 1]))
+
+
+def _distinct_colors(rng: np.random.Generator, n: int, min_distance: float = 45.0,
+                     ) -> list[np.ndarray]:
+    """``n`` random colors that differ pairwise by at least ``min_distance`` (8-bit LAB).
+
+    The minimum distance keeps the pattern visible; it can be a difference in
+    lightness or in chroma only.
+    """
+    colors: list[np.ndarray] = []
+    while len(colors) < n:
+        c = _random_color(rng)
+        if all(_lab_distance(c, o) >= min_distance for o in colors):
+            colors.append(c)
+    return colors
+
+
+def _rotated_coords(size: int, angle_deg: float, rng: np.random.Generator):
+    """Pixel coordinates rotated by ``angle_deg`` with a random offset."""
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    t = np.deg2rad(angle_deg)
+    u = xx * np.cos(t) + yy * np.sin(t) + rng.uniform(0, size)
+    v = -xx * np.sin(t) + yy * np.cos(t) + rng.uniform(0, size)
+    return u, v
+
+
+def _paint(img: np.ndarray, where: np.ndarray, color: np.ndarray) -> None:
+    img[where] = color
+
+
+def make_pattern(kind: str, size: int = 240, seed: int | np.random.Generator = 0,
+                 ) -> np.ndarray:
+    """A ``size`` x ``size`` BGR fabric swatch of one of ``PATTERN_CLASSES``.
+
+    Colors, scales, rotations and positions are random but fully determined by
+    ``seed``. Scales are relative to ``size`` so the pattern looks the same at
+    any resolution.
+
+    ``solid``    one color
+    ``striped``  parallel stripes, period 4-12% of the size, any angle,
+                 sometimes a thin third-color stripe
+    ``checked``  gingham or plaid: two perpendicular stripe sets, where they
+                 cross the colors mix (or a darker third tone is used)
+    ``dotted``   polka dots on a square or staggered lattice, any angle
+    ``floral``   small flowers (petals around a center) and leaves at random
+                 positions, so there is no strict period
+    ``printed``  one to four large graphic shapes (circles, boxes, triangles,
+                 bars) on a plain ground, as on a printed T-shirt
+    """
+    if kind not in PATTERN_CLASSES:
+        raise ValueError(f"Unknown pattern '{kind}', choose from {list(PATTERN_CLASSES)}")
+    rng = seed if isinstance(seed, np.random.Generator) else np.random.default_rng(seed)
+    img = np.zeros((size, size, 3), np.float32)
+
+    if kind == "solid":
+        img[:] = _random_color(rng)
+
+    elif kind == "striped":
+        base, stripe, accent = _distinct_colors(rng, 3)
+        period = size * rng.uniform(0.04, 0.12)
+        width = period * rng.uniform(0.3, 0.6)
+        u, _ = _rotated_coords(size, rng.uniform(0, 180), rng)
+        phase = np.mod(u, period)
+        img[:] = base
+        _paint(img, phase < width, stripe)
+        if rng.random() < 0.3:
+            thin = max(1.0, 0.12 * period)
+            _paint(img, (phase >= width + 0.2 * period) & (phase < width + 0.2 * period + thin),
+                   accent)
+
+    elif kind == "checked":
+        base, c1, c2 = _distinct_colors(rng, 3)
+        period = size * rng.uniform(0.06, 0.16)
+        width = period * rng.uniform(0.35, 0.55)
+        u, v = _rotated_coords(size, rng.uniform(0, 90), rng)
+        su, sv = np.mod(u, period) < width, np.mod(v, period) < width
+        img[:] = base
+        if rng.random() < 0.5:          # gingham: crossings are a blend of both stripes
+            _paint(img, su ^ sv, 0.5 * (base + c1))
+            _paint(img, su & sv, c1)
+        else:                           # plaid: two stripe colors, crossings a third tone
+            _paint(img, su, c1)
+            _paint(img, sv, c2)
+            _paint(img, su & sv, 0.5 * (c1 + c2) * 0.7)
+
+    elif kind == "dotted":
+        base, dot = _distinct_colors(rng, 2)
+        period = size * rng.uniform(0.06, 0.14)
+        radius = period * rng.uniform(0.15, 0.32)
+        u, v = _rotated_coords(size, rng.uniform(0, 90), rng)
+        if rng.random() < 0.5:          # staggered (half-drop) lattice
+            row = np.floor(v / period)
+            u = u + 0.5 * period * np.mod(row, 2)
+        du = np.mod(u, period) - period / 2
+        dv = np.mod(v, period) - period / 2
+        img[:] = base
+        _paint(img, du ** 2 + dv ** 2 < radius ** 2, dot)
+
+    elif kind == "floral":
+        base, petal, center, leaf = _distinct_colors(rng, 4, min_distance=35.0)
+        img[:] = base
+        canvas = img.copy()
+        n = int(rng.integers(14, 28))
+        for _ in range(n):
+            cx, cy = rng.uniform(0, size, 2)
+            r = size * rng.uniform(0.03, 0.07)
+            rot = rng.uniform(0, 360)
+            if rng.random() < 0.6:
+                for k in range(2):
+                    a = rot + 140 + 80 * k
+                    lx = cx + 1.6 * r * np.cos(np.deg2rad(a))
+                    ly = cy + 1.6 * r * np.sin(np.deg2rad(a))
+                    cv2.ellipse(canvas, (int(lx), int(ly)), (int(r), max(1, int(0.45 * r))),
+                                a, 0, 360, leaf.tolist(), -1, cv2.LINE_AA)
+            n_petals = int(rng.integers(5, 8))
+            for k in range(n_petals):
+                a = rot + 360 * k / n_petals
+                px = cx + 0.7 * r * np.cos(np.deg2rad(a))
+                py = cy + 0.7 * r * np.sin(np.deg2rad(a))
+                cv2.ellipse(canvas, (int(px), int(py)), (int(0.75 * r), max(1, int(0.4 * r))),
+                            a, 0, 360, petal.tolist(), -1, cv2.LINE_AA)
+            cv2.circle(canvas, (int(cx), int(cy)), max(1, int(0.35 * r)), center.tolist(), -1,
+                       cv2.LINE_AA)
+        img = canvas
+
+    elif kind == "printed":
+        colors = _distinct_colors(rng, 4, min_distance=40.0)
+        img[:] = colors[0]
+        canvas = img.copy()
+        for _ in range(int(rng.integers(1, 5))):
+            color = colors[int(rng.integers(1, 4))].tolist()
+            cx, cy = rng.uniform(0.2 * size, 0.8 * size, 2)
+            s = size * rng.uniform(0.12, 0.3)
+            shape = rng.integers(0, 4)
+            if shape == 0:
+                cv2.circle(canvas, (int(cx), int(cy)), int(s), color, -1, cv2.LINE_AA)
+            elif shape == 1:
+                box = cv2.boxPoints(((cx, cy), (2 * s, s * rng.uniform(0.5, 1.5)),
+                                     rng.uniform(0, 90)))
+                cv2.fillPoly(canvas, [box.astype(np.int32)], color, cv2.LINE_AA)
+            elif shape == 2:
+                a0 = rng.uniform(0, 360)
+                pts = [(cx + s * np.cos(np.deg2rad(a0 + 120 * k)),
+                        cy + s * np.sin(np.deg2rad(a0 + 120 * k))) for k in range(3)]
+                cv2.fillPoly(canvas, [np.array(pts, np.int32)], color, cv2.LINE_AA)
+            else:
+                a = np.deg2rad(rng.uniform(0, 180))
+                d = np.array([np.cos(a), np.sin(a)]) * 1.5 * s
+                p1 = (int(cx - d[0]), int(cy - d[1]))
+                p2 = (int(cx + d[0]), int(cy + d[1]))
+                cv2.line(canvas, p1, p2, color, max(2, int(0.25 * s)), cv2.LINE_AA)
+        img = canvas
+
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+
+def make_patterned_shirt(kind: str, size: int = 240, background: str = "gray",
+                         seed: int | np.random.Generator = 0,
+                         ) -> tuple[np.ndarray, np.ndarray]:
+    """The T-shirt polygon filled with ``make_pattern(kind)`` on a background.
+
+    Returns ``(image_bgr, true_mask)``, both ``size`` x ``size``.
+    """
+    fabric = make_pattern(kind, size, seed)
+    _, mask = make_shirt(size=size)
+    img = make_background(background, size)
+    img[mask > 0] = fabric[mask > 0]
+    return img, mask
+
+
+def synthetic_patterns(n_per_class: int = 20, size: int = 240, seed: int = 42,
+                       backgrounds: tuple[str, ...] = ("gray",),
+                       noise_sigma: float = 3.0,
+                       classes: tuple[str, ...] = PATTERN_CLASSES,
+                       ) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """A labelled set of patterned shirts: ``n_per_class`` items per pattern class.
+
+    Item ids are ``<class>_<index>__<background>`` (use ``pattern_label`` to
+    get the class). The same item has the same fabric on every background, so
+    the backgrounds can be compared directly. Deterministic for a given
+    ``seed``; returns ``{item_id: (image_bgr, true_mask)}``.
+    """
+    items: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    for c_idx, kind in enumerate(classes):
+        for i in range(n_per_class):
+            fabric = make_pattern(kind, size, np.random.default_rng([seed, c_idx, i]))
+            _, mask = make_shirt(size=size)
+            for b_idx, bg_kind in enumerate(backgrounds):
+                img = make_background(bg_kind, size, seed + b_idx)
+                img[mask > 0] = fabric[mask > 0]
+                if noise_sigma > 0:
+                    img = add_fabric_noise(img, noise_sigma, seed=seed + 1000 * c_idx + i)
+                items[f"{kind}_{i:03d}__{bg_kind}"] = (img, mask)
+    return items
+
+
+def pattern_label(item_id: str) -> str:
+    """``"dotted_004__wood"`` -> ``"dotted"``."""
+    garment, _ = split_item_id(item_id)
+    return garment.rsplit("_", 1)[0]
