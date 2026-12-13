@@ -182,6 +182,13 @@ def lbp_histograms(channel: np.ndarray, mask: np.ndarray,
     non-uniform codes. Rotation invariance matters because a garment can be
     photographed at any angle. Only pixels whose whole circle of neighbours
     lies inside the mask (the mask eroded by ``r``) are counted.
+
+    Known limitation: LBP compares signs only, not the size of the difference,
+    so on plain fabric it encodes sensor noise. On the synthetic solid
+    garments (noise sigma 3) about half of the pixels fall in the
+    non-uniform bin. The other feature families separate solid garments
+    clearly, so this is left as is for now and should be checked again on
+    real photos and on Fashionpedia.
     """
     img = _to_uint8(channel)
     out = {}
