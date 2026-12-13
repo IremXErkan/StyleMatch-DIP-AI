@@ -101,6 +101,19 @@ Keep the sheet from turning pure white: if more than 20% of it is clipped, it is
 reported as overexposed and not used. Lower the exposure (or tap-to-expose on the
 sheet) in bright light.
 
+### Texture features: what does each pattern look like to LBP, GLCM, Gabor and FFT?
+
+```bash
+python src/experiments/texture_figures.py
+```
+
+`stylematch.analysis.texture.texture_features(image, mask)` returns a fixed-length
+vector (LBP, GLCM, Gabor and FFT features, computed only inside the garment mask) for
+any image size. The script draws, for the six synthetic pattern classes of
+`stylematch.synthetic.synthetic_patterns` (solid, striped, checked, dotted, floral,
+printed), the power spectra, the Gabor responses and the mean LBP histograms to
+`reports/figures/texture_*.png`.
+
 ## Datasets
 
 - DeepFashion / DeepFashion2: categories and attributes
