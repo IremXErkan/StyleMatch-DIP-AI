@@ -172,7 +172,7 @@ def test_analysis_without_sheet_skips_white_balance_and_shows_the_tip(scenes):
     assert result.color_shift == pytest.approx(0, abs=1e-6)
 
 
-def _sheet_next_to_garment(gap=2, size=240):
+def _sheet_next_to_garment(gap=2, size=240, cast="warm"):
     """A denim shirt on beige with the sheet almost touching its sleeve (sura_4)."""
     h, w = scene_shape(size)
     scene = make_background("beige", (h, w))
@@ -183,7 +183,9 @@ def _sheet_next_to_garment(gap=2, size=240):
     x0, y0 = 195 + gap, int(0.45 * h)
     sheet[y0:y0 + 100, x0:x0 + 70] = 255
     scene[sheet > 0] = (240, 242, 244)
-    return add_noise(apply_color_cast(scene, "warm"), sigma=3), garment, sheet
+    if cast:
+        scene = apply_color_cast(scene, cast)
+    return add_noise(scene, sigma=3), garment, sheet
 
 
 def test_sheet_next_to_the_garment_is_kept_out_of_the_mask():
@@ -318,6 +320,40 @@ def test_lighting_lab_flags_the_overexposed_sheet():
                                   paper=True)["solid_red__wood"]
     bright = next(c for c in services.lighting_lab(scene).conditions if c.key == "bright_gain")
     assert bright.sheet_found and bright.sheet_status == "overexposed"
+
+
+def test_lighting_lab_finds_the_sheet_first_like_analyze(monkeypatch):
+    """Sheet next to the garment: kept out of the mask and found under every light,
+    even when the check outside the garment misses it."""
+    image, _, sheet = _sheet_next_to_garment(cast=None)
+    calls = []
+    real = services.detect_reference_patch
+
+    def whole_photo_only(img, mask=None):
+        calls.append(mask is None)
+        return real(img) if mask is None else None
+
+    monkeypatch.setattr(services, "detect_reference_patch", whole_photo_only)
+    monkeypatch.setattr(services, "segment_garment", _spy_segment(sheet))
+    result = services.lighting_lab(image)
+    assert calls and calls[0]                          # the whole photo comes first
+    statuses = {c.key: c.sheet_status for c in result.conditions}
+    assert statuses["original"] == statuses["warm"] == statuses["cool"] == "ok"
+    warm = next(c for c in result.conditions if c.key == "warm")
+    assert warm.corrected_delta_e < warm.raw_delta_e
+
+
+def _spy_segment(sheet):
+    real = services.segment_garment
+
+    def segment(image, method="grabcut", seed=42, sure_background=None):
+        assert sure_background is not None                # the sheet is sure background
+        scaled = cv2.resize(sheet, image.shape[1::-1], interpolation=cv2.INTER_NEAREST)
+        assert (sure_background[scaled > 0] > 0).all()
+        mask = real(image, method, seed, sure_background)
+        assert not (mask[scaled > 0] > 0).any()
+        return mask
+    return segment
 
 
 def test_bundled_samples_load_and_match_their_manifest():

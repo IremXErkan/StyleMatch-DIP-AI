@@ -335,6 +335,28 @@ class Analysis:
         return nearest_delta_e(self.raw_colors[0].lab, self.colors)
 
 
+def early_sheet(image_bgr: np.ndarray) -> ReferencePatch | None:
+    """The sheet found on the whole photo, before the garment is segmented.
+
+    Kept (with a margin) out of the garment: GrabCut otherwise can join a sheet
+    lying next to the garment. ``None`` if there is none or detection fails.
+    """
+    try:
+        return detect_reference_patch(image_bgr)
+    except Exception:  # noqa: BLE001 - segmentation works without it
+        log.exception("Sheet detection before segmentation failed")
+        return None
+
+
+def sheet_margin(sheet: ReferencePatch | None) -> np.ndarray | None:
+    """The sheet dilated by ``SHEET_MARGIN``: sure background for segmentation."""
+    if sheet is None:
+        return None
+    size = max(3, round(SHEET_MARGIN * min(sheet.mask.shape[:2])) | 1)
+    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (size, size))
+    return cv2.dilate(sheet.mask, kernel)
+
+
 def find_sheet(image_bgr: np.ndarray, mask: np.ndarray,
                early: ReferencePatch | None = None) -> ReferencePatch | None:
     """The white sheet, checked again now that the garment mask is known.
@@ -378,18 +400,8 @@ def analyze(image_bgr: np.ndarray, settings: Settings = Settings(),
     early: list[ReferencePatch | None] = [None]
 
     def _segment():
-        # Find the sheet on the whole photo first and keep it (with a margin) out
-        # of the garment: GrabCut otherwise can join a sheet next to the garment.
-        try:
-            early[0] = detect_reference_patch(image)
-        except Exception:  # noqa: BLE001 - segmentation works without it
-            log.exception("Sheet detection before segmentation failed")
-        sure = None
-        if early[0] is not None:
-            size = max(3, round(SHEET_MARGIN * min(image.shape[:2])) | 1)
-            kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (size, size))
-            sure = cv2.dilate(early[0].mask, kernel)
-        mask = segment_garment(image, settings.segmentation, seed, sure)
+        early[0] = early_sheet(image)
+        mask = segment_garment(image, settings.segmentation, seed, sheet_margin(early[0]))
         if not (mask > 0).any():
             raise ValueError("empty mask")
         return mask
@@ -498,17 +510,23 @@ def lighting_lab(image_bgr: np.ndarray, settings: Settings = Settings(),
     correction; the shift is the nearest-match ΔE00 to it (as in the ablation).
     The garment mask of the original photo is reused for every condition (the
     ablation's "reference" mask mode): it isolates the effect of the light and
-    keeps the lab fast enough for a live demo.
+    keeps the lab fast enough for a live demo. The white sheet is handled as in
+    ``analyze``: found on the whole photo first (kept out of the garment mask),
+    then checked again outside the garment, under every condition.
     """
     image = downscale(image_bgr, 384)
-    ref_mask = segment_garment(image, settings.segmentation, seed)
+    ref_mask = segment_garment(image, settings.segmentation, seed,
+                               sheet_margin(early_sheet(image)))
     ref_colors = merge_similar(dominant_colors(image, ref_mask, seed=seed))
     reference = ref_colors[0] if ref_colors else None
     config = settings.correction()
     results = []
     mask = ref_mask
     for key, img in all_lighting_conditions(image).items():
-        corrected = config.apply(img, mask)
+        # As in ``analyze``: the sheet on the whole photo first, checked again
+        # outside the garment, and used for the white balance as found.
+        sheet = find_sheet(img, mask, early_sheet(img))
+        corrected = config.apply(img, mask, patch=sheet)
         raw_c = merge_similar(dominant_colors(img, mask, seed=seed))
         cor_c = merge_similar(dominant_colors(corrected, mask, seed=seed))
         ref_lab = reference.lab if reference else None
@@ -517,7 +535,7 @@ def lighting_lab(image_bgr: np.ndarray, settings: Settings = Settings(),
             raw_main=raw_c[0] if raw_c else None, corrected_main=cor_c[0] if cor_c else None,
             raw_delta_e=nearest_delta_e(ref_lab, raw_c) if ref_lab else float("nan"),
             corrected_delta_e=nearest_delta_e(ref_lab, cor_c) if ref_lab else float("nan"),
-            sheet_status=sheet_status(detect_reference_patch(img, mask))))
+            sheet_status=sheet_status(sheet)))
     return LabResult(results, reference)
 
 
