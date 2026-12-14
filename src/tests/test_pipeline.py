@@ -78,6 +78,18 @@ def test_name_color(bgr, name):
     assert name_color(bgr) == name
 
 
+# Dark colors measured on real photos (data/test_conditions): a dark brown top, a dark
+# navy sweatshirt and dark denim were all named "black".
+@pytest.mark.parametrize("hex_rgb,name", [
+    ("2e2625", "dark brown"), ("0e141d", "navy"), ("131b24", "navy"),
+    ("0f2814", "dark green"), ("1e0a0a", "dark red"),
+    ("191919", "black"), ("06070a", "black"), ("2a2826", "black"),
+])
+def test_name_color_dark_with_hue(hex_rgb, name):
+    r, g, b = (int(hex_rgb[i:i + 2], 16) for i in (0, 2, 4))
+    assert name_color((b, g, r)) == name
+
+
 def test_correction_keeps_black_garment_black():
     img, mask = make_shirt(color_bgr=(25, 25, 25), bg_bgr=(200, 180, 150))
     fixed = correct_illumination(img, mask=mask)

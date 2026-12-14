@@ -36,12 +36,43 @@ _HUE_NAMES = [
 ]
 
 
+# Dark colors (value below 50) with a clear hue. Hue ranges as above.
+_DARK_HUE_NAMES = [
+    (0, 25, "dark brown"), (25, 33, "olive"), (33, 78, "dark green"),
+    (78, 100, "dark teal"), (100, 130, "navy"), (130, 150, "dark purple"),
+    (150, 170, "plum"), (170, 180, "dark brown"),
+]
+DARK_MIN_VALUE = 20         # below this a color is black whatever its hue
+DARK_MIN_SATURATION = 45    # dark colors need this much saturation to keep a hue
+
+
+def _dark_name(h: int, s: int, v: int) -> str:
+    """Name of a dark color (value < 50): black unless the hue is clear.
+
+    HSV saturation is (max - min) / max, so for dark pixels a few levels of
+    noise or color cast already give a large value. A dark pixel keeps its
+    hue only when it is not almost black (value >= ``DARK_MIN_VALUE``) and is
+    clearly saturated (>= ``DARK_MIN_SATURATION``): dark brown #2e2625
+    (s 50), dark denim #131b24 (s 120) and dark navy #0e141d (s 132) are
+    named, a neutral black #191919 (s 0) or a black stripe #06070a (v 10) is
+    not. Dark reds are called dark brown, except strongly saturated ones.
+    """
+    if v < DARK_MIN_VALUE or s < DARK_MIN_SATURATION:
+        return "black"
+    if (h < 8 or h >= 170) and s >= 150:
+        return "dark red"
+    for lo, hi, name in _DARK_HUE_NAMES:
+        if lo <= h < hi:
+            return name
+    return "black"
+
+
 def name_color(bgr: tuple[int, int, int]) -> str:
     """Map a BGR color to a simple color name using HSV thresholds."""
     pixel = np.uint8([[list(bgr)]])
     h, s, v = (int(x) for x in cv2.cvtColor(pixel, cv2.COLOR_BGR2HSV)[0, 0])
     if v < 50:
-        return "black"
+        return _dark_name(h, s, v)
     if s < 40:
         if v > 200:
             return "white"
