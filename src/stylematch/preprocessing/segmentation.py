@@ -105,6 +105,82 @@ def grabcut_segment(image_bgr: np.ndarray, margin: float = 0.05,
     return refine_mask(mask) if refine else mask
 
 
+def remove_thin_top(mask: np.ndarray, top_fraction: float = 0.3,
+                    width_fraction: float = 0.08) -> np.ndarray:
+    """Remove thin structures (a hanger's hook and bar) from the top of a mask.
+
+    A morphological opening with a disc of ``width_fraction`` of the mask's
+    width deletes everything thinner than the disc; it is applied only to the
+    top ``top_fraction`` of the mask's height, where the hanger is, so thin
+    parts lower down (a sleeve hem, fringes) are left alone. Shoulder straps
+    wider than the disc survive; very thin straps are lost as well.
+
+    Run it on the raw mask, before ``refine_mask``: once the hanger's arms are
+    in the mask, hole filling closes the triangle between them and the
+    neckline, and that triangle (background) is no longer thin.
+    """
+    mask = (mask > 0).astype(np.uint8) * 255
+    ys, xs = np.nonzero(mask)
+    if len(xs) == 0:
+        return mask
+    y0, y1 = ys.min(), ys.max() + 1
+    size = int(round(width_fraction * (xs.max() + 1 - xs.min())))
+    if size < 3:
+        return mask
+    size += 1 - size % 2
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
+    opened = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+    top = y0 + int(round(top_fraction * (y1 - y0)))
+    out = mask.copy()
+    out[:top] = opened[:top]
+    return largest_component(out)
+
+
+def grabcut_garment(image_bgr: np.ndarray, sure_background: np.ndarray | None = None,
+                    margin: float = 0.05, iterations: int = 5, refine: bool = True,
+                    remove_hanger: bool = True) -> np.ndarray:
+    """GrabCut for real garment photos (used by the app).
+
+    Differences from ``grabcut_segment``:
+
+    * ``sure_background`` (e.g. a white sheet found beforehand) is fixed as
+      background, so GrabCut can not join it to the garment;
+    * the garment may reach the image border. The border strip of the
+      rectangle initialisation is sure background, which cuts off a sleeve
+      that touches the border and, worse, teaches the background model the
+      garment's color. A second pass starts from the first result with
+      every label only *probable* (the border strip probable background), so
+      garment-colored pixels at the border can join the garment. The second
+      pass starts from color models that saw the first result, not the whole
+      rectangle, so the background does not leak in;
+    * thin structures at the top (a hanger) are removed (``remove_thin_top``).
+    """
+    h, w = image_bgr.shape[:2]
+    mx, my = max(1, int(w * margin)), max(1, int(h * margin))
+    fixed_bg = np.zeros((h, w), bool) if sure_background is None else sure_background > 0
+
+    gc_mask = np.full((h, w), cv2.GC_BGD, np.uint8)
+    gc_mask[my:h - my, mx:w - mx] = cv2.GC_PR_FGD
+    gc_mask[fixed_bg] = cv2.GC_BGD
+    if not (gc_mask == cv2.GC_PR_FGD).any():
+        return np.zeros((h, w), np.uint8)
+    bgd, fgd = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
+    cv2.grabCut(image_bgr, gc_mask, None, bgd, fgd, iterations, cv2.GC_INIT_WITH_MASK)
+    first = (gc_mask == cv2.GC_FGD) | (gc_mask == cv2.GC_PR_FGD)
+
+    if first.any() and (~first & ~fixed_bg).any():
+        gc_mask = np.where(first, cv2.GC_PR_FGD, cv2.GC_PR_BGD).astype(np.uint8)
+        gc_mask[fixed_bg] = cv2.GC_BGD
+        bgd, fgd = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
+        cv2.grabCut(image_bgr, gc_mask, None, bgd, fgd, iterations, cv2.GC_INIT_WITH_MASK)
+
+    mask = np.where((gc_mask == cv2.GC_FGD) | (gc_mask == cv2.GC_PR_FGD), 255, 0)
+    mask = mask.astype(np.uint8)
+    if remove_hanger:
+        mask = remove_thin_top(mask)
+    return refine_mask(mask) if refine else mask
+
+
 def rembg_segment(image_bgr: np.ndarray, refine: bool = True) -> np.ndarray:
     """Segment with the U^2-Net model from ``rembg`` (downloads weights once)."""
     try:
