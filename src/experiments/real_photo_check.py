@@ -10,10 +10,14 @@ garment's share of the photo and the main color is printed.
 Usage (from the repository root):
     python src/experiments/real_photo_check.py
     python src/experiments/real_photo_check.py --input data/test_conditions --out data/processed/real_photo_check
+    python src/experiments/real_photo_check.py --failure-cases reports/figures/failure_cases
 
 Outputs (not tracked by git):
     data/processed/real_photo_check/<name>.png    overlay | corrected image
     data/processed/real_photo_check/summary.md    the printed table
+
+With ``--failure-cases DIR`` the known failure cases (``FAILURE_CASES``) are
+also cut out of their overlays, enlarged, and written to DIR with a README.
 """
 
 from __future__ import annotations
@@ -37,6 +41,47 @@ import services  # noqa: E402
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 GARMENT_COLOR = (0, 200, 0)       # BGR green
 SHEET_COLOR = (0, 0, 255)         # BGR red
+
+
+# Known failures on our photos, kept as examples for the report:
+# name -> (photo stem, crop box as fractions (x0, y0, x1, y1) of the photo, explanation).
+FAILURE_CASES = {
+    "sura_3_cuffs": (
+        "sura_3", (0.0, 0.62, 0.80, 0.98),
+        "The cream cuffs of both sleeves are left out of the garment mask: their color is "
+        "almost the same as the beige wood behind them, so GrabCut's color models give "
+        "them to the background."),
+    "sura_3_hanger_body": (
+        "sura_3", (0.10, 0.08, 0.80, 0.43),
+        "The wide plastic body of the hanger stays in the garment mask: only thin parts "
+        "(the hook) are removed, and the hanger is black like the black stripes."),
+}
+FAILURE_SCALE = 2.5
+
+
+def save_failure_cases(results: dict[str, services.Analysis], folder: Path) -> list[str]:
+    """Write enlarged crops of the outlined photo for every known failure case."""
+    folder.mkdir(parents=True, exist_ok=True)
+    lines = ["# Failure cases on our own photos", "",
+             "Cut from the overlays of `src/experiments/real_photo_check.py` (garment outline "
+             "green, white sheet red); regenerate with "
+             "`python src/experiments/real_photo_check.py --failure-cases "
+             "reports/figures/failure_cases`.", ""]
+    written = []
+    for name, (stem, (x0, y0, x1, y1), text) in FAILURE_CASES.items():
+        if stem not in results:
+            print(f"Skipping failure case {name}: no photo named {stem}")
+            continue
+        outlined = overlay(results[stem])[:, :results[stem].image.shape[1]]
+        h, w = outlined.shape[:2]
+        crop = outlined[round(y0 * h):round(y1 * h), round(x0 * w):round(x1 * w)]
+        crop = cv2.resize(crop, None, fx=FAILURE_SCALE, fy=FAILURE_SCALE,
+                          interpolation=cv2.INTER_CUBIC)
+        cv2.imwrite(str(folder / f"{name}.png"), crop)
+        lines.append(f"- `{name}.png`: {text}")
+        written.append(name)
+    (folder / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return written
 
 
 def list_photos(folder: Path) -> list[Path]:
@@ -73,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--input", type=Path, default=ROOT / "data" / "test_conditions")
     parser.add_argument("--out", type=Path, default=ROOT / "data" / "processed" / "real_photo_check")
+    parser.add_argument("--failure-cases", type=Path, default=None,
+                        help="also save the known failure cases to this folder")
     args = parser.parse_args(argv)
 
     photos = list_photos(args.input)
@@ -92,6 +139,9 @@ def main(argv: list[str] | None = None) -> int:
     print(table)
     (args.out / "summary.md").write_text(table + "\n", encoding="utf-8")
     print(f"\nOverlays written to {args.out}")
+    if args.failure_cases is not None:
+        written = save_failure_cases(dict(results), args.failure_cases)
+        print(f"Failure cases written to {args.failure_cases}: {', '.join(written)}")
     return 0
 
 
