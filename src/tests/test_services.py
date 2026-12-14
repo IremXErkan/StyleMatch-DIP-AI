@@ -15,9 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 import services  # noqa: E402
 from services import ImageError, Settings  # noqa: E402
 from stylematch.analysis.color import DominantColor  # noqa: E402
-from stylematch.conditions import apply_color_cast, change_exposure_gain  # noqa: E402
+from stylematch.conditions import (add_noise, apply_color_cast,  # noqa: E402
+                                   change_exposure_gain)
 from stylematch.evaluation.color_ablation import CorrectionConfig  # noqa: E402
-from stylematch.synthetic import synthetic_garments  # noqa: E402
+from stylematch.preprocessing.segmentation import grabcut_segment, mask_iou  # noqa: E402
+from stylematch.synthetic import (make_background, make_shirt, scene_shape,  # noqa: E402
+                                  synthetic_garments)
 
 
 def encode(image_bgr, fmt):
@@ -167,6 +170,58 @@ def test_analysis_without_sheet_skips_white_balance_and_shows_the_tip(scenes):
     assert ("tip", services.SHEET_TIP) in result.messages
     assert np.array_equal(result.corrected, result.image)               # nothing applied
     assert result.color_shift == pytest.approx(0, abs=1e-6)
+
+
+def _sheet_next_to_garment(gap=2, size=240):
+    """A denim shirt on beige with the sheet almost touching its sleeve (sura_4)."""
+    h, w = scene_shape(size)
+    scene = make_background("beige", (h, w))
+    shirt, garment = make_shirt((140, 90, 50), size=size)
+    garment = np.pad(garment, ((0, 0), (0, w - size)))
+    scene[garment > 0] = np.pad(shirt, ((0, 0), (0, w - size), (0, 0)))[garment > 0]
+    sheet = np.zeros((h, w), np.uint8)
+    x0, y0 = 195 + gap, int(0.45 * h)
+    sheet[y0:y0 + 100, x0:x0 + 70] = 255
+    scene[sheet > 0] = (240, 242, 244)
+    return add_noise(apply_color_cast(scene, "warm"), sigma=3), garment, sheet
+
+
+def test_sheet_next_to_the_garment_is_kept_out_of_the_mask():
+    image, garment, sheet = _sheet_next_to_garment()
+    # The plain rectangle GrabCut joins the sheet to the garment, and the sheet is
+    # then not found outside the mask: no white balance at all.
+    cv2.setRNGSeed(42)
+    plain = grabcut_segment(image)
+    assert (plain[sheet > 0] > 0).mean() > 0.5
+    assert services.detect_reference_patch(image, plain) is None
+
+    result = services.analyze(image)
+    assert result.sheet_found and result.sheet_usable
+    assert not (result.mask[sheet > 0] > 0).any()
+    assert mask_iou(result.sheet.mask, sheet) > 0.9
+    assert mask_iou(result.mask, garment) > 0.95
+    corrected = result.corrected[sheet > 0].astype(float).mean(axis=0)
+    assert np.ptp(corrected) < 6                     # the warm cast is removed
+
+
+def test_early_sheet_is_kept_when_the_second_check_misses_it(monkeypatch):
+    """The check outside the garment can miss a sheet close to it; keep the early one."""
+    image, garment, _ = _sheet_next_to_garment(gap=6)
+    early = services.detect_reference_patch(image)
+    assert early is not None
+    monkeypatch.setattr(services, "detect_reference_patch", lambda img, mask=None: None)
+    assert services.find_sheet(image, garment, early) is early
+    covering = np.full_like(garment, 255)
+    assert services.find_sheet(image, covering, early) is None
+
+
+def test_white_garment_without_sheet_is_not_cut():
+    """No sheet: the early check on the whole photo must not take a white shirt for one."""
+    scene, garment = synthetic_garments(size=240, backgrounds=("wood",),
+                                        garments=("solid_white",))["solid_white__wood"]
+    result = services.analyze(scene)
+    assert not result.sheet_found
+    assert mask_iou(result.mask, garment) > 0.9
 
 
 def test_overexposed_sheet_is_shown_but_not_used():

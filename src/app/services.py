@@ -36,7 +36,9 @@ from stylematch.evaluation.color_ablation import (CorrectionConfig,  # noqa: E40
                                                   nearest_delta_e)
 from stylematch.preprocessing.reference_patch import (ReferencePatch,  # noqa: E402
                                                       detect_reference_patch)
-from stylematch.preprocessing.segmentation import apply_mask, segment  # noqa: E402
+from stylematch.preprocessing.segmentation import (apply_mask,  # noqa: E402
+                                                   grabcut_garment, largest_component,
+                                                   segment)
 from stylematch.wardrobe.store import WardrobeItem  # noqa: E402
 
 log = logging.getLogger("stylematch.app")
@@ -48,6 +50,8 @@ MERGE_DELTA_E = 6.0               # display: merge clusters closer than this (Δ
 MAX_UPLOAD_MB = 15
 UPLOAD_TYPES = ["jpg", "jpeg", "png", "webp"]
 SAMPLES_DIR = Path(__file__).resolve().parent / "assets" / "samples"
+SHEET_MARGIN = 0.02               # sheet dilation (share of the short side) kept out
+                                  # of the garment mask
 SHEET_TIP = "For more accurate colors, place a white A4 sheet in the photo."
 OVEREXPOSED_TIP = ("The white sheet is overexposed. Retake the photo with less light or "
                    "lower exposure.")
@@ -143,11 +147,26 @@ def png_bytes(image_bgr: np.ndarray) -> bytes:
 
 
 def segment_garment(image_bgr: np.ndarray, method: str = "grabcut",
-                    seed: int = 42) -> np.ndarray:
-    """Garment mask, computed on a copy of at most ``SEGMENT_SIDE`` px."""
+                    seed: int = 42, sure_background: np.ndarray | None = None) -> np.ndarray:
+    """Garment mask, computed on a copy of at most ``SEGMENT_SIDE`` px.
+
+    ``sure_background`` (e.g. the white sheet) is never part of the garment.
+    GrabCut uses ``grabcut_garment``: garments may reach the image border and
+    a hanger at the top is removed.
+    """
     small = downscale(image_bgr, SEGMENT_SIDE)
+    sure = None
+    if sure_background is not None and (sure_background > 0).any():
+        sure = cv2.resize(sure_background, (small.shape[1], small.shape[0]),
+                          interpolation=cv2.INTER_NEAREST)
     cv2.setRNGSeed(seed)
-    mask = segment(small, method=method)
+    if method == "grabcut":
+        mask = grabcut_garment(small, sure)
+    else:
+        mask = segment(small, method=method)
+        if sure is not None:
+            mask[sure > 0] = 0
+            mask = largest_component(mask)
     if small.shape != image_bgr.shape:
         h, w = image_bgr.shape[:2]
         mask = cv2.resize(mask, (w, h), interpolation=cv2.INTER_LINEAR)
@@ -316,6 +335,23 @@ class Analysis:
         return nearest_delta_e(self.raw_colors[0].lab, self.colors)
 
 
+def find_sheet(image_bgr: np.ndarray, mask: np.ndarray,
+               early: ReferencePatch | None = None) -> ReferencePatch | None:
+    """The white sheet, checked again now that the garment mask is known.
+
+    ``early`` is the sheet found on the whole photo before segmentation. The
+    check outside the garment is preferred (it can not mistake part of a
+    white garment for the sheet); if it finds nothing, for example because
+    the margin around the garment clips a sheet lying close to it, the early
+    sheet is kept as long as the garment mask does not cover it.
+    """
+    sheet = detect_reference_patch(image_bgr, mask)
+    if sheet is not None or early is None:
+        return sheet
+    covered = float((mask[early.mask > 0] > 0).mean())
+    return early if covered < 0.05 else None
+
+
 def _run(steps: list[Step], name: str, func: Callable, fallback, messages: list,
          failure: str, progress: Callable[[str], None] | None):
     if progress:
@@ -339,9 +375,21 @@ def analyze(image_bgr: np.ndarray, settings: Settings = Settings(),
     image = _run(steps, STEP_NAMES[0], lambda: downscale(image_bgr), image_bgr, messages,
                  "We couldn't resize the photo; using it at full size.", progress)
     full = np.full(image.shape[:2], 255, np.uint8)
+    early: list[ReferencePatch | None] = [None]
 
     def _segment():
-        mask = segment_garment(image, settings.segmentation, seed)
+        # Find the sheet on the whole photo first and keep it (with a margin) out
+        # of the garment: GrabCut otherwise can join a sheet next to the garment.
+        try:
+            early[0] = detect_reference_patch(image)
+        except Exception:  # noqa: BLE001 - segmentation works without it
+            log.exception("Sheet detection before segmentation failed")
+        sure = None
+        if early[0] is not None:
+            size = max(3, round(SHEET_MARGIN * min(image.shape[:2])) | 1)
+            kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (size, size))
+            sure = cv2.dilate(early[0].mask, kernel)
+        mask = segment_garment(image, settings.segmentation, seed, sure)
         if not (mask > 0).any():
             raise ValueError("empty mask")
         return mask
@@ -349,9 +397,10 @@ def analyze(image_bgr: np.ndarray, settings: Settings = Settings(),
     mask = _run(steps, STEP_NAMES[1], _segment, full, messages,
                 "We couldn't separate the garment from the background, so the whole photo "
                 "is used. A plain background helps.", progress)
-    sheet = _run(steps, STEP_NAMES[2], lambda: detect_reference_patch(image, mask), None,
+    sheet = _run(steps, STEP_NAMES[2], lambda: find_sheet(image, mask, early[0]), None,
                  messages, "We couldn't check for a white sheet.", progress)
-    corrected = _run(steps, STEP_NAMES[3], lambda: settings.correction().apply(image, mask),
+    corrected = _run(steps, STEP_NAMES[3],
+                     lambda: settings.correction().apply(image, mask, patch=sheet),
                      image, messages, "Color correction failed, so the original colors "
                      "are shown.", progress)
 
