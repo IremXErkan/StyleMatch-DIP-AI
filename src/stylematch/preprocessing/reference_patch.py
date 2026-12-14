@@ -263,15 +263,18 @@ def reference_patch_gains(patch: ReferencePatch, target: float = PAPER_TARGET) -
 
 def reference_patch_balance(image_bgr: np.ndarray, garment_mask: np.ndarray | None = None,
                             target: float = PAPER_TARGET,
+                            patch: ReferencePatch | None = None,
                             ) -> tuple[np.ndarray, ReferencePatch | None]:
     """White-balance with the detected paper; returns ``(image, patch or None)``.
 
     Without a detectable sheet, or with an overexposed one (``patch.usable``
     is False), the image is returned unchanged (no white balance) and the
     fallback is logged. An overexposed patch is still returned so callers can
-    show it.
+    show it. A ``patch`` found earlier on the same image is used as is
+    instead of detecting the sheet again.
     """
-    patch = detect_reference_patch(image_bgr, garment_mask)
+    if patch is None:
+        patch = detect_reference_patch(image_bgr, garment_mask)
     if patch is None:
         log.info("No reference patch found; skipping white balance")
         return image_bgr.copy(), None

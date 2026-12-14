@@ -41,7 +41,8 @@ import pandas as pd
 from stylematch.analysis.color import (DominantColor, color_consistency, delta_e,
                                        dominant_colors)
 from stylematch.preprocessing.illumination import correct_illumination
-from stylematch.preprocessing.reference_patch import (detect_reference_patch,
+from stylematch.preprocessing.reference_patch import (ReferencePatch,
+                                                      detect_reference_patch,
                                                       reference_patch_balance)
 from stylematch.preprocessing.segmentation import mask_iou, segment
 
@@ -123,9 +124,11 @@ class CorrectionConfig:
             return inverse if inverse.any() else None
         return mask
 
-    def apply(self, image_bgr: np.ndarray, mask: np.ndarray | None) -> np.ndarray:
+    def apply(self, image_bgr: np.ndarray, mask: np.ndarray | None,
+              patch: ReferencePatch | None = None) -> np.ndarray:
+        """Correct ``image_bgr``; ``patch`` is a sheet already found on it (optional)."""
         if self.white_balance == "reference_patch":
-            balanced, _ = reference_patch_balance(image_bgr, mask)
+            balanced, _ = reference_patch_balance(image_bgr, mask, patch=patch)
             return correct_illumination(balanced, white_balance="none",
                                         use_clahe=self.clahe, use_gamma=self.gamma)
         # correct_illumination uses its mask only for the white balance; gamma is
