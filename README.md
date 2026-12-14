@@ -101,6 +101,17 @@ Keep the sheet from turning pure white: if more than 20% of it is clipped, it is
 reported as overexposed and not used. Lower the exposure (or tap-to-expose on the
 sheet) in bright light.
 
+### Real photo check: does the app pipeline work on our own photos?
+
+```bash
+python src/experiments/real_photo_check.py
+```
+
+Runs the Analyze pipeline (default settings) on every photo in `data/test_conditions/`
+and writes, for each, the photo with the garment outline (green) and the detected
+sheet (red) next to the corrected image to `data/processed/real_photo_check/` (not
+tracked), plus a table of sheet status, garment share and main color.
+
 ### Texture features: what does each pattern look like to LBP, GLCM, Gabor and FFT?
 
 ```bash
