@@ -101,3 +101,58 @@ def test_color_cast_alone_does_not_count_as_overexposed(cast):
                                    garments=("solid_red",))["solid_red__gray"]
     patch = detect_reference_patch(apply_color_cast(img, cast), mask)
     assert patch is not None and patch.usable and patch.clipped_share < 0.2
+
+
+# -- sheets seen at an angle (real photo blazer_aci: rectangularity 0.81) ------
+
+def _navy_scene_with_white(quads, size=240):
+    """Navy bed sheet, light blue garment on the left, white polygons painted on."""
+    h, w = scene_shape(size)
+    scene = np.full((h, w, 3), (70, 40, 25), np.uint8)
+    shirt, shirt_mask = make_shirt((225, 215, 200), size=size)
+    scene[:, :size][shirt_mask > 0] = shirt[shirt_mask > 0]
+    garment = np.zeros((h, w), np.uint8)
+    garment[:, :size] = shirt_mask
+    truths = []
+    for quad in quads:
+        truth = np.zeros((h, w), np.uint8)
+        cv2.fillPoly(truth, [np.array(quad, np.int32)], 255)
+        scene[truth > 0] = (238, 240, 242)
+        truths.append(truth)
+    photo = add_noise(scene, sigma=3)
+    return photo, garment, truths
+
+
+def _trapezoid(h, w):
+    """An A4 sheet seen from the side: the far edge is much shorter."""
+    return [[0.79 * w, 0.45 * h], [0.93 * w, 0.45 * h], [0.98 * w, 0.92 * h],
+            [0.73 * w, 0.92 * h]]
+
+
+def test_detects_sheet_distorted_by_perspective():
+    h, w = scene_shape(240)
+    photo, garment, (truth,) = _navy_scene_with_white([_trapezoid(h, w)])
+    strict = detect_reference_patch(photo, garment, perspective=False)
+    assert strict is None                     # the rectangle test alone misses it
+    patch = detect_reference_patch(photo, garment)
+    assert patch is not None and patch.rectangularity < 0.85
+    assert mask_iou(patch.mask, truth) > 0.9
+
+
+def test_perspective_check_rejects_white_objects_at_the_border():
+    """A radiator or a blanket cut by the image border is not a sheet."""
+    h, w = scene_shape(240)
+    radiator = [[0.82 * w, 0.25 * h], [w, 0.05 * h], [w, 0.60 * h], [0.82 * w, 0.55 * h]]
+    blanket = [[0, 0], [0.15 * w, 0], [0.10 * w, 0.20 * h], [0, 0.30 * h]]
+    photo, garment, _ = _navy_scene_with_white([radiator, blanket])
+    assert detect_reference_patch(photo, garment) is None
+
+
+def test_perspective_check_rejects_irregular_white_shapes():
+    """A crumpled white cloth: bright, but neither rectangular nor a clean quadrilateral."""
+    h, w = scene_shape(240)
+    cloth = [[0.75 * w, 0.40 * h], [0.85 * w, 0.48 * h], [0.95 * w, 0.42 * h],
+             [0.92 * w, 0.70 * h], [0.97 * w, 0.90 * h], [0.80 * w, 0.82 * h],
+             [0.72 * w, 0.88 * h], [0.78 * w, 0.62 * h]]
+    photo, garment, _ = _navy_scene_with_white([cloth])
+    assert detect_reference_patch(photo, garment) is None

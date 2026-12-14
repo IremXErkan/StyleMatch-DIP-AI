@@ -14,6 +14,9 @@ Detection is classical DIP, no learning:
 3. external contours, polygon approximation (Douglas-Peucker) and shape tests:
    4-6 corners, convex, rectangular (area / minimum-area rectangle), A4-like
    aspect ratio, plausible area, and clearly brighter than a ring around it.
+   A sheet photographed at an angle is a trapezoid, not a rectangle, and fails
+   the rectangularity test; it is accepted by a second, quadrilateral test
+   instead (see ``_perspective_quad``).
 
 The lightness threshold is tried at several percentiles of the non-garment
 pixels, from strict to loose, so the paper is found on dark and on light
@@ -90,8 +93,13 @@ def detect_reference_patch(image_bgr: np.ndarray, garment_mask: np.ndarray | Non
                            *, min_area: float = 0.01, max_area: float = 0.30,
                            max_saturation: int = 120, min_rectangularity: float = 0.85,
                            max_aspect: float = 2.5, min_contrast: float = 8.0,
+                           perspective: bool = True,
                            ) -> ReferencePatch | None:
-    """Find a white, rectangular sheet outside the garment. ``None`` if absent."""
+    """Find a white, rectangular sheet outside the garment. ``None`` if absent.
+
+    With ``perspective`` a sheet that is not rectangular in the photo because
+    of the camera angle is also accepted when it is a clean quadrilateral.
+    """
     h, w = image_bgr.shape[:2]
     short = min(h, w)
     lightness = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2LAB)[:, :, 0]
@@ -141,7 +149,7 @@ def detect_reference_patch(image_bgr: np.ndarray, garment_mask: np.ndarray | Non
                                            cv2.CHAIN_APPROX_SIMPLE)
             for contour in contours:
                 found = _check_shape(contour, h, w, min_area, max_area,
-                                     min_rectangularity, max_aspect)
+                                     min_rectangularity, max_aspect, perspective)
                 if found is None:
                     continue
                 approx, rectangularity, ratio = found
@@ -176,7 +184,58 @@ def detect_reference_patch(image_bgr: np.ndarray, garment_mask: np.ndarray | Non
                           clipped_share=clipped)
 
 
-def _check_shape(contour, h, w, min_area, max_area, min_rectangularity, max_aspect):
+# Quadrilateral test for sheets seen at an angle (see ``_perspective_quad``).
+QUAD_MIN_SOLIDITY = 0.95        # contour area / convex hull area
+QUAD_MAX_FILL_ERROR = 0.06      # |contour area / quadrilateral area - 1|
+QUAD_ANGLE_RANGE = (50.0, 130.0)    # interior angles, degrees
+QUAD_MAX_SIDE_RATIO = 2.0       # longer / shorter of two opposite sides
+
+
+def _perspective_quad(contour, approx, h, w, max_aspect) -> bool:
+    """A rectangle seen at an angle: a clean, convex quadrilateral inside the frame.
+
+    Under perspective a sheet becomes a general convex quadrilateral, so the
+    minimum-area-rectangle test fails (a trapezoid fills only part of its
+    bounding rectangle; the tilted sheet in ``blazer_aci`` reaches 0.81).
+    Instead the contour must be almost exactly its 4-corner polygon: solid
+    (no notches), filling the polygon, with no very sharp or very flat
+    corners and opposite sides of comparable length. White objects that are
+    not sheets fail this: folds of a blanket or a radiator are not straight-
+    edged polygons, and a shape cut by the image border is rejected because
+    only part of the object is visible.
+    """
+    if len(approx) != 4 or not cv2.isContourConvex(approx):
+        return False
+    x, y, bw, bh = cv2.boundingRect(contour)
+    if x <= 1 or y <= 1 or x + bw >= w - 1 or y + bh >= h - 1:
+        return False
+    area = cv2.contourArea(contour)
+    hull_area = cv2.contourArea(cv2.convexHull(contour))
+    quad_area = cv2.contourArea(approx)
+    if hull_area <= 0 or quad_area <= 0:
+        return False
+    if area / hull_area < QUAD_MIN_SOLIDITY or abs(area / quad_area - 1) > QUAD_MAX_FILL_ERROR:
+        return False
+    pts = approx.reshape(4, 2).astype(np.float64)
+    sides = np.linalg.norm(np.roll(pts, -1, axis=0) - pts, axis=1)
+    if sides.min() < 1:
+        return False
+    for i in range(4):
+        a, b = pts[i - 1] - pts[i], pts[(i + 1) % 4] - pts[i]
+        cos = np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+        angle = np.degrees(np.arccos(np.clip(cos, -1, 1)))
+        if not QUAD_ANGLE_RANGE[0] <= angle <= QUAD_ANGLE_RANGE[1]:
+            return False
+    pair1, pair2 = sides[[0, 2]], sides[[1, 3]]
+    if pair1.max() / pair1.min() > QUAD_MAX_SIDE_RATIO or \
+            pair2.max() / pair2.min() > QUAD_MAX_SIDE_RATIO:
+        return False
+    long_side, short_side = max(pair1.mean(), pair2.mean()), min(pair1.mean(), pair2.mean())
+    return long_side / short_side <= max_aspect
+
+
+def _check_shape(contour, h, w, min_area, max_area, min_rectangularity, max_aspect,
+                 perspective=True):
     """Return ``(polygon, rectangularity, area_ratio)`` if it looks like a sheet."""
     area = cv2.contourArea(contour)
     ratio = area / (h * w)
@@ -190,6 +249,8 @@ def _check_shape(contour, h, w, min_area, max_area, min_rectangularity, max_aspe
     approx = cv2.approxPolyDP(contour, 0.04 * cv2.arcLength(contour, True), True)
     if (4 <= len(approx) <= 6 and cv2.isContourConvex(approx)
             and rectangularity >= min_rectangularity and aspect <= max_aspect):
+        return approx, rectangularity, ratio
+    if perspective and _perspective_quad(contour, approx, h, w, max_aspect):
         return approx, rectangularity, ratio
     return None
 
