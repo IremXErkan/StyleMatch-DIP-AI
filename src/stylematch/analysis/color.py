@@ -67,12 +67,52 @@ def _dark_name(h: int, s: int, v: int) -> str:
     return "black"
 
 
+# Light colors (value above 200) with little saturation. Warm hues (orange to
+# yellow, 8-33) are handled separately: off-white there is cream, not a pastel.
+_LIGHT_HUE_NAMES = [
+    (0, 8, "light pink"), (33, 78, "light green"), (78, 130, "light blue"),
+    (130, 150, "lavender"), (150, 180, "light pink"),
+]
+LIGHT_MIN_VALUE = 200       # above this a weakly saturated color is light, not gray
+WHITE_MAX_SATURATION = 15   # below this a light color is white whatever its hue
+LIGHT_MAX_SATURATION = 90   # pastel range: saturation from 15 (cool hues 20) to here
+
+
+def _light_name(h: int, s: int) -> str | None:
+    """Name of a light color (value > 200), or ``None`` to use the normal rules.
+
+    Pastels have a clear hue but low HSV saturation: the light blue blazer
+    #d6f0fd has saturation 39, the old white threshold was 40. White paper
+    and white fabric stay below 15 even under a small color cast. Warm
+    off-whites (hue 8-33, saturation below 40) are cream, e.g. the cream
+    stripes #f0ebd9 (saturation 24); stronger warm tones keep the beige,
+    orange and yellow rules. Cool and pink hues need saturation 20 to be
+    called a pastel ("light blue", "light pink", "light green", "lavender").
+    """
+    if s < WHITE_MAX_SATURATION:
+        return "white"
+    if 8 <= h < 33:
+        return "cream" if s < 40 else None
+    if s >= LIGHT_MAX_SATURATION:
+        return None
+    if s < 20:
+        return "white"
+    for lo, hi, name in _LIGHT_HUE_NAMES:
+        if lo <= h < hi:
+            return name
+    return None
+
+
 def name_color(bgr: tuple[int, int, int]) -> str:
     """Map a BGR color to a simple color name using HSV thresholds."""
     pixel = np.uint8([[list(bgr)]])
     h, s, v = (int(x) for x in cv2.cvtColor(pixel, cv2.COLOR_BGR2HSV)[0, 0])
     if v < 50:
         return _dark_name(h, s, v)
+    if v > LIGHT_MIN_VALUE:
+        light = _light_name(h, s)
+        if light is not None:
+            return light
     if s < 40:
         if v > 200:
             return "white"

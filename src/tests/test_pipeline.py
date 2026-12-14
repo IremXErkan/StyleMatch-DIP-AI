@@ -90,6 +90,19 @@ def test_name_color_dark_with_hue(hex_rgb, name):
     assert name_color((b, g, r)) == name
 
 
+# Light colors: the light blue blazer (blazer_aci, #d6f0fd) was named "white".
+@pytest.mark.parametrize("hex_rgb,name", [
+    ("d6f0fd", "light blue"), ("bed0da", "light blue"), ("add8e6", "light blue"),
+    ("f8c8d8", "light pink"), ("c8f0c8", "light green"),
+    ("f0ebd9", "cream"), ("faf0e6", "cream"),
+    ("ffffff", "white"), ("f5f5f5", "white"), ("f0f2f4", "white"), ("e8eef5", "white"),
+    ("e1c8a0", "beige"),
+])
+def test_name_color_light_with_hue(hex_rgb, name):
+    r, g, b = (int(hex_rgb[i:i + 2], 16) for i in (0, 2, 4))
+    assert name_color((b, g, r)) == name
+
+
 def test_correction_keeps_black_garment_black():
     img, mask = make_shirt(color_bgr=(25, 25, 25), bg_bgr=(200, 180, 150))
     fixed = correct_illumination(img, mask=mask)
