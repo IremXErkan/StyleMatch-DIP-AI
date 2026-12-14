@@ -55,46 +55,46 @@ Lower is better. Without paper, the reference patch finds no sheet and falls bac
 
 | Rank | Configuration | ΔE00 to reference | Improvement | Pairwise ΔE00 | Name agreement |
 |---:|---|---:|---:|---:|---:|
-| 1 | No WB + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 71% ± 27% |
-| 2 | Reference patch (white paper) + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 71% ± 27% |
-| 3 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.06 ± 5.19 | 68% ± 31% |
-| 4 | Reference patch (white paper) | 9.49 ± 3.08 | +0.0% | 14.06 ± 5.19 | 68% ± 31% |
-| 5 | Shades of Gray (whole image) + CLAHE | 11.20 ± 6.69 | -18.1% | 12.02 ± 4.60 | 61% ± 38% |
-| 6 | No WB + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
-| 7 | Reference patch (white paper) + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
-| 8 | Shades of Gray (whole image) | 11.60 ± 6.83 | -22.3% | 11.51 ± 4.11 | 63% ± 36% |
-| 9 | No WB + gamma | 11.88 ± 5.96 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
-| 10 | Reference patch (white paper) + gamma | 11.88 ± 5.96 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
-| 11 | White Patch (whole image) | 12.93 ± 11.51 | -36.2% | 7.36 ± 3.81 | 62% ± 43% |
-| 12 | White Patch (whole image) + CLAHE | 13.43 ± 11.29 | -41.5% | 8.08 ± 4.77 | 60% ± 43% |
-| 13 | White Patch (whole image) + gamma + CLAHE | 13.57 ± 11.10 | -43.0% | 6.65 ± 5.74 | 56% ± 43% |
-| 14 | Shades of Gray (whole image) + gamma + CLAHE | 13.82 ± 8.12 | -45.6% | 6.86 ± 4.14 | 54% ± 42% |
-| 15 | White Patch (whole image) + gamma | 13.92 ± 10.97 | -46.7% | 6.39 ± 5.28 | 60% ± 42% |
-| 16 | Shades of Gray (whole image) + gamma | 14.36 ± 7.94 | -51.4% | 7.30 ± 4.81 | 52% ± 42% |
-| 17 | Shades of Gray (garment) + CLAHE | 14.73 ± 8.49 | -55.2% | 12.10 ± 4.76 | 49% ± 40% |
-| 18 | Shades of Gray (garment) | 15.24 ± 8.76 | -60.6% | 11.32 ± 4.01 | 50% ± 40% |
+| 1 | No WB + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 65% ± 27% |
+| 2 | Reference patch (white paper) + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 65% ± 27% |
+| 3 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.06 ± 5.19 | 62% ± 30% |
+| 4 | Reference patch (white paper) | 9.49 ± 3.08 | +0.0% | 14.06 ± 5.19 | 62% ± 30% |
+| 5 | Shades of Gray (whole image) + CLAHE | 11.20 ± 6.69 | -18.1% | 12.02 ± 4.60 | 57% ± 38% |
+| 6 | No WB + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 63% ± 38% |
+| 7 | Reference patch (white paper) + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 63% ± 38% |
+| 8 | Shades of Gray (whole image) | 11.60 ± 6.83 | -22.3% | 11.51 ± 4.11 | 60% ± 37% |
+| 9 | No WB + gamma | 11.88 ± 5.96 | -25.2% | 11.03 ± 7.76 | 62% ± 39% |
+| 10 | Reference patch (white paper) + gamma | 11.88 ± 5.96 | -25.2% | 11.03 ± 7.76 | 62% ± 39% |
+| 11 | White Patch (whole image) | 12.93 ± 11.51 | -36.2% | 7.36 ± 3.81 | 60% ± 43% |
+| 12 | White Patch (whole image) + CLAHE | 13.43 ± 11.29 | -41.5% | 8.08 ± 4.77 | 58% ± 43% |
+| 13 | White Patch (whole image) + gamma + CLAHE | 13.57 ± 11.10 | -43.0% | 6.65 ± 5.74 | 58% ± 44% |
+| 14 | Shades of Gray (whole image) + gamma + CLAHE | 13.82 ± 8.12 | -45.6% | 6.86 ± 4.14 | 52% ± 42% |
+| 15 | White Patch (whole image) + gamma | 13.92 ± 10.97 | -46.7% | 6.39 ± 5.28 | 62% ± 43% |
+| 16 | Shades of Gray (whole image) + gamma | 14.36 ± 7.94 | -51.4% | 7.30 ± 4.81 | 51% ± 42% |
+| 17 | Shades of Gray (garment) + CLAHE | 14.73 ± 8.49 | -55.2% | 12.10 ± 4.76 | 46% ± 40% |
+| 18 | Shades of Gray (garment) | 15.24 ± 8.76 | -60.6% | 11.32 ± 4.01 | 47% ± 41% |
 | 19 | White Patch (background) + gamma + CLAHE | 15.83 ± 12.92 | -66.8% | 7.05 ± 6.89 | 55% ± 43% |
-| 20 | Gray World (whole image) + CLAHE | 16.03 ± 12.24 | -69.0% | 12.51 ± 5.37 | 51% ± 40% |
-| 21 | Gray World (whole image) | 16.47 ± 12.37 | -73.6% | 11.45 ± 4.38 | 53% ± 40% |
-| 22 | White Patch (background) + gamma | 16.48 ± 12.64 | -73.7% | 6.36 ± 5.67 | 58% ± 43% |
-| 23 | White Patch (background) | 16.68 ± 13.84 | -75.7% | 6.65 ± 3.82 | 52% ± 44% |
-| 24 | White Patch (background) + CLAHE | 16.95 ± 13.22 | -78.6% | 7.10 ± 4.44 | 49% ± 44% |
-| 25 | Shades of Gray (background) + CLAHE | 17.12 ± 14.33 | -80.4% | 11.37 ± 5.53 | 53% ± 41% |
-| 26 | Gray World (garment) + CLAHE | 17.47 ± 10.51 | -84.2% | 12.85 ± 7.69 | 31% ± 39% |
-| 27 | Shades of Gray (background) | 17.50 ± 14.41 | -84.5% | 10.41 ± 4.84 | 54% ± 41% |
-| 28 | Shades of Gray (garment) + gamma + CLAHE | 17.54 ± 9.17 | -84.8% | 7.43 ± 4.13 | 41% ± 42% |
-| 29 | Gray World (background) + CLAHE | 17.54 ± 14.50 | -84.9% | 10.77 ± 5.09 | 53% ± 43% |
+| 20 | Gray World (whole image) + CLAHE | 16.03 ± 12.24 | -69.0% | 12.51 ± 5.37 | 45% ± 40% |
+| 21 | Gray World (whole image) | 16.47 ± 12.37 | -73.6% | 11.45 ± 4.38 | 49% ± 41% |
+| 22 | White Patch (background) + gamma | 16.48 ± 12.64 | -73.7% | 6.36 ± 5.67 | 59% ± 43% |
+| 23 | White Patch (background) | 16.68 ± 13.84 | -75.7% | 6.65 ± 3.82 | 48% ± 45% |
+| 24 | White Patch (background) + CLAHE | 16.95 ± 13.22 | -78.6% | 7.10 ± 4.44 | 47% ± 44% |
+| 25 | Shades of Gray (background) + CLAHE | 17.12 ± 14.33 | -80.4% | 11.37 ± 5.53 | 48% ± 41% |
+| 26 | Gray World (garment) + CLAHE | 17.47 ± 10.51 | -84.2% | 12.85 ± 7.69 | 31% ± 38% |
+| 27 | Shades of Gray (background) | 17.50 ± 14.41 | -84.5% | 10.41 ± 4.84 | 50% ± 41% |
+| 28 | Shades of Gray (garment) + gamma + CLAHE | 17.54 ± 9.17 | -84.8% | 7.43 ± 4.13 | 43% ± 43% |
+| 29 | Gray World (background) + CLAHE | 17.54 ± 14.50 | -84.9% | 10.77 ± 5.09 | 47% ± 43% |
 | 30 | Gray World (garment) | 17.95 ± 10.73 | -89.2% | 11.21 ± 4.64 | 30% ± 38% |
-| 31 | Gray World (background) | 18.00 ± 14.71 | -89.7% | 10.05 ± 4.94 | 54% ± 42% |
-| 32 | Shades of Gray (garment) + gamma | 18.19 ± 9.37 | -91.8% | 7.08 ± 3.71 | 39% ± 42% |
-| 33 | Gray World (whole image) + gamma + CLAHE | 18.54 ± 11.60 | -95.4% | 7.50 ± 5.10 | 45% ± 43% |
-| 34 | Shades of Gray (background) + gamma + CLAHE | 19.16 ± 13.32 | -102.0% | 6.91 ± 4.97 | 44% ± 44% |
-| 35 | Gray World (whole image) + gamma | 19.35 ± 11.16 | -103.9% | 7.23 ± 4.90 | 44% ± 43% |
-| 36 | Gray World (background) + gamma + CLAHE | 19.41 ± 13.30 | -104.6% | 6.76 ± 4.90 | 43% ± 44% |
-| 37 | Gray World (garment) + gamma + CLAHE | 19.98 ± 10.85 | -110.5% | 6.88 ± 5.69 | 25% ± 40% |
-| 38 | Shades of Gray (background) + gamma | 20.05 ± 13.05 | -111.3% | 7.21 ± 5.40 | 41% ± 45% |
-| 39 | Gray World (background) + gamma | 20.35 ± 13.11 | -114.5% | 6.95 ± 5.26 | 41% ± 45% |
-| 40 | Gray World (garment) + gamma | 20.61 ± 11.10 | -117.2% | 6.60 ± 5.06 | 25% ± 40% |
+| 31 | Gray World (background) | 18.00 ± 14.71 | -89.7% | 10.05 ± 4.94 | 50% ± 42% |
+| 32 | Shades of Gray (garment) + gamma | 18.19 ± 9.37 | -91.8% | 7.08 ± 3.71 | 42% ± 43% |
+| 33 | Gray World (whole image) + gamma + CLAHE | 18.54 ± 11.60 | -95.4% | 7.50 ± 5.10 | 46% ± 44% |
+| 34 | Shades of Gray (background) + gamma + CLAHE | 19.16 ± 13.32 | -102.0% | 6.91 ± 4.97 | 45% ± 45% |
+| 35 | Gray World (whole image) + gamma | 19.35 ± 11.16 | -103.9% | 7.23 ± 4.90 | 46% ± 45% |
+| 36 | Gray World (background) + gamma + CLAHE | 19.41 ± 13.30 | -104.6% | 6.76 ± 4.90 | 43% ± 45% |
+| 37 | Gray World (garment) + gamma + CLAHE | 19.98 ± 10.85 | -110.5% | 6.88 ± 5.69 | 24% ± 39% |
+| 38 | Shades of Gray (background) + gamma | 20.05 ± 13.05 | -111.3% | 7.21 ± 5.40 | 42% ± 46% |
+| 39 | Gray World (background) + gamma | 20.35 ± 13.11 | -114.5% | 6.95 ± 5.26 | 41% ± 46% |
+| 40 | Gray World (garment) + gamma | 20.61 ± 11.10 | -117.2% | 6.60 ± 5.06 | 24% ± 40% |
 | 41 | White Patch (garment) | 36.22 ± 29.36 | -281.7% | 3.72 ± 2.99 | 29% ± 45% |
 | 42 | White Patch (garment) + gamma + CLAHE | 36.28 ± 27.46 | -282.4% | 6.07 ± 5.94 | 24% ± 40% |
 | 43 | White Patch (garment) + gamma | 36.31 ± 27.50 | -282.6% | 5.35 ± 3.17 | 25% ± 41% |
@@ -155,46 +155,46 @@ Per background type (without paper): mean ΔE00 to reference
 
 | Rank | Configuration | ΔE00 to reference | Improvement | Pairwise ΔE00 | Name agreement |
 |---:|---|---:|---:|---:|---:|
-| 1 | Reference patch (white paper) | 5.22 ± 1.74 | +44.9% | 9.37 ± 4.29 | 85% ± 14% |
-| 2 | Reference patch (white paper) + CLAHE | 5.31 ± 2.13 | +44.0% | 9.89 ± 4.92 | 81% ± 23% |
-| 3 | White Patch (whole image) | 5.51 ± 1.64 | +41.9% | 9.63 ± 4.27 | 85% ± 14% |
-| 4 | White Patch (background) | 5.52 ± 1.64 | +41.8% | 9.50 ± 4.14 | 86% ± 14% |
-| 5 | White Patch (whole image) + CLAHE | 6.16 ± 2.39 | +35.1% | 10.81 ± 5.95 | 82% ± 19% |
-| 6 | White Patch (background) + CLAHE | 6.17 ± 2.38 | +34.9% | 10.87 ± 5.91 | 82% ± 19% |
-| 7 | Shades of Gray (whole image) + CLAHE | 7.64 ± 2.49 | +19.5% | 12.23 ± 4.99 | 76% ± 26% |
-| 8 | Shades of Gray (background) + CLAHE | 7.67 ± 2.39 | +19.2% | 12.48 ± 5.09 | 76% ± 24% |
-| 9 | Shades of Gray (background) | 8.20 ± 2.77 | +13.6% | 11.87 ± 4.54 | 78% ± 21% |
-| 10 | Shades of Gray (whole image) | 8.21 ± 2.89 | +13.5% | 11.52 ± 4.35 | 78% ± 22% |
-| 11 | White Patch (background) + gamma + CLAHE | 8.89 ± 6.09 | +6.3% | 7.95 ± 6.87 | 69% ± 39% |
-| 12 | White Patch (whole image) + gamma + CLAHE | 8.89 ± 6.10 | +6.3% | 8.12 ± 6.89 | 69% ± 39% |
-| 13 | Reference patch (white paper) + gamma + CLAHE | 9.08 ± 6.38 | +4.3% | 7.53 ± 6.29 | 69% ± 39% |
-| 14 | No WB + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 71% ± 27% |
-| 15 | White Patch (whole image) + gamma | 9.15 ± 6.71 | +3.6% | 7.58 ± 5.98 | 70% ± 37% |
-| 16 | White Patch (background) + gamma | 9.15 ± 6.68 | +3.5% | 7.42 ± 5.89 | 71% ± 37% |
-| 17 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.06 ± 5.19 | 68% ± 31% |
-| 18 | Reference patch (white paper) + gamma | 9.63 ± 7.07 | -1.4% | 6.79 ± 5.35 | 72% ± 38% |
-| 19 | Shades of Gray (whole image) + gamma + CLAHE | 10.03 ± 5.46 | -5.7% | 7.97 ± 5.16 | 67% ± 35% |
-| 20 | Shades of Gray (background) + gamma + CLAHE | 10.26 ± 5.49 | -8.1% | 8.64 ± 5.21 | 67% ± 36% |
-| 21 | Shades of Gray (whole image) + gamma | 10.58 ± 6.38 | -11.5% | 7.86 ± 4.98 | 67% ± 35% |
-| 22 | Shades of Gray (background) + gamma | 10.84 ± 6.40 | -14.2% | 8.34 ± 5.23 | 68% ± 36% |
-| 23 | No WB + gamma + CLAHE | 10.86 ± 5.75 | -14.5% | 11.42 ± 7.91 | 63% ± 36% |
-| 24 | No WB + gamma | 11.42 ± 6.51 | -20.4% | 11.42 ± 7.94 | 62% ± 37% |
-| 25 | Gray World (whole image) + CLAHE | 13.10 ± 7.43 | -38.1% | 12.69 ± 4.82 | 57% ± 38% |
-| 26 | Gray World (whole image) | 13.60 ± 7.76 | -43.3% | 12.14 ± 4.27 | 59% ± 37% |
-| 27 | Gray World (background) + CLAHE | 13.99 ± 8.98 | -47.4% | 13.26 ± 5.55 | 57% ± 40% |
-| 28 | Gray World (background) | 14.43 ± 9.24 | -52.0% | 12.24 ± 5.17 | 58% ± 40% |
-| 29 | Shades of Gray (garment) + CLAHE | 14.73 ± 8.49 | -55.3% | 12.11 ± 4.76 | 49% ± 40% |
-| 30 | Shades of Gray (garment) | 15.24 ± 8.76 | -60.6% | 11.33 ± 4.01 | 50% ± 40% |
-| 31 | Gray World (whole image) + gamma + CLAHE | 15.82 ± 7.55 | -66.7% | 8.32 ± 5.51 | 49% ± 41% |
-| 32 | Gray World (background) + gamma + CLAHE | 16.46 ± 8.76 | -73.5% | 9.23 ± 5.51 | 48% ± 43% |
-| 33 | Gray World (whole image) + gamma | 16.61 ± 7.57 | -75.1% | 8.26 ± 5.04 | 48% ± 41% |
-| 34 | Gray World (background) + gamma | 17.26 ± 8.61 | -81.9% | 8.81 ± 5.51 | 49% ± 44% |
-| 35 | Shades of Gray (garment) + gamma + CLAHE | 17.30 ± 9.37 | -82.3% | 7.13 ± 3.60 | 41% ± 43% |
-| 36 | Gray World (garment) + CLAHE | 17.48 ± 10.51 | -84.2% | 12.85 ± 7.69 | 31% ± 39% |
+| 1 | Reference patch (white paper) | 5.22 ± 1.74 | +44.9% | 9.37 ± 4.29 | 86% ± 12% |
+| 2 | Reference patch (white paper) + CLAHE | 5.31 ± 2.13 | +44.0% | 9.89 ± 4.92 | 82% ± 22% |
+| 3 | White Patch (whole image) | 5.51 ± 1.64 | +41.9% | 9.63 ± 4.27 | 86% ± 12% |
+| 4 | White Patch (background) | 5.52 ± 1.64 | +41.8% | 9.50 ± 4.14 | 87% ± 12% |
+| 5 | White Patch (whole image) + CLAHE | 6.16 ± 2.39 | +35.1% | 10.81 ± 5.95 | 83% ± 18% |
+| 6 | White Patch (background) + CLAHE | 6.17 ± 2.38 | +34.9% | 10.87 ± 5.91 | 83% ± 18% |
+| 7 | Shades of Gray (whole image) + CLAHE | 7.64 ± 2.49 | +19.5% | 12.23 ± 4.99 | 73% ± 27% |
+| 8 | Shades of Gray (background) + CLAHE | 7.67 ± 2.39 | +19.2% | 12.48 ± 5.09 | 72% ± 27% |
+| 9 | Shades of Gray (background) | 8.20 ± 2.77 | +13.6% | 11.87 ± 4.54 | 74% ± 25% |
+| 10 | Shades of Gray (whole image) | 8.21 ± 2.89 | +13.5% | 11.52 ± 4.35 | 77% ± 23% |
+| 11 | White Patch (background) + gamma + CLAHE | 8.89 ± 6.09 | +6.3% | 7.95 ± 6.87 | 73% ± 38% |
+| 12 | White Patch (whole image) + gamma + CLAHE | 8.89 ± 6.10 | +6.3% | 8.12 ± 6.89 | 72% ± 38% |
+| 13 | Reference patch (white paper) + gamma + CLAHE | 9.08 ± 6.38 | +4.3% | 7.53 ± 6.29 | 71% ± 39% |
+| 14 | No WB + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 65% ± 27% |
+| 15 | White Patch (whole image) + gamma | 9.15 ± 6.71 | +3.6% | 7.58 ± 5.98 | 74% ± 36% |
+| 16 | White Patch (background) + gamma | 9.15 ± 6.68 | +3.5% | 7.42 ± 5.89 | 75% ± 36% |
+| 17 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.06 ± 5.19 | 62% ± 30% |
+| 18 | Reference patch (white paper) + gamma | 9.63 ± 7.07 | -1.4% | 6.79 ± 5.35 | 75% ± 37% |
+| 19 | Shades of Gray (whole image) + gamma + CLAHE | 10.03 ± 5.46 | -5.7% | 7.97 ± 5.16 | 64% ± 36% |
+| 20 | Shades of Gray (background) + gamma + CLAHE | 10.26 ± 5.49 | -8.1% | 8.64 ± 5.21 | 64% ± 39% |
+| 21 | Shades of Gray (whole image) + gamma | 10.58 ± 6.38 | -11.5% | 7.86 ± 4.98 | 66% ± 37% |
+| 22 | Shades of Gray (background) + gamma | 10.84 ± 6.40 | -14.2% | 8.34 ± 5.23 | 65% ± 39% |
+| 23 | No WB + gamma + CLAHE | 10.86 ± 5.75 | -14.5% | 11.42 ± 7.91 | 64% ± 36% |
+| 24 | No WB + gamma | 11.42 ± 6.51 | -20.4% | 11.42 ± 7.94 | 63% ± 38% |
+| 25 | Gray World (whole image) + CLAHE | 13.10 ± 7.43 | -38.1% | 12.69 ± 4.82 | 51% ± 39% |
+| 26 | Gray World (whole image) | 13.60 ± 7.76 | -43.3% | 12.14 ± 4.27 | 55% ± 38% |
+| 27 | Gray World (background) + CLAHE | 13.99 ± 8.98 | -47.4% | 13.26 ± 5.55 | 52% ± 40% |
+| 28 | Gray World (background) | 14.43 ± 9.24 | -52.0% | 12.24 ± 5.17 | 55% ± 41% |
+| 29 | Shades of Gray (garment) + CLAHE | 14.73 ± 8.49 | -55.3% | 12.11 ± 4.76 | 46% ± 40% |
+| 30 | Shades of Gray (garment) | 15.24 ± 8.76 | -60.6% | 11.33 ± 4.01 | 47% ± 41% |
+| 31 | Gray World (whole image) + gamma + CLAHE | 15.82 ± 7.55 | -66.7% | 8.32 ± 5.51 | 49% ± 43% |
+| 32 | Gray World (background) + gamma + CLAHE | 16.46 ± 8.76 | -73.5% | 9.23 ± 5.51 | 48% ± 45% |
+| 33 | Gray World (whole image) + gamma | 16.61 ± 7.57 | -75.1% | 8.26 ± 5.04 | 48% ± 44% |
+| 34 | Gray World (background) + gamma | 17.26 ± 8.61 | -81.9% | 8.81 ± 5.51 | 49% ± 47% |
+| 35 | Shades of Gray (garment) + gamma + CLAHE | 17.30 ± 9.37 | -82.3% | 7.13 ± 3.60 | 43% ± 43% |
+| 36 | Gray World (garment) + CLAHE | 17.48 ± 10.51 | -84.2% | 12.85 ± 7.69 | 31% ± 38% |
 | 37 | Gray World (garment) | 17.95 ± 10.73 | -89.2% | 11.21 ± 4.64 | 30% ± 38% |
-| 38 | Shades of Gray (garment) + gamma | 18.09 ± 9.68 | -90.7% | 7.29 ± 3.88 | 40% ± 42% |
-| 39 | Gray World (garment) + gamma + CLAHE | 19.78 ± 11.23 | -108.4% | 6.84 ± 5.73 | 26% ± 40% |
-| 40 | Gray World (garment) + gamma | 20.53 ± 11.50 | -116.4% | 6.66 ± 5.19 | 26% ± 39% |
+| 38 | Shades of Gray (garment) + gamma | 18.09 ± 9.68 | -90.7% | 7.29 ± 3.88 | 43% ± 43% |
+| 39 | Gray World (garment) + gamma + CLAHE | 19.78 ± 11.23 | -108.4% | 6.84 ± 5.73 | 25% ± 38% |
+| 40 | Gray World (garment) + gamma | 20.53 ± 11.50 | -116.4% | 6.66 ± 5.19 | 25% ± 39% |
 | 41 | White Patch (garment) + gamma + CLAHE | 36.10 ± 27.57 | -280.5% | 6.29 ± 5.93 | 25% ± 42% |
 | 42 | White Patch (garment) + gamma | 36.15 ± 27.61 | -280.9% | 5.47 ± 3.20 | 25% ± 42% |
 | 43 | White Patch (garment) | 36.22 ± 29.36 | -281.7% | 3.72 ± 2.99 | 29% ± 45% |
@@ -257,46 +257,46 @@ Per background type (with paper): mean ΔE00 to reference
 
 | Rank | Configuration | ΔE00 to reference | Improvement | Pairwise ΔE00 | Name agreement |
 |---:|---|---:|---:|---:|---:|
-| 1 | No WB + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 71% ± 27% |
-| 2 | Reference patch (white paper) + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 71% ± 27% |
-| 3 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.05 ± 5.19 | 68% ± 31% |
-| 4 | Reference patch (white paper) | 9.49 ± 3.08 | +0.0% | 14.05 ± 5.19 | 68% ± 31% |
-| 5 | Shades of Gray (whole image) + CLAHE | 11.20 ± 6.69 | -18.1% | 12.02 ± 4.60 | 61% ± 38% |
-| 6 | No WB + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
-| 7 | Reference patch (white paper) + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 62% ± 37% |
-| 8 | Shades of Gray (whole image) | 11.60 ± 6.83 | -22.2% | 11.51 ± 4.11 | 63% ± 36% |
-| 9 | No WB + gamma | 11.88 ± 5.95 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
-| 10 | Reference patch (white paper) + gamma | 11.88 ± 5.95 | -25.2% | 11.03 ± 7.76 | 61% ± 38% |
-| 11 | White Patch (whole image) | 12.92 ± 11.51 | -36.2% | 7.36 ± 3.81 | 62% ± 43% |
-| 12 | White Patch (whole image) + CLAHE | 13.43 ± 11.29 | -41.5% | 8.08 ± 4.77 | 60% ± 43% |
-| 13 | White Patch (whole image) + gamma + CLAHE | 13.57 ± 11.10 | -42.9% | 6.65 ± 5.74 | 56% ± 43% |
-| 14 | Shades of Gray (whole image) + gamma + CLAHE | 13.82 ± 8.12 | -45.6% | 6.86 ± 4.14 | 54% ± 42% |
-| 15 | White Patch (whole image) + gamma | 13.93 ± 10.97 | -46.7% | 6.39 ± 5.28 | 60% ± 42% |
-| 16 | Shades of Gray (whole image) + gamma | 14.36 ± 7.94 | -51.4% | 7.30 ± 4.81 | 52% ± 42% |
-| 17 | Shades of Gray (garment) + CLAHE | 14.73 ± 8.49 | -55.2% | 12.09 ± 4.75 | 50% ± 40% |
-| 18 | Shades of Gray (garment) | 15.24 ± 8.76 | -60.6% | 11.32 ± 4.01 | 50% ± 40% |
+| 1 | No WB + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 65% ± 27% |
+| 2 | Reference patch (white paper) + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 65% ± 27% |
+| 3 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.05 ± 5.19 | 62% ± 30% |
+| 4 | Reference patch (white paper) | 9.49 ± 3.08 | +0.0% | 14.05 ± 5.19 | 62% ± 30% |
+| 5 | Shades of Gray (whole image) + CLAHE | 11.20 ± 6.69 | -18.1% | 12.02 ± 4.60 | 57% ± 38% |
+| 6 | No WB + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 63% ± 38% |
+| 7 | Reference patch (white paper) + gamma + CLAHE | 11.39 ± 5.52 | -20.0% | 11.10 ± 7.70 | 63% ± 38% |
+| 8 | Shades of Gray (whole image) | 11.60 ± 6.83 | -22.2% | 11.51 ± 4.11 | 60% ± 37% |
+| 9 | No WB + gamma | 11.88 ± 5.95 | -25.2% | 11.03 ± 7.76 | 62% ± 39% |
+| 10 | Reference patch (white paper) + gamma | 11.88 ± 5.95 | -25.2% | 11.03 ± 7.76 | 62% ± 39% |
+| 11 | White Patch (whole image) | 12.92 ± 11.51 | -36.2% | 7.36 ± 3.81 | 60% ± 43% |
+| 12 | White Patch (whole image) + CLAHE | 13.43 ± 11.29 | -41.5% | 8.08 ± 4.77 | 58% ± 43% |
+| 13 | White Patch (whole image) + gamma + CLAHE | 13.57 ± 11.10 | -42.9% | 6.65 ± 5.74 | 58% ± 44% |
+| 14 | Shades of Gray (whole image) + gamma + CLAHE | 13.82 ± 8.12 | -45.6% | 6.86 ± 4.14 | 52% ± 42% |
+| 15 | White Patch (whole image) + gamma | 13.93 ± 10.97 | -46.7% | 6.39 ± 5.28 | 62% ± 43% |
+| 16 | Shades of Gray (whole image) + gamma | 14.36 ± 7.94 | -51.4% | 7.30 ± 4.81 | 51% ± 42% |
+| 17 | Shades of Gray (garment) + CLAHE | 14.73 ± 8.49 | -55.2% | 12.09 ± 4.75 | 46% ± 40% |
+| 18 | Shades of Gray (garment) | 15.24 ± 8.76 | -60.6% | 11.32 ± 4.01 | 47% ± 41% |
 | 19 | White Patch (background) + gamma + CLAHE | 15.83 ± 12.92 | -66.8% | 7.05 ± 6.89 | 55% ± 43% |
-| 20 | Gray World (whole image) + CLAHE | 16.03 ± 12.24 | -69.0% | 12.51 ± 5.37 | 51% ± 40% |
-| 21 | Gray World (whole image) | 16.47 ± 12.37 | -73.6% | 11.45 ± 4.38 | 53% ± 40% |
-| 22 | White Patch (background) + gamma | 16.48 ± 12.64 | -73.7% | 6.36 ± 5.67 | 58% ± 43% |
-| 23 | White Patch (background) | 16.68 ± 13.84 | -75.7% | 6.65 ± 3.82 | 52% ± 44% |
-| 24 | White Patch (background) + CLAHE | 16.95 ± 13.22 | -78.6% | 7.10 ± 4.44 | 49% ± 44% |
-| 25 | Shades of Gray (background) + CLAHE | 17.12 ± 14.33 | -80.4% | 11.37 ± 5.53 | 53% ± 41% |
-| 26 | Gray World (garment) + CLAHE | 17.47 ± 10.51 | -84.1% | 12.84 ± 7.69 | 31% ± 39% |
-| 27 | Shades of Gray (background) | 17.50 ± 14.41 | -84.5% | 10.41 ± 4.84 | 54% ± 41% |
-| 28 | Shades of Gray (garment) + gamma + CLAHE | 17.54 ± 9.17 | -84.8% | 7.43 ± 4.12 | 41% ± 42% |
-| 29 | Gray World (background) + CLAHE | 17.54 ± 14.50 | -84.9% | 10.77 ± 5.09 | 53% ± 43% |
+| 20 | Gray World (whole image) + CLAHE | 16.03 ± 12.24 | -69.0% | 12.51 ± 5.37 | 45% ± 40% |
+| 21 | Gray World (whole image) | 16.47 ± 12.37 | -73.6% | 11.45 ± 4.38 | 49% ± 41% |
+| 22 | White Patch (background) + gamma | 16.48 ± 12.64 | -73.7% | 6.36 ± 5.67 | 59% ± 43% |
+| 23 | White Patch (background) | 16.68 ± 13.84 | -75.7% | 6.65 ± 3.82 | 48% ± 45% |
+| 24 | White Patch (background) + CLAHE | 16.95 ± 13.22 | -78.6% | 7.10 ± 4.44 | 47% ± 44% |
+| 25 | Shades of Gray (background) + CLAHE | 17.12 ± 14.33 | -80.4% | 11.37 ± 5.53 | 48% ± 41% |
+| 26 | Gray World (garment) + CLAHE | 17.47 ± 10.51 | -84.1% | 12.84 ± 7.69 | 31% ± 38% |
+| 27 | Shades of Gray (background) | 17.50 ± 14.41 | -84.5% | 10.41 ± 4.84 | 50% ± 41% |
+| 28 | Shades of Gray (garment) + gamma + CLAHE | 17.54 ± 9.17 | -84.8% | 7.43 ± 4.12 | 43% ± 43% |
+| 29 | Gray World (background) + CLAHE | 17.54 ± 14.50 | -84.9% | 10.77 ± 5.09 | 47% ± 43% |
 | 30 | Gray World (garment) | 17.95 ± 10.73 | -89.2% | 11.21 ± 4.64 | 30% ± 38% |
-| 31 | Gray World (background) | 18.00 ± 14.71 | -89.7% | 10.05 ± 4.94 | 54% ± 42% |
-| 32 | Shades of Gray (garment) + gamma | 18.19 ± 9.37 | -91.7% | 7.08 ± 3.71 | 39% ± 42% |
-| 33 | Gray World (whole image) + gamma + CLAHE | 18.54 ± 11.60 | -95.4% | 7.50 ± 5.10 | 45% ± 43% |
-| 34 | Shades of Gray (background) + gamma + CLAHE | 19.16 ± 13.32 | -101.9% | 6.92 ± 4.97 | 44% ± 44% |
-| 35 | Gray World (whole image) + gamma | 19.35 ± 11.16 | -103.9% | 7.24 ± 4.90 | 44% ± 43% |
-| 36 | Gray World (background) + gamma + CLAHE | 19.41 ± 13.30 | -104.6% | 6.77 ± 4.90 | 43% ± 44% |
-| 37 | Gray World (garment) + gamma + CLAHE | 19.98 ± 10.85 | -110.5% | 6.89 ± 5.69 | 25% ± 40% |
-| 38 | Shades of Gray (background) + gamma | 20.05 ± 13.05 | -111.3% | 7.21 ± 5.40 | 41% ± 45% |
-| 39 | Gray World (background) + gamma | 20.35 ± 13.11 | -114.5% | 6.95 ± 5.26 | 41% ± 45% |
-| 40 | Gray World (garment) + gamma | 20.61 ± 11.10 | -117.2% | 6.60 ± 5.06 | 25% ± 40% |
+| 31 | Gray World (background) | 18.00 ± 14.71 | -89.7% | 10.05 ± 4.94 | 50% ± 42% |
+| 32 | Shades of Gray (garment) + gamma | 18.19 ± 9.37 | -91.7% | 7.08 ± 3.71 | 42% ± 43% |
+| 33 | Gray World (whole image) + gamma + CLAHE | 18.54 ± 11.60 | -95.4% | 7.50 ± 5.10 | 46% ± 44% |
+| 34 | Shades of Gray (background) + gamma + CLAHE | 19.16 ± 13.32 | -101.9% | 6.92 ± 4.97 | 45% ± 45% |
+| 35 | Gray World (whole image) + gamma | 19.35 ± 11.16 | -103.9% | 7.24 ± 4.90 | 46% ± 45% |
+| 36 | Gray World (background) + gamma + CLAHE | 19.41 ± 13.30 | -104.6% | 6.77 ± 4.90 | 43% ± 45% |
+| 37 | Gray World (garment) + gamma + CLAHE | 19.98 ± 10.85 | -110.5% | 6.89 ± 5.69 | 24% ± 39% |
+| 38 | Shades of Gray (background) + gamma | 20.05 ± 13.05 | -111.3% | 7.21 ± 5.40 | 42% ± 46% |
+| 39 | Gray World (background) + gamma | 20.35 ± 13.11 | -114.5% | 6.95 ± 5.26 | 41% ± 46% |
+| 40 | Gray World (garment) + gamma | 20.61 ± 11.10 | -117.2% | 6.60 ± 5.06 | 24% ± 40% |
 | 41 | White Patch (garment) | 36.22 ± 29.36 | -281.7% | 3.72 ± 2.99 | 29% ± 45% |
 | 42 | White Patch (garment) + gamma + CLAHE | 36.28 ± 27.46 | -282.3% | 6.07 ± 5.94 | 24% ± 40% |
 | 43 | White Patch (garment) + gamma | 36.31 ± 27.50 | -282.7% | 5.34 ± 3.17 | 25% ± 41% |
@@ -357,46 +357,46 @@ Per background type (without paper): mean ΔE00 to reference
 
 | Rank | Configuration | ΔE00 to reference | Improvement | Pairwise ΔE00 | Name agreement |
 |---:|---|---:|---:|---:|---:|
-| 1 | Reference patch (white paper) | 5.22 ± 1.74 | +45.0% | 9.37 ± 4.29 | 85% ± 14% |
-| 2 | Reference patch (white paper) + CLAHE | 5.31 ± 2.13 | +44.1% | 9.89 ± 4.92 | 81% ± 23% |
-| 3 | White Patch (whole image) | 5.51 ± 1.64 | +41.9% | 9.63 ± 4.27 | 85% ± 14% |
-| 4 | White Patch (background) | 5.52 ± 1.64 | +41.8% | 9.50 ± 4.14 | 86% ± 14% |
-| 5 | White Patch (whole image) + CLAHE | 6.16 ± 2.39 | +35.1% | 10.81 ± 5.95 | 82% ± 19% |
-| 6 | White Patch (background) + CLAHE | 6.17 ± 2.38 | +34.9% | 10.87 ± 5.91 | 82% ± 19% |
-| 7 | Shades of Gray (whole image) + CLAHE | 7.64 ± 2.49 | +19.5% | 12.23 ± 4.99 | 76% ± 26% |
-| 8 | Shades of Gray (background) + CLAHE | 7.67 ± 2.38 | +19.2% | 12.48 ± 5.08 | 76% ± 24% |
-| 9 | Shades of Gray (background) | 8.20 ± 2.77 | +13.6% | 11.87 ± 4.54 | 78% ± 21% |
-| 10 | Shades of Gray (whole image) | 8.21 ± 2.89 | +13.5% | 11.52 ± 4.35 | 78% ± 22% |
-| 11 | White Patch (whole image) + gamma + CLAHE | 8.89 ± 6.10 | +6.3% | 8.12 ± 6.89 | 69% ± 39% |
-| 12 | White Patch (background) + gamma + CLAHE | 8.89 ± 6.09 | +6.3% | 7.95 ± 6.87 | 69% ± 39% |
-| 13 | Reference patch (white paper) + gamma + CLAHE | 9.08 ± 6.38 | +4.3% | 7.53 ± 6.29 | 69% ± 39% |
-| 14 | No WB + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 71% ± 27% |
-| 15 | White Patch (whole image) + gamma | 9.15 ± 6.71 | +3.6% | 7.58 ± 5.98 | 70% ± 37% |
-| 16 | White Patch (background) + gamma | 9.15 ± 6.68 | +3.5% | 7.42 ± 5.89 | 71% ± 37% |
-| 17 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.05 ± 5.19 | 68% ± 31% |
-| 18 | Reference patch (white paper) + gamma | 9.63 ± 7.07 | -1.4% | 6.79 ± 5.35 | 72% ± 38% |
-| 19 | Shades of Gray (whole image) + gamma + CLAHE | 10.03 ± 5.46 | -5.7% | 7.97 ± 5.16 | 67% ± 35% |
-| 20 | Shades of Gray (background) + gamma + CLAHE | 10.26 ± 5.49 | -8.1% | 8.64 ± 5.21 | 67% ± 36% |
-| 21 | Shades of Gray (whole image) + gamma | 10.58 ± 6.38 | -11.5% | 7.86 ± 4.98 | 67% ± 35% |
-| 22 | Shades of Gray (background) + gamma | 10.84 ± 6.40 | -14.2% | 8.34 ± 5.23 | 68% ± 36% |
-| 23 | No WB + gamma + CLAHE | 10.86 ± 5.75 | -14.4% | 11.42 ± 7.91 | 63% ± 36% |
-| 24 | No WB + gamma | 11.42 ± 6.51 | -20.4% | 11.42 ± 7.94 | 62% ± 37% |
-| 25 | Gray World (whole image) + CLAHE | 13.10 ± 7.43 | -38.1% | 12.69 ± 4.82 | 57% ± 38% |
-| 26 | Gray World (whole image) | 13.60 ± 7.76 | -43.3% | 12.14 ± 4.27 | 59% ± 37% |
-| 27 | Gray World (background) + CLAHE | 13.99 ± 8.98 | -47.4% | 13.26 ± 5.55 | 57% ± 40% |
-| 28 | Gray World (background) | 14.43 ± 9.24 | -52.0% | 12.24 ± 5.17 | 58% ± 40% |
-| 29 | Shades of Gray (garment) + CLAHE | 14.73 ± 8.49 | -55.2% | 12.09 ± 4.75 | 50% ± 40% |
-| 30 | Shades of Gray (garment) | 15.24 ± 8.76 | -60.6% | 11.32 ± 4.01 | 50% ± 40% |
-| 31 | Gray World (whole image) + gamma + CLAHE | 15.82 ± 7.55 | -66.7% | 8.32 ± 5.51 | 49% ± 41% |
-| 32 | Gray World (background) + gamma + CLAHE | 16.46 ± 8.76 | -73.5% | 9.23 ± 5.51 | 48% ± 43% |
-| 33 | Gray World (whole image) + gamma | 16.61 ± 7.57 | -75.0% | 8.26 ± 5.04 | 48% ± 41% |
-| 34 | Gray World (background) + gamma | 17.26 ± 8.61 | -81.8% | 8.81 ± 5.51 | 49% ± 44% |
-| 35 | Shades of Gray (garment) + gamma + CLAHE | 17.30 ± 9.37 | -82.3% | 7.14 ± 3.60 | 41% ± 43% |
-| 36 | Gray World (garment) + CLAHE | 17.47 ± 10.51 | -84.1% | 12.84 ± 7.69 | 31% ± 39% |
+| 1 | Reference patch (white paper) | 5.22 ± 1.74 | +45.0% | 9.37 ± 4.29 | 86% ± 12% |
+| 2 | Reference patch (white paper) + CLAHE | 5.31 ± 2.13 | +44.1% | 9.89 ± 4.92 | 82% ± 22% |
+| 3 | White Patch (whole image) | 5.51 ± 1.64 | +41.9% | 9.63 ± 4.27 | 86% ± 12% |
+| 4 | White Patch (background) | 5.52 ± 1.64 | +41.8% | 9.50 ± 4.14 | 87% ± 12% |
+| 5 | White Patch (whole image) + CLAHE | 6.16 ± 2.39 | +35.1% | 10.81 ± 5.95 | 83% ± 18% |
+| 6 | White Patch (background) + CLAHE | 6.17 ± 2.38 | +34.9% | 10.87 ± 5.91 | 83% ± 18% |
+| 7 | Shades of Gray (whole image) + CLAHE | 7.64 ± 2.49 | +19.5% | 12.23 ± 4.99 | 73% ± 27% |
+| 8 | Shades of Gray (background) + CLAHE | 7.67 ± 2.38 | +19.2% | 12.48 ± 5.08 | 72% ± 27% |
+| 9 | Shades of Gray (background) | 8.20 ± 2.77 | +13.6% | 11.87 ± 4.54 | 74% ± 25% |
+| 10 | Shades of Gray (whole image) | 8.21 ± 2.89 | +13.5% | 11.52 ± 4.35 | 77% ± 23% |
+| 11 | White Patch (whole image) + gamma + CLAHE | 8.89 ± 6.10 | +6.3% | 8.12 ± 6.89 | 72% ± 38% |
+| 12 | White Patch (background) + gamma + CLAHE | 8.89 ± 6.09 | +6.3% | 7.95 ± 6.87 | 73% ± 38% |
+| 13 | Reference patch (white paper) + gamma + CLAHE | 9.08 ± 6.38 | +4.3% | 7.53 ± 6.29 | 71% ± 39% |
+| 14 | No WB + CLAHE | 9.08 ± 2.79 | +4.3% | 14.78 ± 5.78 | 65% ± 27% |
+| 15 | White Patch (whole image) + gamma | 9.15 ± 6.71 | +3.6% | 7.58 ± 5.98 | 74% ± 36% |
+| 16 | White Patch (background) + gamma | 9.15 ± 6.68 | +3.5% | 7.42 ± 5.89 | 75% ± 36% |
+| 17 | **No correction (baseline)** | 9.49 ± 3.08 | — | 14.05 ± 5.19 | 62% ± 30% |
+| 18 | Reference patch (white paper) + gamma | 9.63 ± 7.07 | -1.4% | 6.79 ± 5.35 | 75% ± 37% |
+| 19 | Shades of Gray (whole image) + gamma + CLAHE | 10.03 ± 5.46 | -5.7% | 7.97 ± 5.16 | 64% ± 36% |
+| 20 | Shades of Gray (background) + gamma + CLAHE | 10.26 ± 5.49 | -8.1% | 8.64 ± 5.21 | 64% ± 39% |
+| 21 | Shades of Gray (whole image) + gamma | 10.58 ± 6.38 | -11.5% | 7.86 ± 4.98 | 66% ± 37% |
+| 22 | Shades of Gray (background) + gamma | 10.84 ± 6.40 | -14.2% | 8.34 ± 5.23 | 65% ± 39% |
+| 23 | No WB + gamma + CLAHE | 10.86 ± 5.75 | -14.4% | 11.42 ± 7.91 | 64% ± 36% |
+| 24 | No WB + gamma | 11.42 ± 6.51 | -20.4% | 11.42 ± 7.94 | 63% ± 38% |
+| 25 | Gray World (whole image) + CLAHE | 13.10 ± 7.43 | -38.1% | 12.69 ± 4.82 | 51% ± 39% |
+| 26 | Gray World (whole image) | 13.60 ± 7.76 | -43.3% | 12.14 ± 4.27 | 55% ± 38% |
+| 27 | Gray World (background) + CLAHE | 13.99 ± 8.98 | -47.4% | 13.26 ± 5.55 | 52% ± 40% |
+| 28 | Gray World (background) | 14.43 ± 9.24 | -52.0% | 12.24 ± 5.17 | 55% ± 41% |
+| 29 | Shades of Gray (garment) + CLAHE | 14.73 ± 8.49 | -55.2% | 12.09 ± 4.75 | 46% ± 40% |
+| 30 | Shades of Gray (garment) | 15.24 ± 8.76 | -60.6% | 11.32 ± 4.01 | 47% ± 41% |
+| 31 | Gray World (whole image) + gamma + CLAHE | 15.82 ± 7.55 | -66.7% | 8.32 ± 5.51 | 49% ± 43% |
+| 32 | Gray World (background) + gamma + CLAHE | 16.46 ± 8.76 | -73.5% | 9.23 ± 5.51 | 48% ± 45% |
+| 33 | Gray World (whole image) + gamma | 16.61 ± 7.57 | -75.0% | 8.26 ± 5.04 | 48% ± 44% |
+| 34 | Gray World (background) + gamma | 17.26 ± 8.61 | -81.8% | 8.81 ± 5.51 | 49% ± 47% |
+| 35 | Shades of Gray (garment) + gamma + CLAHE | 17.30 ± 9.37 | -82.3% | 7.14 ± 3.60 | 43% ± 43% |
+| 36 | Gray World (garment) + CLAHE | 17.47 ± 10.51 | -84.1% | 12.84 ± 7.69 | 31% ± 38% |
 | 37 | Gray World (garment) | 17.95 ± 10.73 | -89.2% | 11.21 ± 4.64 | 30% ± 38% |
-| 38 | Shades of Gray (garment) + gamma | 18.09 ± 9.68 | -90.6% | 7.29 ± 3.88 | 40% ± 42% |
-| 39 | Gray World (garment) + gamma + CLAHE | 19.78 ± 11.24 | -108.5% | 6.86 ± 5.73 | 26% ± 40% |
-| 40 | Gray World (garment) + gamma | 20.54 ± 11.50 | -116.4% | 6.68 ± 5.19 | 26% ± 39% |
+| 38 | Shades of Gray (garment) + gamma | 18.09 ± 9.68 | -90.6% | 7.29 ± 3.88 | 43% ± 43% |
+| 39 | Gray World (garment) + gamma + CLAHE | 19.78 ± 11.24 | -108.5% | 6.86 ± 5.73 | 25% ± 38% |
+| 40 | Gray World (garment) + gamma | 20.54 ± 11.50 | -116.4% | 6.68 ± 5.19 | 25% ± 39% |
 | 41 | White Patch (garment) + gamma + CLAHE | 36.11 ± 27.56 | -280.5% | 6.29 ± 5.93 | 25% ± 42% |
 | 42 | White Patch (garment) + gamma | 36.15 ± 27.60 | -280.9% | 5.47 ± 3.19 | 25% ± 42% |
 | 43 | White Patch (garment) | 36.22 ± 29.36 | -281.7% | 3.72 ± 2.99 | 29% ± 45% |
