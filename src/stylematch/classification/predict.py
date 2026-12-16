@@ -11,14 +11,40 @@ Contract for the teammates who train the models (CNN, SVM/RF):
 * It must never raise: catch errors, log them and return what you have.
 * Load models once (module-level cache or ``functools.lru_cache``), not per call.
 
-Until models exist this returns an empty prediction.
+CNN models (ResNet18 transfer learning, trained in Colab on Fashionpedia crops):
+
+* ``models/category_resnet18.pt``  dress, jacket, pants, shirt, shorts, skirt,
+  sweater, t-shirt
+* ``models/pattern_resnet18.pt``   checked, dotted, floral, printed, solid, striped
+
+Each file holds ``{"state_dict", "classes", "arch"}``. A missing file means that
+field stays ``None``. The folder can be changed with the environment variable
+``STYLEMATCH_MODEL_DIR``.
+
+Preprocessing matches training: crop the garment's bounding box (from the mask)
+with a 5% margin, RGB, resize to 224x224, ImageNet normalization.
 """
 
 from __future__ import annotations
 
+import logging
+import os
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 
+import cv2
 import numpy as np
+
+log = logging.getLogger(__name__)
+
+_DEFAULT_MODEL_DIR = Path(__file__).resolve().parents[3] / "models"
+MODEL_FILES = {"category": "category_resnet18.pt", "pattern": "pattern_resnet18.pt"}
+INPUT_SIZE = 224
+CROP_MARGIN = 0.05
+_MEAN = np.array([0.485, 0.456, 0.406], np.float32)
+_STD = np.array([0.229, 0.224, 0.225], np.float32)
+
 
 @dataclass
 class Prediction:
@@ -32,6 +58,85 @@ class Prediction:
         return self.category is None and self.pattern is None
 
 
+def model_dir() -> Path:
+    return Path(os.environ.get("STYLEMATCH_MODEL_DIR", _DEFAULT_MODEL_DIR))
+
+
+@lru_cache(maxsize=None)
+def _load(path: str):
+    """Load one model file once. Returns (model, classes) or None."""
+    if not os.path.isfile(path):
+        return None
+    try:
+        import torch
+        from torchvision import models
+
+        ckpt = torch.load(path, map_location="cpu", weights_only=True)
+        classes = list(ckpt["classes"])
+        if ckpt.get("arch", "resnet18") != "resnet18":
+            raise ValueError(f"unsupported arch {ckpt.get('arch')!r}")
+        model = models.resnet18(weights=None)
+        model.fc = torch.nn.Linear(model.fc.in_features, len(classes))
+        model.load_state_dict(ckpt["state_dict"])
+        model.eval()
+        return model, classes
+    except Exception:
+        log.exception("Could not load model %s", path)
+        return None
+
+
+def garment_crop(image_bgr: np.ndarray, mask: np.ndarray | None) -> np.ndarray:
+    """Bounding box of the mask plus a small margin (whole image without a mask)."""
+    h, w = image_bgr.shape[:2]
+    if mask is not None and mask.shape[:2] == (h, w) and (mask > 0).any():
+        ys, xs = np.nonzero(mask > 0)
+        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        mx, my = CROP_MARGIN * (x1 - x0), CROP_MARGIN * (y1 - y0)
+        x0, y0 = max(0, int(x0 - mx)), max(0, int(y0 - my))
+        x1, y1 = min(w, int(np.ceil(x1 + mx))), min(h, int(np.ceil(y1 + my)))
+        return image_bgr[y0:y1, x0:x1]
+    return image_bgr
+
+
+def to_tensor(image_bgr: np.ndarray):
+    """BGR uint8 -> normalized 1x3x224x224 float tensor."""
+    import torch
+
+    rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
+    rgb = cv2.resize(rgb, (INPUT_SIZE, INPUT_SIZE), interpolation=cv2.INTER_AREA)
+    x = (rgb.astype(np.float32) / 255.0 - _MEAN) / _STD
+    return torch.from_numpy(x.transpose(2, 0, 1)).unsqueeze(0)
+
+
+def _classify(task: str, x) -> tuple[str | None, float | None]:
+    loaded = _load(str(model_dir() / MODEL_FILES[task]))
+    if loaded is None:
+        return None, None
+    model, classes = loaded
+    try:
+        import torch
+
+        with torch.no_grad():
+            probs = torch.softmax(model(x), dim=1)[0]
+        i = int(probs.argmax())
+        return classes[i], float(probs[i])
+    except Exception:
+        log.exception("%s model failed", task)
+        return None, None
+
+
 def predict(image_bgr: np.ndarray, mask: np.ndarray | None) -> Prediction:
-    """Predict category and pattern. Returns all ``None`` until models exist."""
-    return Prediction()
+    """Predict category and pattern. Fields stay ``None`` when a model is missing."""
+    try:
+        if image_bgr is None or image_bgr.ndim != 3 or image_bgr.shape[2] != 3:
+            return Prediction()
+        paths = [model_dir() / f for f in MODEL_FILES.values()]
+        if not any(p.is_file() for p in paths):
+            return Prediction()                 # no models: skip importing torch
+        x = to_tensor(garment_crop(image_bgr, mask))
+        category, category_conf = _classify("category", x)
+        pattern, pattern_conf = _classify("pattern", x)
+        return Prediction(category, category_conf, pattern, pattern_conf)
+    except Exception:
+        log.exception("predict failed")
+        return Prediction()

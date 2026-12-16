@@ -127,6 +127,22 @@ any image size. The script draws, for the six synthetic pattern classes of
 printed), the power spectra, the Gabor responses and the mean LBP histograms to
 `reports/figures/texture_*.png`.
 
+## Models
+
+The category and pattern classifiers are ResNet18 CNNs (ImageNet weights, fine-tuned
+on garment crops from Fashionpedia in Colab). The model files are not in git
+(`*.pt` is ignored); copy them from the team's Google Drive folder
+(`StyleMatch/`) into `models/`:
+
+```
+models/category_resnet18.pt   dress, jacket, pants, shirt, shorts, skirt, sweater, t-shirt
+models/pattern_resnet18.pt    checked, dotted, floral, printed, solid, striped
+```
+
+Without them the app still runs and shows "model coming soon". Test-set results
+(Fashionpedia crops): category accuracy 0.753 / macro F1 0.755, pattern accuracy
+0.741 / macro F1 0.741.
+
 ## Datasets
 
 - DeepFashion / DeepFashion2: categories and attributes
