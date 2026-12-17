@@ -193,9 +193,9 @@ are not used yet. Each suggestion has a one-sentence explanation shown in the ap
 
 The category and pattern classifiers are ResNet18 CNNs (ImageNet weights, fine-tuned in
 Colab, see [Training the CNNs](#training-the-cnns)). The model files are not in git
-(`*.pt` is ignored); copy every `.pt` file from the team's Google Drive folder
-(`StyleMatch/`) into `models/`. The app picks:
-
+(`*.pt` is ignored). Download the three `.pt` files from the
+[v1.0 release](https://github.com/IremXErkan/StyleMatch-DIP-AI/releases/tag/v1.0) and put
+them into `models/` without renaming them. The app picks:
 ```
 category  models/category_resnet18_v2.pt  (else category_resnet18.pt)
           dress, jacket, pants, shirt, shorts, skirt, sweater, t-shirt
