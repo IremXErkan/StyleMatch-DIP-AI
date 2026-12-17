@@ -16,11 +16,13 @@ def test_missing_inputs_are_skipped_with_a_reason(tmp_path, monkeypatch):
     monkeypatch.setattr(run_all, "PHOTOS", tmp_path / "no_photos")
     monkeypatch.setattr(run_all, "RAW_CSV", tmp_path / "raw.csv")
     monkeypatch.setattr(run_all, "REAL_PHOTOS", tmp_path / "no_real")
+    monkeypatch.setattr(run_all, "REAL_ABLATION", tmp_path / "abl")
     monkeypatch.setattr(run_all, "ROOT", tmp_path)
     steps = {s.name: s for s in run_all.plan(quick=True)}
     assert steps["Texture figures"].args == ["texture_figures.py"]
     for name in ("Color ablation (figures only)", "Classic classifiers vs CNN",
-                 "Real photo check", "Real photo test"):
+                 "Real photo check", "Real photo test",
+                 "Color ablation, real photos (figures only)"):
         assert steps[name].args is None and steps[name].reason
     assert run_all.main(["--quick", "--dry-run"]) == 0
 
@@ -42,3 +44,5 @@ def test_full_mode_uses_real_photos_and_data_when_present(tmp_path, monkeypatch)
     assert steps["Classic classifiers vs CNN"].args[:1] == ["classic_classifiers.py"]
     assert steps["Real photo check"].args == ["real_photo_check.py"]
     assert steps["Real photo test"].args == ["real_photo_eval.py"]
+    assert steps["Color ablation, real photos"].args[:3] == ["color_ablation.py", "--images",
+                                                             str(photos)]

@@ -14,6 +14,9 @@ Experiments (each runs in its own process, so one failure does not stop the rest
                        also run by the color ablation (``--real-sets``) in full mode
 5. real photo test     ``real_photo_eval.py``; classifier accuracy on our own labelled
                        photos (``data/raw/real_photos/`` + ``data/real_photos_labels.csv``)
+6. color ablation on   ``color_ablation.py --images data/raw/real_photos``: our 20 real
+   real photos         garments under simulated lights, to ``reports/color_ablation_real/``
+                       (with --quick only its figures, from that folder's raw CSV)
 
 An experiment whose inputs are missing is skipped with the reason; the exit code
 is 1 only if an experiment that ran failed.
@@ -35,6 +38,7 @@ PHOTOS = ROOT / "data" / "test_conditions"
 RAW_CSV = ROOT / "reports" / "tables" / "color_ablation_raw.csv"
 REAL_PHOTOS = ROOT / "data" / "raw" / "real_photos"
 REAL_LABELS = ROOT / "data" / "real_photos_labels.csv"
+REAL_ABLATION = ROOT / "reports" / "color_ablation_real"
 PHOTO_TYPES = (".jpg", ".jpeg", ".png")
 
 
@@ -87,6 +91,22 @@ def plan(quick: bool) -> list[Step]:
     else:
         steps.append(Step("Real photo test", None,
                           f"no labelled photos in {_rel(REAL_PHOTOS)}/ (team Drive)"))
+    out = f"{_rel(REAL_ABLATION)}/"
+    if quick:
+        steps.append(Step("Color ablation, real photos (figures only)",
+                          ["color_ablation.py", "--images", str(REAL_PHOTOS), "--out", out,
+                           "--extra-swatch-items", "--figures-only"])
+                     if (REAL_ABLATION / "tables" / "color_ablation_raw.csv").exists()
+                     and has_photos(REAL_PHOTOS) else
+                     Step("Color ablation, real photos (figures only)", None,
+                          "needs the real photos and one full run"))
+    elif has_photos(REAL_PHOTOS):
+        steps.append(Step("Color ablation, real photos",
+                          ["color_ablation.py", "--images", str(REAL_PHOTOS), "--out", out,
+                           "--extra-swatch-items"]))
+    else:
+        steps.append(Step("Color ablation, real photos", None,
+                          f"no photos in {_rel(REAL_PHOTOS)}/ (team Drive)"))
     return steps
 
 

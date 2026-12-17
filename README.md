@@ -127,6 +127,31 @@ Keep the sheet from turning pure white: if more than 20% of it is clipped, it is
 reported as overexposed and not used. Lower the exposure (or tap-to-expose on the
 sheet) in bright light.
 
+### Color ablation on our real photos (simulated lights)
+
+```bash
+python src/experiments/color_ablation.py --images data/raw/real_photos \
+    --out reports/color_ablation_real/ --extra-swatch-items     # about 12 minutes
+```
+
+The same 44 corrections on our 20 real garment photos instead of synthetic shirts: each
+photo is put under the eight simulated lights of the Lighting Lab and compared with the
+original. The garments and backgrounds are real, the light changes are simulated (we did
+not photograph each garment under several lamps). Results in `reports/color_ablation_real/`:
+
+| Scenes with paper (18) | ΔE00 to the original color |
+|---|---:|
+| No correction | 7.34 |
+| Reference patch (white paper, the app default) | 4.76 |
+| White Patch (whole image), best | 4.43 |
+| White Patch (garment only), worst | 11.7 |
+
+For color casts alone (warm, fluorescent, cool light) the paper takes the error from
+9.17 to 3.56. White Patch on the whole image does slightly better because in these
+photos the brightest object usually *is* the white sheet. Correcting on the garment's
+own pixels is the worst choice, as in the synthetic experiment. Under the bright
+(gain) light the sheet is overexposed in 83% of the scenes and cannot be used.
+
 ### Real photo check: does the app pipeline work on our own photos?
 
 ```bash
