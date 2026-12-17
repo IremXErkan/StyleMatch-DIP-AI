@@ -36,9 +36,17 @@ def _use_sample(sample: services.Sample) -> None:
     state.set_photo(PAGE, state.PhotoSource("sample", sample.title, sample.read()))
 
 
+GUIDE = [("crop_portrait", "One garment per photo",
+          "Laid flat or on a hanger, the whole garment in the frame."),
+         ("description", "A white A4 sheet in a corner",
+          "Flat, not touching the garment. It is the reference for true white."),
+         ("light_mode", "Even light",
+          "Any lamp works, the sheet removes its tint. Avoid hard shadows.")]
+
+
 def photo_input() -> None:
     samples = services.list_samples()
-    left, right = st.columns([5, 4], gap="large")
+    left, right = st.columns([1, 1], gap="large")
     with left:
         mode = st.segmented_control("Photo source", ["Upload a photo", "Use camera"],
                                     default="Upload a photo", key="analyze-mode",
@@ -50,19 +58,23 @@ def photo_input() -> None:
             st.file_uploader("Drop a garment photo here", type=services.UPLOAD_TYPES,
                              key="analyze-upload", on_change=_use_upload,
                              args=("analyze-upload", "upload"),
-                             help="JPG, PNG or WebP, up to 15 MB. One garment, laid flat or "
-                                  "hanging, with a white A4 sheet in a corner for best colors.")
+                             help="JPG, PNG or WebP, up to 15 MB.")
     with right:
-        st.html('<p class="sm-eyebrow" style="margin-top:4px">Try a sample</p>')
-        if not samples:
-            st.caption("No bundled samples found.")
-        with st.container(horizontal=True, wrap=True, gap="small"):
-            for sample in samples:
-                with st.container(width=112, gap="xxsmall"):
-                    st.image(sample.read(), width="stretch")
-                    st.button(sample.title.split(",")[0], key=f"sample-{sample.key}",
-                              on_click=_use_sample, args=(sample,), width="stretch",
-                              help=f"{sample.title}: {sample.caption}")
+        rows = "".join(f'<div class="g"><span class="ic" aria-hidden="true">{icon}</span>'
+                       f'<div><div class="t">{t}</div><p class="sm-caption">{body}</p></div>'
+                       '</div>' for icon, t, body in GUIDE)
+        st.html(f'<div class="sm-guide" style="margin-top:4px">{rows}</div>')
+    if not samples:
+        return
+    st.space("small")
+    st.html('<p class="sm-label">Or try one of our photos</p>')
+    with st.container(key="wells-samples"):
+        for col, sample in zip(st.columns(len(samples), gap="small"), samples):
+            with col:
+                st.image(sample.read(), width="stretch")
+                st.button(sample.title.split(",")[0], key=f"sample-{sample.key}",
+                          on_click=_use_sample, args=(sample,), width="stretch",
+                          help=sample.caption)
 
 
 # ---------------------------------------------------------------------------
@@ -102,7 +114,6 @@ def _captions(a: services.Analysis) -> dict[str, str]:
 
 
 def pipeline(a: services.Analysis) -> None:
-    st.subheader("How the photo was processed", anchor=False)
     cap = _captions(a)
     original = services.to_rgb(a.image)
     sheet_img = ui.outline_sheet(original, a.sheet.corners if a.sheet else None,
@@ -121,28 +132,31 @@ def pipeline(a: services.Analysis) -> None:
 
 
 def color_results(a: services.Analysis, colors_col, compare_col) -> None:
-    with colors_col, theme.card("row-colors"):
-        st.subheader("Colors", anchor=False)
+    with colors_col, theme.card("row-colors", gap="small"):
+        st.subheader("Main color", anchor=False)
         ui.main_color(a.main_color)
-        st.html('<p class="sm-eyebrow" style="margin-top:12px">All colors</p>')
+        st.space("xsmall")
+        st.html('<p class="sm-label">All colors, by share of the garment</p>')
+        ui.palette_strip(a.colors)
         ui.color_chips(a.colors)
-    with compare_col, theme.card("row-compare"):
+    with compare_col, theme.card("row-compare", gap="small"):
         st.subheader("Before and after", anchor=False)
-        before, after = st.columns(2, gap="medium")
-        for col, title, image, colors in ((before, "Before", a.garment_raw, a.raw_colors),
-                                          (after, "After", a.garment, a.colors)):
-            with col:
-                st.html(f'<p class="sm-eyebrow">{title}</p>')
-                st.image(services.to_rgb(services.crop_to_mask(image, a.mask)),
-                         width="stretch")
-                ui.color_chips(colors[:1], show_share=False, small=True)
+        with st.container(key="wells-compare"):
+            before, after = st.columns(2, gap="small")
+            for col, title, image, colors in ((before, "As photographed", a.garment_raw,
+                                               a.raw_colors),
+                                              (after, "Corrected", a.garment, a.colors)):
+                with col:
+                    st.html(f'<p class="sm-label">{title}</p>')
+                    st.image(services.to_rgb(services.crop_to_mask(image, a.mask)),
+                             width="stretch")
+                    ui.color_chips(colors[:1], show_share=False, small=True)
         shift = a.color_shift
         if shift is not None:
             verdict = ("barely visible" if shift < 2.3 else "noticeable" if shift < 5
                        else "clearly different")
-            st.html(f'<p class="sm-caption">Main color changed by ΔE00 {shift:.1f} '
-                    f'({verdict}). ΔE ≈ 1 is barely visible; above 5 is clearly different.'
-                    '</p>')
+            st.html(f'<p class="sm-caption">The main color moved by ΔE00 {shift:.1f}, '
+                    f'{verdict}. Around 1 is barely visible, above 5 clearly different.</p>')
 
 
 def _add_to_wardrobe(a: services.Analysis, key: str, name_key: str) -> None:
@@ -152,22 +166,24 @@ def _add_to_wardrobe(a: services.Analysis, key: str, name_key: str) -> None:
     st.toast(f"Added “{item.display_name}” to your wardrobe", icon=":material/check_circle:")
 
 
-def save_panel(a: services.Analysis, source: state.PhotoSource) -> None:
+def result_panel(a: services.Analysis, source: state.PhotoSource) -> None:
+    """Garment type and the save form in one card, so the three cards of the row match."""
     key = (services.image_hash(source.data), a.settings)
     added = key in st.session_state.get("added", set())
-    with theme.card("row-save"):
-        st.subheader("Save", anchor=False)
+    with theme.card("row-result", gap="small"):
+        ui.prediction_card(a.prediction)
+        st.html('<hr class="sm-rule">')
         main = a.main_color.name if a.main_color else ""
+        kind = a.prediction.category or "garment"
         name_key = f"name-{key[0]}"
-        st.text_input("Name (optional)", key=name_key,
-                      placeholder=f"{main} tee".strip().capitalize(), max_chars=40)
+        st.text_input("Name in your wardrobe", key=name_key,
+                      placeholder=f"{main} {kind}".strip().capitalize(), max_chars=40)
         st.button("Added to wardrobe" if added else "Add to wardrobe",
                   icon=":material/check:" if added else ":material/add:",
                   type="primary", width="stretch", disabled=added or not a.colors,
                   on_click=_add_to_wardrobe, args=(a, key, name_key))
         if added:
-            st.page_link("views/wardrobe.py", label="Open wardrobe",
-                         icon=":material/arrow_forward:")
+            st.page_link("views/wardrobe.py", label="Open wardrobe")
 
 
 def technical_details(a: services.Analysis) -> None:
@@ -186,8 +202,8 @@ def technical_details(a: services.Analysis) -> None:
                      "ok" if s.ok else "failed"} for s in a.steps]
             rows.append({"Step": "Total", "Time (ms)": round(a.total_ms), "Status": ""})
             st.dataframe(rows, hide_index=True, width="stretch")
-            st.caption(f"Settings: {a.settings.describe(a.sheet_usable)} · segmentation "
-                       f"{services.SEGMENTATION_OPTIONS[a.settings.segmentation]}")
+            st.caption(f"Settings: {a.settings.describe(a.sheet_usable)}. Segmentation: "
+                       f"{services.SEGMENTATION_OPTIONS[a.settings.segmentation]}.")
 
 
 # ---------------------------------------------------------------------------
@@ -214,31 +230,32 @@ def run_analysis(source: state.PhotoSource, settings: services.Settings):
     return a
 
 
-theme.page_header("Analyze a garment",
-                  "Add a photo of one garment. We separate it from the background, correct "
-                  "the light and measure its true colors.")
 settings = state.settings()
-with st.container(horizontal=True, vertical_alignment="center"):
-    source = state.photo(PAGE)
-    if source:
-        st.html(f'<span class="sm-muted">Showing <b style="color:{theme.TEXT}">'
-                f'{escape(source.name)}</b> · {source.label.lower()}</span>')
-    st.space("stretch")
+with st.container(horizontal=True, vertical_alignment="top"):
+    with st.container():
+        theme.page_header("Analyze a garment",
+                          "One photo of one garment. We separate it from the background, "
+                          "correct the light and measure its true colors.")
     settings = settings_popover("analyze")
 photo_input()
-st.space("small")
 
 source = state.photo(PAGE)
 if source is None:
-    ui.empty_state("add_photo_alternate", "Add a photo to get started",
-                   "Upload or take a photo of one garment, or pick a sample above. "
-                   "Tip: a white A4 sheet in a corner gives the most accurate colors.",
+    st.space("small")
+    ui.empty_state("add_photo_alternate", "Add a photo to begin",
+                   "Upload or take a photo of one garment, or pick one of our photos above.",
                    key="analyze-empty")
     st.stop()
 
 analysis = run_analysis(source, settings)
 if analysis is None:
     st.stop()
+st.space("medium")
+title_col, name_col = st.columns([3, 2], vertical_alignment="bottom")
+with title_col:
+    st.subheader("How the photo was processed", anchor=False)
+name_col.html(f'<p class="sm-caption" style="text-align:right">{escape(source.name)} '
+              f'({source.label.lower()})</p>')
 for kind, text in analysis.messages:
     ui.callout(text, kind)
 pipeline(analysis)
@@ -246,6 +263,5 @@ st.space("small")
 colors_col, compare_col, side_col = st.columns(3, gap="medium")
 color_results(analysis, colors_col, compare_col)
 with side_col:
-    ui.prediction_card(analysis.prediction, key="prediction")
-    save_panel(analysis, source)          # key card-row-save: fills the rest of the row
+    result_panel(analysis, source)
 technical_details(analysis)

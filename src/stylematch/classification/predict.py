@@ -7,7 +7,9 @@ Contract for the teammates who train the models (CNN, SVM/RF):
 * It returns a ``Prediction``. Leave a field ``None`` when that model is not
   available yet; the app then shows a "model coming soon" state.
 * Labels are lower-case strings chosen by the model owners (e.g. ``"t-shirt"``,
-  ``"striped"``); confidences are probabilities in [0, 1].
+  ``"striped"``); confidences are probabilities in [0, 1]. The ``*_runner_up``
+  fields hold the second most likely label, so the app can say when the model is
+  not sure (confidence below ``UNSURE_BELOW``).
 * It must never raise: catch errors, log them and return what you have.
 * Load models once (module-level cache or ``functools.lru_cache``), not per call.
 
@@ -49,6 +51,7 @@ MODEL_FILES = {                      # first existing file is used
 }
 INPUT_SIZE = 224
 CROP_MARGIN = 0.05
+UNSURE_BELOW = 0.5          # below this the app shows the two most likely labels
 _MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 _STD = np.array([0.229, 0.224, 0.225], np.float32)
 
@@ -59,6 +62,10 @@ class Prediction:
     category_confidence: float | None = None
     pattern: str | None = None
     pattern_confidence: float | None = None
+    category_runner_up: str | None = None
+    category_runner_up_confidence: float | None = None
+    pattern_runner_up: str | None = None
+    pattern_runner_up_confidence: float | None = None
 
     @property
     def is_empty(self) -> bool:
@@ -126,22 +133,27 @@ def to_tensor(image_bgr: np.ndarray):
     return torch.from_numpy(x.transpose(2, 0, 1)).unsqueeze(0)
 
 
-def _classify(task: str, x) -> tuple[str | None, float | None]:
+def _classify(task: str, x) -> tuple[str | None, float | None, str | None, float | None]:
+    """Best label and its probability, then the runner-up and its probability."""
     path = model_path(task)
     loaded = _load(str(path)) if path is not None else None
     if loaded is None:
-        return None, None
+        return None, None, None, None
     model, classes = loaded
     try:
         import torch
 
         with torch.no_grad():
             probs = torch.softmax(model(x), dim=1)[0]
-        i = int(probs.argmax())
-        return classes[i], float(probs[i])
+        top = torch.topk(probs, k=min(2, len(classes)))
+        i = [int(v) for v in top.indices]
+        p = [float(v) for v in top.values]
+        if len(i) < 2:
+            return classes[i[0]], p[0], None, None
+        return classes[i[0]], p[0], classes[i[1]], p[1]
     except Exception:
         log.exception("%s model failed", task)
-        return None, None
+        return None, None, None, None
 
 
 def predict(image_bgr: np.ndarray, mask: np.ndarray | None) -> Prediction:
@@ -152,9 +164,9 @@ def predict(image_bgr: np.ndarray, mask: np.ndarray | None) -> Prediction:
         if all(model_path(task) is None for task in MODEL_FILES):
             return Prediction()                 # no models: skip importing torch
         x = to_tensor(garment_crop(image_bgr, mask))
-        category, category_conf = _classify("category", x)
-        pattern, pattern_conf = _classify("pattern", x)
-        return Prediction(category, category_conf, pattern, pattern_conf)
+        cat, cat_p, cat2, cat2_p = _classify("category", x)
+        pat, pat_p, pat2, pat2_p = _classify("pattern", x)
+        return Prediction(cat, cat_p, pat, pat_p, cat2, cat2_p, pat2, pat2_p)
     except Exception:
         log.exception("predict failed")
         return Prediction()

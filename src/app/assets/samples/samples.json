@@ -1,38 +1,38 @@
 [
   {
-    "key": "red_tee_warm",
-    "file": "red_tee_warm.jpg",
-    "title": "Red tee, warm lamp",
-    "caption": "Wooden floor, white sheet, tungsten-like light"
+    "key": "checked_shirt",
+    "file": "checked_shirt.jpg",
+    "title": "Checked shirt, sofa",
+    "caption": "Burgundy check, laid flat on a gray sofa, white sheet"
   },
   {
-    "key": "striped_tee_daylight",
-    "file": "striped_tee_daylight.jpg",
-    "title": "Striped tee, daylight",
-    "caption": "Beige sheet, white paper, neutral light"
+    "key": "striped_tee",
+    "file": "striped_tee.jpg",
+    "title": "Striped tee, blanket",
+    "caption": "Black and white stripes on a navy blanket, white sheet"
   },
   {
-    "key": "two_tone_fluorescent",
-    "file": "two_tone_fluorescent.jpg",
-    "title": "Two-tone top, office light",
-    "caption": "Teal fabric, white sheet, fluorescent cast"
+    "key": "printed_sweatshirt",
+    "file": "printed_sweatshirt.jpg",
+    "title": "Printed sweatshirt, blanket",
+    "caption": "Large print on black, navy blanket, white sheet"
   },
   {
-    "key": "navy_tee_no_sheet",
-    "file": "navy_tee_no_sheet.jpg",
-    "title": "Navy tee, no sheet",
-    "caption": "Gray wall, cool shade, no white reference"
+    "key": "navy_sweater_no_sheet",
+    "file": "navy_sweater_no_sheet.jpg",
+    "title": "Navy sweater, no sheet",
+    "caption": "On a hanger, wooden wardrobe, sheet cropped out of the photo"
   },
   {
-    "key": "white_tee_dim",
-    "file": "white_tee_dim.jpg",
-    "title": "White tee, dim room",
-    "caption": "Wooden floor, white sheet, low light"
+    "key": "black_skirt",
+    "file": "black_skirt.jpg",
+    "title": "Black skirt, blanket",
+    "caption": "Short black skirt on a navy blanket, white sheet"
   },
   {
-    "key": "black_stripes_shadow",
-    "file": "black_stripes_shadow.jpg",
-    "title": "Black stripes, side shadow",
-    "caption": "Beige sheet, white paper, uneven light"
+    "key": "white_trousers",
+    "file": "white_trousers.jpg",
+    "title": "White trousers, blanket",
+    "caption": "Lying diagonally on a navy blanket, white sheet"
   }
 ]

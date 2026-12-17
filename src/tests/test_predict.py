@@ -72,3 +72,12 @@ def test_v2_category_model_is_preferred(model_dir):
     assert P.model_path("category").name == "category_resnet18_v2.pt"
     assert P.predict(*photo()).category in ["only-v2"] + CATEGORIES[1:]
     assert P.model_path("pattern") is None
+
+
+def test_runner_up_is_the_second_most_likely_label(model_dir):
+    save_model(model_dir / P.MODEL_FILES["category"][-1], CATEGORIES)
+    result = P.predict(*photo())
+    assert result.category_runner_up in CATEGORIES
+    assert result.category_runner_up != result.category
+    assert result.category_runner_up_confidence <= result.category_confidence
+    assert result.pattern_runner_up is None              # no pattern model
