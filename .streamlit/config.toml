@@ -1,28 +1,32 @@
-# StyleMatch theme. Colors match src/stylematch/palette.py (used by the report figures).
+# StyleMatch theme. App colors live here and in src/app/theme.py (report figures keep
+# src/stylematch/palette.py).
 
 [theme]
+# "Calibrated studio": neutral grays so the UI never tints the garment colors,
+# white cards like the A4 reference sheet, ink for text and actions.
 base = "light"
-primaryColor = "#C2553B"              # terracotta: primary actions and highlights only
-backgroundColor = "#FAF8F5"           # warm off-white page
-secondaryBackgroundColor = "#F2EEE8"  # inputs and sidebar, a step darker than the page
-textColor = "#1F1D1B"
-borderColor = "#E8E3DC"
+primaryColor = "#1E1E1E"              # ink: primary actions, progress, selection
+backgroundColor = "#EFEFEF"           # neutral studio gray (no warm or cool cast)
+secondaryBackgroundColor = "#F6F6F6"  # inputs, a step lighter than the page
+textColor = "#1E1E1E"
+borderColor = "#D9D9D9"
 showWidgetBorder = true
-greenColor = "#2F7D5B"                # success
-orangeColor = "#B7791F"               # warning
-linkColor = "#9A3F2A"                 # darker terracotta, AA contrast on the page
-linkUnderline = false
-# System fonts only: no download needed during the presentation.
-font = "'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif"
-headingFont = "'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif"
+greenColor = "#2E7D57"                # success
+orangeColor = "#A15C00"               # warning
+redColor = "#B3261E"                  # errors
+linkColor = "#1E1E1E"
+linkUnderline = true
+# System fonts only: no download needed during the presentation (San Francisco on a Mac).
+font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+headingFont = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
 baseFontSize = 16
-headingFontSizes = ["2rem", "1.25rem", "1.0625rem"]
+headingFontSizes = ["2.25rem", "1.25rem", "1.0625rem"]
 headingFontWeights = [650, 600, 600]
-baseRadius = "12px"
-buttonRadius = "10px"
+baseRadius = "8px"
+buttonRadius = "6px"
 
 [theme.sidebar]
-backgroundColor = "#F4F0EA"
+backgroundColor = "#E8E8E8"
 
 [client]
 toolbarMode = "minimal"
