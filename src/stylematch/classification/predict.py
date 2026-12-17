@@ -101,9 +101,11 @@ def garment_crop(image_bgr: np.ndarray, mask: np.ndarray | None) -> np.ndarray:
 def to_tensor(image_bgr: np.ndarray):
     """BGR uint8 -> normalized 1x3x224x224 float tensor."""
     import torch
+    from PIL import Image
 
-    rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
-    rgb = cv2.resize(rgb, (INPUT_SIZE, INPUT_SIZE), interpolation=cv2.INTER_AREA)
+    # Same resize as training (torchvision Resize on a PIL image = PIL bilinear)
+    rgb = Image.fromarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))
+    rgb = np.asarray(rgb.resize((INPUT_SIZE, INPUT_SIZE), Image.BILINEAR))
     x = (rgb.astype(np.float32) / 255.0 - _MEAN) / _STD
     return torch.from_numpy(x.transpose(2, 0, 1)).unsqueeze(0)
 
