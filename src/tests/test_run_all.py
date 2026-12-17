@@ -1,0 +1,44 @@
+"""Tests for the one-command experiment runner (planning only, nothing is run)."""
+
+import importlib.util
+import sys
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "experiments" / "run_all.py"
+spec = importlib.util.spec_from_file_location("run_all", SCRIPT)
+run_all = importlib.util.module_from_spec(spec)
+sys.modules["run_all"] = run_all          # dataclasses need the module registered
+spec.loader.exec_module(run_all)
+
+
+def test_missing_inputs_are_skipped_with_a_reason(tmp_path, monkeypatch):
+    monkeypatch.setattr(run_all, "DATA", tmp_path / "no_data")
+    monkeypatch.setattr(run_all, "PHOTOS", tmp_path / "no_photos")
+    monkeypatch.setattr(run_all, "RAW_CSV", tmp_path / "raw.csv")
+    monkeypatch.setattr(run_all, "REAL_PHOTOS", tmp_path / "no_real")
+    monkeypatch.setattr(run_all, "ROOT", tmp_path)
+    steps = {s.name: s for s in run_all.plan(quick=True)}
+    assert steps["Texture figures"].args == ["texture_figures.py"]
+    for name in ("Color ablation (figures only)", "Classic classifiers vs CNN",
+                 "Real photo check", "Real photo test"):
+        assert steps[name].args is None and steps[name].reason
+    assert run_all.main(["--quick", "--dry-run"]) == 0
+
+
+def test_full_mode_uses_real_photos_and_data_when_present(tmp_path, monkeypatch):
+    data, photos = tmp_path / "data", tmp_path / "photos"
+    (data / "crops").mkdir(parents=True)
+    (data / "labels.csv").write_text("file\n")
+    photos.mkdir()
+    (photos / "i001_warm_plain.jpg").write_bytes(b"x")
+    monkeypatch.setattr(run_all, "DATA", data)
+    monkeypatch.setattr(run_all, "PHOTOS", photos)
+    monkeypatch.setattr(run_all, "REAL_PHOTOS", photos)
+    labels = tmp_path / "labels.csv"
+    labels.write_text("file,category,pattern,description\n")
+    monkeypatch.setattr(run_all, "REAL_LABELS", labels)
+    steps = {s.name: s for s in run_all.plan(quick=False)}
+    assert "--real-sets" in steps["Color ablation"].args
+    assert steps["Classic classifiers vs CNN"].args[:1] == ["classic_classifiers.py"]
+    assert steps["Real photo check"].args == ["real_photo_check.py"]
+    assert steps["Real photo test"].args == ["real_photo_eval.py"]

@@ -11,13 +11,17 @@ Contract for the teammates who train the models (CNN, SVM/RF):
 * It must never raise: catch errors, log them and return what you have.
 * Load models once (module-level cache or ``functools.lru_cache``), not per call.
 
-CNN models (ResNet18 transfer learning, trained in Colab on Fashionpedia crops):
+CNN models (ResNet18 transfer learning, trained in Colab, see
+``notebooks/train_cnn_colab.ipynb``), looked up in ``models/`` in this order:
 
-* ``models/category_resnet18.pt``  dress, jacket, pants, shirt, shorts, skirt,
-  sweater, t-shirt
-* ``models/pattern_resnet18.pt``   checked, dotted, floral, printed, solid, striped
+* category: ``category_resnet18_v2.pt`` (Fashionpedia + product photos, better on our
+  own photos), else ``category_resnet18.pt``; classes dress, jacket, pants, shirt,
+  shorts, skirt, sweater, t-shirt
+* pattern: ``pattern_resnet18.pt`` (v1: as good as v2 on our photos and better on
+  Fashionpedia); classes checked, dotted, floral, printed, solid, striped
 
-Each file holds ``{"state_dict", "classes", "arch"}``. A missing file means that
+So copying every ``.pt`` file from the team Drive into ``models/`` gives the chosen
+models. Each file holds ``{"state_dict", "classes", "arch"}``. A missing file means that
 field stays ``None``. The folder can be changed with the environment variable
 ``STYLEMATCH_MODEL_DIR``.
 
@@ -39,7 +43,10 @@ import numpy as np
 log = logging.getLogger(__name__)
 
 _DEFAULT_MODEL_DIR = Path(__file__).resolve().parents[3] / "models"
-MODEL_FILES = {"category": "category_resnet18.pt", "pattern": "pattern_resnet18.pt"}
+MODEL_FILES = {                      # first existing file is used
+    "category": ("category_resnet18_v2.pt", "category_resnet18.pt"),
+    "pattern": ("pattern_resnet18.pt",),
+}
 INPUT_SIZE = 224
 CROP_MARGIN = 0.05
 _MEAN = np.array([0.485, 0.456, 0.406], np.float32)
@@ -60,6 +67,15 @@ class Prediction:
 
 def model_dir() -> Path:
     return Path(os.environ.get("STYLEMATCH_MODEL_DIR", _DEFAULT_MODEL_DIR))
+
+
+def model_path(task: str) -> Path | None:
+    """The model file used for ``task`` ('category' or 'pattern'), or None."""
+    for name in MODEL_FILES[task]:
+        path = model_dir() / name
+        if path.is_file():
+            return path
+    return None
 
 
 @lru_cache(maxsize=None)
@@ -111,7 +127,8 @@ def to_tensor(image_bgr: np.ndarray):
 
 
 def _classify(task: str, x) -> tuple[str | None, float | None]:
-    loaded = _load(str(model_dir() / MODEL_FILES[task]))
+    path = model_path(task)
+    loaded = _load(str(path)) if path is not None else None
     if loaded is None:
         return None, None
     model, classes = loaded
@@ -132,8 +149,7 @@ def predict(image_bgr: np.ndarray, mask: np.ndarray | None) -> Prediction:
     try:
         if image_bgr is None or image_bgr.ndim != 3 or image_bgr.shape[2] != 3:
             return Prediction()
-        paths = [model_dir() / f for f in MODEL_FILES.values()]
-        if not any(p.is_file() for p in paths):
+        if all(model_path(task) is None for task in MODEL_FILES):
             return Prediction()                 # no models: skip importing torch
         x = to_tensor(garment_crop(image_bgr, mask))
         category, category_conf = _classify("category", x)

@@ -10,7 +10,8 @@ Contract for the teammate who writes the SQLite store:
   pattern and color names). ``None`` means "no filter". Newest items first.
 * ``remove`` of an unknown id does nothing.
 
-``InMemoryStore`` is the reference implementation, used by the app for now.
+``InMemoryStore`` is the reference implementation. The app uses
+``stylematch.wardrobe.sqlite_store.SQLiteStore`` so the wardrobe is kept between runs.
 """
 
 from __future__ import annotations
@@ -75,7 +76,7 @@ def matches(item: WardrobeItem, category: str | None = None, pattern: str | None
 
 
 class InMemoryStore:
-    """Session-only wardrobe; a SQLite implementation will replace it."""
+    """Session-only wardrobe (reference implementation; the app uses SQLiteStore)."""
 
     def __init__(self) -> None:
         self._items: dict[str, WardrobeItem] = {}

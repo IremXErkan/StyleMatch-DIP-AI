@@ -1,7 +1,7 @@
 task,model,accuracy,macro_f1,n_test,params
 category,SVM (handcrafted),0.557,0.556,1196,C=1.0;gamma=scale
 category,Random Forest (handcrafted),0.494,0.486,1196,max_features=sqrt
-category,CNN (ResNet18),0.753,0.755,1196,arch=resnet18
+category,CNN (ResNet18),0.752,0.754,1196,arch=resnet18;file=category_resnet18_v2.pt
 pattern,SVM (handcrafted),0.54,0.54,898,C=10.0;gamma=0.001
 pattern,Random Forest (handcrafted),0.516,0.513,898,max_features=0.1
-pattern,CNN (ResNet18),0.741,0.741,898,arch=resnet18
+pattern,CNN (ResNet18),0.741,0.741,898,arch=resnet18;file=pattern_resnet18.pt

@@ -52,3 +52,12 @@ def test_wardrobe_samples_and_outfits_state():
     app.switch_page("views/outfits.py").run()
     assert not app.exception
     assert any("on the way" in h.proto.body for h in app.get("html"))
+
+
+def test_wardrobe_is_kept_after_restarting_the_app():
+    app = run("views/analyze.py")
+    app.button(key="sample-red_tee_warm").click().run()
+    next(b for b in app.button if b.label == "Add to wardrobe").click().run()
+    restarted = run("views/wardrobe.py")                    # new session, same database
+    assert not restarted.exception
+    assert len(restarted.session_state["wardrobe"]) == 1

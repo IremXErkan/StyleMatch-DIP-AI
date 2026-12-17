@@ -65,6 +65,10 @@ lights, color shift with and without correction). By default the white balance c
 from a white A4 sheet in the photo; without a sheet no white balance is applied and the
 app suggests adding one. The other methods are under *Settings → Advanced*.
 
+The wardrobe is saved in `data/wardrobe.db` (SQLite, not tracked by git), so garments
+are still there after restarting the app; delete the file to start empty. Set
+`STYLEMATCH_DB` to use another file.
+
 ![Analyze screen](reports/figures/app_analyze.png)
 
 ![Lighting Lab](reports/figures/app_lighting_lab.png)
@@ -80,6 +84,19 @@ python tools/screenshots.py          # writes to .screenshots/ (not tracked)
 ```
 
 ## Experiments
+
+### Run everything with one command
+
+```bash
+python src/experiments/run_all.py           # all experiments (color ablation ~20 min)
+python src/experiments/run_all.py --quick   # a few minutes: color ablation figures only
+python src/experiments/run_all.py --dry-run # only show what would run
+```
+
+Each experiment runs in its own process and the script ends with a summary (done,
+skipped or failed, with the time). An experiment whose inputs are missing is skipped
+with the reason, e.g. the classifier comparison without `data/processed/stylematch_data/`
+or the real photo check without photos in `data/test_conditions/`.
 
 ### Color ablation: which correction keeps the garment color stable?
 
@@ -127,21 +144,44 @@ any image size. The script draws, for the six synthetic pattern classes of
 printed), the power spectra, the Gabor responses and the mean LBP histograms to
 `reports/figures/texture_*.png`.
 
+## Outfit engine
+
+`stylematch.wardrobe.outfits.recommend(items, top_k)` pairs every top (t-shirt, shirt,
+sweater) with every bottom (pants, shorts, skirt) and scores the pair by the color
+harmony of their main colors on the hue wheel: **neutral** (black, white, gray, beige,
+cream, navy, brown or very low chroma go with everything), **analogous** (hues within
+45 degrees) or **complementary** (hues about 180 degrees apart); other pairs clash and
+score low. Two patterned pieces together and a sweater with shorts lower the score. A
+jacket is added when it goes with both pieces. Dresses and garments without a category
+are not used yet. Each suggestion has a one-sentence explanation shown in the app.
+
 ## Models
 
-The category and pattern classifiers are ResNet18 CNNs (ImageNet weights, fine-tuned
-on garment crops from Fashionpedia in Colab). The model files are not in git
-(`*.pt` is ignored); copy them from the team's Google Drive folder
-(`StyleMatch/`) into `models/`:
+The category and pattern classifiers are ResNet18 CNNs (ImageNet weights, fine-tuned in
+Colab, see [Training the CNNs](#training-the-cnns)). The model files are not in git
+(`*.pt` is ignored); copy every `.pt` file from the team's Google Drive folder
+(`StyleMatch/`) into `models/`. The app picks:
 
 ```
-models/category_resnet18.pt   dress, jacket, pants, shirt, shorts, skirt, sweater, t-shirt
-models/pattern_resnet18.pt    checked, dotted, floral, printed, solid, striped
+category  models/category_resnet18_v2.pt  (else category_resnet18.pt)
+          dress, jacket, pants, shirt, shorts, skirt, sweater, t-shirt
+pattern   models/pattern_resnet18.pt
+          checked, dotted, floral, printed, solid, striped
 ```
 
-Without them the app still runs and shows "model coming soon". Test-set results
-(Fashionpedia crops): category accuracy 0.753 / macro F1 0.755, pattern accuracy
-0.741 / macro F1 0.741.
+| Model | Trained on | Fashionpedia test | Product photo test | Our 20 photos |
+|---|---|---:|---:|---:|
+| category v1 | Fashionpedia | 0.753 | - | 11/20 |
+| **category v2** (used) | Fashionpedia + product photos | 0.752 | 0.956 | **14/20** |
+| **pattern v1** (used) | Fashionpedia | 0.741 | - | **15/19** |
+| pattern v2 | Fashionpedia + product photos | 0.709 | 0.896 | 15/19 |
+
+Version 2 adds 6,951 product photos on plain backgrounds (Fashion Product Images) and
+augmentation for rotated garments and other lights, which fixed most errors on our own
+photos (trousers lying flat, tops). For the pattern the two versions are equal on our
+photos and v1 is better on Fashionpedia, so v1 is kept. Our photo test set is small
+(20 photos), so these numbers are indicative. Without model files the app still runs
+and shows "model coming soon".
 
 ### Classical vs deep: SVM / Random Forest compared with the CNN
 
@@ -163,10 +203,32 @@ same crops and split as the CNNs, and compared with the CNNs on the test split. 
 |---|---|---:|---:|
 | category | SVM (handcrafted) | 0.557 | 0.556 |
 | category | Random Forest (handcrafted) | 0.494 | 0.486 |
-| category | CNN (ResNet18) | 0.753 | 0.755 |
+| category | CNN (ResNet18, v2) | 0.752 | 0.754 |
 | pattern | SVM (handcrafted) | 0.540 | 0.540 |
 | pattern | Random Forest (handcrafted) | 0.516 | 0.513 |
-| pattern | CNN (ResNet18) | 0.741 | 0.741 |
+| pattern | CNN (ResNet18, v1) | 0.741 | 0.741 |
+
+### Real photo test: do the classifiers work on our own photos?
+
+```bash
+# photos from the team Drive (StyleMatch/fotograflar) into data/raw/real_photos/
+python src/experiments/real_photo_eval.py                    # the models the app uses
+python src/experiments/real_photo_eval.py --models models/v1 --models models/v2   # compare folders
+```
+
+20 photos of our own garments (lying flat on a blanket or sofa, or on a hanger, with the
+white A4 sheet), labelled in `data/real_photos_labels.csv`, used only for testing. The
+script runs the full Analyze pipeline and writes `reports/tables/real_photo_eval.{csv,md}`.
+Segmentation and the sheet worked on all 20. The version 1 category CNN (Fashionpedia
+only) was right for 11/20: Fashionpedia shows garments worn by people, our photos show
+them flat or hanging (trousers were called shorts, tops jacket or sweater). Version 2
+(with product photos) gets 14/20; jeans on a hanger are still called shorts.
+
+## Training the CNNs
+
+All Colab steps (dataset building from Fashionpedia and Fashion Product Images, training,
+confusion matrices) are in [`notebooks/train_cnn_colab.ipynb`](notebooks/train_cnn_colab.ipynb);
+open it in Google Colab with a T4 GPU and run the cells in order.
 
 ## Datasets
 

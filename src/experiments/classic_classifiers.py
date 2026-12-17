@@ -114,7 +114,8 @@ def fit_rf(d, jobs):
 def cnn_predictions(data: Path, rows, idx, task):
     """CNN test predictions with the app's predict() preprocessing, or None."""
     from stylematch.classification import predict as P
-    loaded = P._load(str(P.model_dir() / P.MODEL_FILES[task]))
+    path = P.model_path(task)
+    loaded = P._load(str(path)) if path is not None else None
     if loaded is None:
         return None
     import torch
@@ -173,9 +174,10 @@ def main(argv=None):
                          "features": "handcrafted v1 (texture + HOG + aspect)"},
                         args.models / f"{task}_{name}.joblib", compress=3)
             print(f"  {name}: chosen {params}, {time.time() - t0:.0f}s")
+        from stylematch.classification import predict as P
         cnn = cnn_predictions(args.data, rows, d["test"][2], task)
         if cnn is not None:
-            preds["cnn"] = (cnn, {"arch": "resnet18"})
+            preds["cnn"] = (cnn, {"arch": "resnet18", "file": P.model_path(task).name})
         labels = {"svm": "SVM (handcrafted)", "rf": "Random Forest (handcrafted)",
                   "cnn": "CNN (ResNet18)"}
         for name, (p, params) in preds.items():
