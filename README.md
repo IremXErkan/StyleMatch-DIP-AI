@@ -143,6 +143,31 @@ Without them the app still runs and shows "model coming soon". Test-set results
 (Fashionpedia crops): category accuracy 0.753 / macro F1 0.755, pattern accuracy
 0.741 / macro F1 0.741.
 
+### Classical vs deep: SVM / Random Forest compared with the CNN
+
+```bash
+# unzip stylematch_data.zip (team Drive, StyleMatch/) into data/processed/stylematch_data/
+python src/experiments/classic_classifiers.py
+```
+
+`stylematch.classification.handcrafted.handcrafted_features(image, mask)` gives a
+430-value vector: the 105 texture features (LBP, GLCM, Gabor, FFT), a 324-value HOG of
+the garment box (shape) and its log aspect ratio. An RBF SVM and a Random Forest are
+trained on it for both tasks (hyperparameters chosen on the validation split), on the
+same crops and split as the CNNs, and compared with the CNNs on the test split. About
+7 minutes on 2 CPU cores (features are cached). Writes
+`reports/tables/classifier_comparison.{csv,md}`,
+`reports/figures/confusion_<task>_<svm|rf|cnn>.png` and `models/<task>_{svm,rf}.joblib`.
+
+| Task | Model | Accuracy | Macro F1 |
+|---|---|---:|---:|
+| category | SVM (handcrafted) | 0.557 | 0.556 |
+| category | Random Forest (handcrafted) | 0.494 | 0.486 |
+| category | CNN (ResNet18) | 0.753 | 0.755 |
+| pattern | SVM (handcrafted) | 0.540 | 0.540 |
+| pattern | Random Forest (handcrafted) | 0.516 | 0.513 |
+| pattern | CNN (ResNet18) | 0.741 | 0.741 |
+
 ## Datasets
 
 - DeepFashion / DeepFashion2: categories and attributes
