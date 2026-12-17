@@ -1,11 +1,13 @@
-"""Generate the bundled sample photos for the app (synthetic, no license issues).
+"""Generate synthetic sample scenes (no license issues) into ``samples/synthetic/``.
+
+The app's bundled samples (``samples/samples.json``) are now real photos of our own
+garments; these synthetic scenes are kept for testing the pipeline.
 
 Run from the repository root:
     python src/app/assets/make_samples.py
 
 Each sample is a synthetic garment scene under one lighting condition; most
 contain a white A4-like sheet so the default correction can be demonstrated.
-Replace them with real photos later by editing ``samples/samples.json``.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from stylematch.conditions import add_noise, all_lighting_conditions  # noqa: E402
 from stylematch.synthetic import synthetic_garments  # noqa: E402
 
-OUT = Path(__file__).resolve().parent / "samples"
+OUT = Path(__file__).resolve().parent / "samples" / "synthetic"
 
 SAMPLES = [
     ("red_tee_warm", "solid_red", "wood", True, "warm",

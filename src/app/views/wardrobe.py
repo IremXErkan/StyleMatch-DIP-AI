@@ -1,4 +1,4 @@
-"""Wardrobe: the garments analyzed in this session, with filters and search."""
+"""Wardrobe: the saved garments (kept between runs), with filters and search."""
 
 from __future__ import annotations
 
@@ -14,7 +14,6 @@ import theme
 from stylematch.wardrobe.store import WardrobeItem
 
 log = logging.getLogger("stylematch.app")
-CARD_WIDTH = 220
 
 
 def _add_samples() -> None:
@@ -27,7 +26,7 @@ def _add_samples() -> None:
             log.exception("Could not add sample %s", sample.key)
             continue
         store.add(services.make_wardrobe_item(analysis, sample.title.split(",")[0]))
-    st.toast("Added the sample garments", icon=":material/check_circle:")
+    st.toast("Added our sample photos", icon=":material/check_circle:")
 
 
 def _go_analyze() -> None:
@@ -54,24 +53,26 @@ def confirm_remove(item: WardrobeItem) -> None:
 
 
 def garment_card(item: WardrobeItem) -> None:
-    with st.container(width=CARD_WIDTH), theme.card(f"item-{item.id}", gap="small"):
+    with theme.card(f"row-item-{item.id}", gap="small"):
         st.image(item.thumbnail, width="stretch")
-        with st.container(horizontal=True, vertical_alignment="center", gap="small"):
-            st.html(f'<div style="font-weight:600;line-height:1.25">'
-                    f'{escape(item.display_name)}</div>')
-            st.space("stretch")
+        name, remove = st.columns([5, 1], gap="small", vertical_alignment="center")
+        name.html(f'<div style="font-weight:600;line-height:1.25;white-space:nowrap;'
+                  f'overflow:hidden;text-overflow:ellipsis" title="{escape(item.display_name)}">'
+                  f'{escape(item.display_name)}</div>')
+        with remove:
             if st.button("", icon=":material/delete:", key=f"del-{item.id}",
                          type="tertiary", help=f"Remove {item.display_name}"):
                 confirm_remove(item)
-        ui.color_chips(item.colors[:3], small=True)
-        tags = [t for t in (item.category, item.pattern) if t]
-        meta = " · ".join(tags) if tags else "Type not recognized yet"
-        st.html(f'<p class="sm-caption">{escape(meta)} · added '
-                f'{item.created:%H:%M}</p>')
+        ui.palette_strip(item.colors)
+        tags = [t.capitalize() for t in (item.category, item.pattern) if t]
+        meta = ", ".join(tags) if tags else "Type not recognized"
+        st.html(f'<div style="display:flex;justify-content:space-between;gap:8px">'
+                f'<span class="sm-caption">{escape(meta)}</span>'
+                f'<span class="sm-caption">{item.created:%d %b, %H:%M}</span></div>')
 
 
-theme.page_header("Wardrobe", "Garments you analyzed in this session, with their measured "
-                  "colors.")
+theme.page_header("Wardrobe", "Your saved garments with their measured colors. They stay "
+                  "here when you close the app.")
 if (target := st.session_state.pop("_goto", None)):
     st.switch_page(target)
 
@@ -79,10 +80,10 @@ store = state.wardrobe()
 everything = store.list()
 if not everything:
     ui.empty_state("checkroom", "Your wardrobe is empty",
-                   "Analyze a garment and press “Add to wardrobe”. Or add the sample garments "
-                   "to try the filters.", key="wardrobe-empty",
+                   "Analyze a garment and press “Add to wardrobe”, or add our six sample "
+                   "photos to try the filters and outfits.", key="wardrobe-empty",
                    action=("Analyze a garment", _go_analyze),
-                   secondary=("Add all samples", _add_samples))
+                   secondary=("Add our sample photos", _add_samples))
     st.stop()
 
 colors = sorted({c.name for item in everything for c in item.colors})
@@ -99,12 +100,11 @@ with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
                            placeholder="Any" if patterns else "Model coming soon",
                            disabled=not patterns, width=180)
     st.space("stretch")
-    st.button("Add samples", icon=":material/library_add:", on_click=_add_samples,
-              type="tertiary")
+    st.button("Add our sample photos", icon=":material/library_add:", on_click=_add_samples)
 color = st.pills("Color", colors, key="wardrobe-color", format_func=str.capitalize)
 
 items = store.list(category=category, pattern=pattern, color=color, query=query or None)
-st.html(f'<p class="sm-caption">{len(items)} of {len(everything)} garment'
+st.html(f'<p class="sm-caption">Showing {len(items)} of {len(everything)} garment'
         f'{"s" if len(everything) != 1 else ""}</p>')
 if not items:
     ui.empty_state("filter_alt_off", "No garments match",
@@ -112,6 +112,8 @@ if not items:
                    action=("Clear filters", _clear_filters))
     st.stop()
 
-with st.container(horizontal=True, wrap=True, gap="medium"):
-    for item in items:
-        garment_card(item)
+COLUMNS = 4
+for start in range(0, len(items), COLUMNS):
+    for col, item in zip(st.columns(COLUMNS, gap="medium"), items[start:start + COLUMNS]):
+        with col:
+            garment_card(item)

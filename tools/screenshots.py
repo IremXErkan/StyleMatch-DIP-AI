@@ -53,10 +53,10 @@ def click(page: Page, name: str) -> None:
 SCENARIOS = {
     "home": ("", []),
     "analyze_empty": ("analyze", []),
-    "analyze_sample": ("analyze", [("click", "Red tee")]),
-    "analyze_no_sheet": ("analyze", [("click", "Navy tee")]),
+    "analyze_sample": ("analyze", [("click", "Checked shirt")]),
+    "analyze_no_sheet": ("analyze", [("click", "Navy sweater")]),
     "wardrobe_empty": ("wardrobe", []),
-    "wardrobe_filled": ("wardrobe", [("click", "Add all samples")]),
+    "wardrobe_filled": ("wardrobe", [("click", "Add our sample photos")]),
     "outfits": ("outfits", []),
     "lighting_lab": ("lighting-lab", []),
 }

@@ -15,7 +15,7 @@ import theme
 from components.settings_panel import settings_popover
 
 log = logging.getLogger("stylematch.app")
-DEFAULT_SAMPLE = "striped_tee_daylight"     # taken in neutral light: a fair reference
+DEFAULT_SAMPLE = "checked_shirt"     # a clear color: easy to see the drift
 
 
 def verdict(delta: float) -> str:
@@ -49,7 +49,7 @@ def condition_card(c: services.LabCondition, corrected: bool) -> None:
             if c.key == "original":
                 st.badge("Reference", color="gray")
             elif c.sheet_status == "overexposed":
-                st.badge("Sheet overexposed", icon=":material/warning:", color="orange")
+                st.badge("Overexposed", icon=":material/warning:", color="orange")
             elif corrected and c.sheet_status == "ok":
                 st.badge("Sheet found", icon=":material/check:", color="green")
         image = c.corrected if corrected else c.image
@@ -66,8 +66,8 @@ def condition_card(c: services.LabCondition, corrected: bool) -> None:
             if np.isfinite(before) and np.isfinite(after):
                 arrow = "better" if after < before - 0.5 else (
                     "worse" if after > before + 0.5 else "about the same")
-                change = f" · without correction {before:.1f}, with {after:.1f} ({arrow})"
-            st.html(f'<p class="sm-caption">{verdict(shown).capitalize()}{change}</p>')
+                change = f". Without correction {before:.1f}, with {after:.1f}: {arrow}"
+            st.html(f'<p class="sm-caption">{verdict(shown).capitalize()}{change}.</p>')
 
 
 theme.page_header("Lighting Lab",
@@ -106,8 +106,8 @@ except Exception:  # noqa: BLE001 - friendly message, details in the console
 before, after = result.mean_shift(False), result.mean_shift(True)
 with theme.card("lab-summary"):
     left, mid, right = st.columns([1, 1, 2], gap="medium")
-    left.metric("Average color shift, no correction", f"ΔE {before:.1f}")
-    mid.metric("Average color shift, corrected", f"ΔE {after:.1f}",
+    left.metric("Average shift, raw", f"ΔE {before:.1f}")
+    mid.metric("Average shift, corrected", f"ΔE {after:.1f}",
                delta=f"{after - before:+.1f}", delta_color="inverse")
     with right:
         st.html('<p style="margin:0"><b>How to read ΔE.</b> ΔE00 measures how different two '

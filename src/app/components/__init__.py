@@ -13,13 +13,13 @@ import streamlit as st
 
 import theme
 from stylematch.analysis.color import DominantColor
-from stylematch.classification.predict import Prediction
+from stylematch.classification.predict import UNSURE_BELOW, Prediction
 from stylematch.wardrobe.outfits import Outfit
 
 ICONS = {"tip": "lightbulb", "info": "info", "error": "error", "success": "check_circle",
          "warning": "warning"}
-SHEET_OK_RGB = (194, 85, 59)          # accent
-SHEET_WARNING_RGB = (183, 121, 31)    # warning: overexposed sheet
+SHEET_OK_RGB = (10, 102, 255)         # annotation blue: stands out on any garment or floor
+SHEET_WARNING_RGB = (161, 92, 0)      # warning: overexposed sheet
 
 
 # ---------------------------------------------------------------------------
@@ -38,7 +38,7 @@ def color_chips(colors: Sequence[DominantColor], small: bool = False,
         return
     chips = []
     for c in colors:
-        meta = c.hex.upper() + (f" · {c.ratio:.0%}" if show_share else "")
+        meta = c.hex.upper() + (f", {c.ratio:.0%}" if show_share else "")
         if small:
             chips.append(f'<div class="sm-chip sm" title="{meta}"><div class="sw" '
                          f'style="background:{c.hex}"></div><span>{escape(c.name)}</span></div>')
@@ -50,16 +50,30 @@ def color_chips(colors: Sequence[DominantColor], small: bool = False,
     st.html(f'<div class="sm-chips"{gap}>{"".join(chips)}</div>')
 
 
-def main_color(color: DominantColor | None, label: str = "Main color") -> None:
+def main_color(color: DominantColor | None) -> None:
+    """The measured main color as a paint chip: swatch on top, name and values below."""
     if color is None:
         st.html('<p class="sm-caption">No main color found.</p>')
         return
     L, a, b = color.lab
-    st.html(f'<div class="sm-hero-color"><div class="sw" style="background:{color.hex}"></div>'
-            f'<div><p class="sm-eyebrow">{label}</p><div class="nm">{escape(color.name)}</div>'
-            f'<div class="sm-muted">{color.hex.upper()}</div><div class="sm-caption">'
-            f'{color.ratio:.0%} of garment · L* {L:.0f} a* {a:.0f} b* {b:.0f}</div>'
+    st.html(f'<div class="sm-paint"><div class="sw" style="background:{color.hex}"></div>'
+            f'<div class="info"><div class="nm">{escape(color.name)}</div>'
+            f'<div class="row"><span>{color.hex.upper()}</span>'
+            f'<span>{color.ratio:.0%} of the garment</span></div>'
+            f'<div class="row"><span>L* {L:.0f}  a* {a:.0f}  b* {b:.0f}</span></div>'
             f'</div></div>')
+
+
+def palette_strip(colors: Sequence[DominantColor]) -> None:
+    """The garment's colors as one bar, each segment as wide as its share."""
+    if not colors:
+        return
+    total = sum(c.ratio for c in colors) or 1.0
+    parts = "".join(f'<span style="width:{100 * c.ratio / total:.2f}%;background:{c.hex}" '
+                    f'title="{escape(c.name)} {c.ratio:.0%}"></span>' for c in colors)
+    names = ", ".join(f"{c.name} {c.ratio:.0%}" for c in colors)
+    st.html(f'<div class="sm-strip" role="img" aria-label="Colors: {escape(names)}">'
+            f'{parts}</div>')
 
 
 # ---------------------------------------------------------------------------
@@ -87,7 +101,8 @@ def empty_state(icon: str, title: str, body: str, key: str,
     with theme.card(key, horizontal_alignment="center", gap="small"):
         st.space("small")
         st.html(f'<div style="text-align:center"><span style="font-family:\'Material Symbols '
-                f'Rounded\';font-size:44px;color:{theme.ACCENT}" aria-hidden="true">{icon}'
+                f'Rounded\';font-size:40px;color:{theme.TEXT_SECONDARY}" aria-hidden="true">'
+                f'{icon}'
                 f'</span><h3 style="margin:6px 0 4px 0">{escape(title)}</h3>'
                 f'<p class="sm-muted" style="max-width:520px;margin:0 auto">{escape(body)}'
                 '</p></div>')
@@ -128,27 +143,45 @@ def outline_sheet(image_rgb: np.ndarray, corners: np.ndarray | None,
 # Prediction
 # ---------------------------------------------------------------------------
 
-def prediction_card(prediction: Prediction, key: str) -> None:
-    with theme.card(key):
-        st.subheader("Garment type", anchor=False)
-        if prediction.is_empty:
-            st.html('<div class="sm-callout" style="border-left-color:#B5AFA8">'
-                    '<span class="ic" style="color:#6B6560" aria-hidden="true">model_training'
-                    '</span><div><b>Model coming soon</b><br><span class="sm-muted">Category '
-                    'and pattern recognition are being trained. Colors already work.</span>'
-                    '</div></div>')
-            return
-        for label, value, conf in (("Category", prediction.category,
-                                    prediction.category_confidence),
-                                   ("Pattern", prediction.pattern,
-                                    prediction.pattern_confidence)):
-            if value is None:
-                st.html(f'<p class="sm-muted">{label}: not available yet</p>')
-                continue
-            st.html(f'<div style="display:flex;justify-content:space-between"><span>{label}: '
-                    f'<b style="text-transform:capitalize">{escape(value)}</b></span>'
-                    f'<span class="sm-muted">{(conf or 0):.0%}</span></div>')
-            st.progress(float(conf or 0))
+def prediction_card(prediction: Prediction, key: str | None = None) -> None:
+    """Category and pattern with their confidence. With ``key`` it gets its own card."""
+    if key is not None:
+        with theme.card(key):
+            _prediction(prediction)
+    else:
+        _prediction(prediction)
+
+
+def _prediction(prediction: Prediction) -> None:
+    st.subheader("Garment type", anchor=False)
+    if prediction.is_empty:
+        st.html('<div class="sm-callout" style="border-left-color:#B5B5B5">'
+                '<span class="ic" style="color:#666666" aria-hidden="true">model_training'
+                '</span><div><b>Model coming soon</b><br><span class="sm-muted">Category '
+                'and pattern recognition are being trained. Colors already work.</span>'
+                '</div></div>')
+        return
+    p = prediction
+    for label, value, conf, second, second_conf in (
+            ("Category", p.category, p.category_confidence,
+             p.category_runner_up, p.category_runner_up_confidence),
+            ("Pattern", p.pattern, p.pattern_confidence,
+             p.pattern_runner_up, p.pattern_runner_up_confidence)):
+        if value is None:
+            st.html(f'<p class="sm-muted">{label}: not available yet</p>')
+            continue
+        unsure = (conf or 0) < UNSURE_BELOW and second is not None
+        cap = '<span style="text-transform:capitalize">{}</span>'
+        shown = (cap.format(escape(value)) + ' <span class="sm-muted" style="font-weight:'
+                 '400">or</span> ' + cap.format(escape(second)) + '?'
+                 if unsure else cap.format(escape(value)))
+        st.html(f'<div style="display:flex;justify-content:space-between"><span>{label}: '
+                f'<b>{shown}</b></span>'
+                f'<span class="sm-muted">{(conf or 0):.0%}</span></div>')
+        st.progress(float(conf or 0))
+        if unsure:
+            st.html(f'<p class="sm-caption">Not sure: {escape(value)} {conf:.0%}, '
+                    f'{escape(second)} {(second_conf or 0):.0%}.</p>')
 
 
 # ---------------------------------------------------------------------------
@@ -201,20 +234,34 @@ HARMONY_TEXT = {
 }
 
 
-def outfit_card(outfit: Outfit, key: str) -> None:
-    """One outfit: garments side by side, harmony badge, score and explanation."""
+def outfit_card(outfit: Outfit, key: str, slots: int = 2) -> None:
+    """One outfit: harmony and score, the garments side by side, their main colors, why.
+
+    ``slots`` is the number of garment places in every card of the page, so that the
+    images of all cards line up even when only some outfits have a jacket.
+    """
     icon, label = HARMONY_TEXT.get(outfit.harmony, ("palette", outfit.harmony.capitalize()))
     with theme.card(f"row-outfit-{key}", gap="small"):
-        with st.container(horizontal=True, vertical_alignment="center"):
+        badge, score = st.columns([3, 2], vertical_alignment="center")
+        with badge:
             st.badge(label, icon=f":material/{icon}:", color="gray")
-            st.space("stretch")
-            st.html(f'<span style="font-weight:650">{outfit.score:.0%}</span>'
-                    '<span class="sm-caption"> match</span>')
-        cols = st.columns(len(outfit.items), gap="small")
-        for col, item in zip(cols, outfit.items):
+        score.html(f'<div style="text-align:right"><span style="font-weight:650;'
+                   f'font-size:1.125rem">{outfit.score:.0%}</span><span class="sm-caption">'
+                   ' match</span></div>')
+        items = outfit.items
+        cols = st.columns(max(slots, len(items)), gap="small")
+        for col, item in zip(cols, items + [None] * (len(cols) - len(items))):
             with col:
+                if item is None:
+                    continue
                 st.image(item.thumbnail, width="stretch")
-                st.html(f'<p class="sm-caption" style="text-align:center">'
-                        f'{escape(item.display_name)}</p>')
-        st.progress(float(np.clip(outfit.score, 0, 1)))
-        st.html(f'<p style="margin:0">{escape(outfit.explanation)}</p>')
+                st.html(f'<p class="sm-caption" style="text-align:center;white-space:nowrap;'
+                        f'overflow:hidden;text-overflow:ellipsis">{escape(item.display_name)}'
+                        '</p>')
+        mains = [i.main_color for i in items if i.main_color is not None]
+        if mains:
+            parts = "".join(f'<span style="width:{100 / len(mains):.2f}%;background:{c.hex}">'
+                            '</span>' for c in mains)
+            st.html(f'<div class="sm-strip" style="height:14px" aria-hidden="true">{parts}'
+                    '</div>')
+        st.html(f'<p style="margin:0;line-height:1.45">{escape(outfit.explanation)}</p>')

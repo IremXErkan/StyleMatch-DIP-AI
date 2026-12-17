@@ -73,9 +73,18 @@ are still there after restarting the app; delete the file to start empty. Set
 
 ![Lighting Lab](reports/figures/app_lighting_lab.png)
 
-The sample photos in `src/app/assets/samples/` are synthetic
-(`python src/app/assets/make_samples.py`); replace them with real photos and edit
-`samples.json`. To check the layout headless at 1280x720 and 1920x1080:
+The six sample photos in `src/app/assets/samples/` are real photos of our own garments
+(listed in `samples.json`; "Navy sweater" has the sheet cropped out to show the
+no-sheet case). Synthetic test scenes are in `samples/synthetic/`
+(`python src/app/assets/make_samples.py`).
+
+**Design.** The interface is deliberately neutral ("calibrated studio"): a neutral
+gray page, white cards like the reference sheet and ink-black actions, so the only
+saturated colors on screen are the garments' own. Measured colors are shown as a
+paint chip and as a palette strip whose segments are as wide as each color's share
+of the garment. Tokens and CSS: `.streamlit/config.toml` and `src/app/theme.py`.
+
+To check the layout headless at 1280x720 and 1920x1080:
 
 ```bash
 pip install -r requirements-dev.txt
