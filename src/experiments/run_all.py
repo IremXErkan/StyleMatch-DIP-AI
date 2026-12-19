@@ -17,6 +17,11 @@ Experiments (each runs in its own process, so one failure does not stop the rest
 6. color ablation on   ``color_ablation.py --images data/raw/real_photos``: our 20 real
    real photos         garments under simulated lights, to ``reports/color_ablation_real/``
                        (with --quick only its figures, from that folder's raw CSV)
+7. segmentation        ``segmentation_comparison.py``: Otsu, GrabCut (both) and U²-Net
+   comparison          against Fashionpedia's human-made masks; the crops and masks are
+                       made first by ``fashionpedia_masks.py`` if they are missing (needs
+                       the Fashionpedia validation files in ``data/raw/fashionpedia/``);
+                       with --quick only ``--figures-only``
 
 An experiment whose inputs are missing is skipped with the reason; the exit code
 is 1 only if an experiment that ran failed.
@@ -40,6 +45,9 @@ REAL_PHOTOS = ROOT / "data" / "raw" / "real_photos"
 REAL_LABELS = ROOT / "data" / "real_photos_labels.csv"
 REAL_ABLATION = ROOT / "reports" / "color_ablation_real"
 PHOTO_TYPES = (".jpg", ".jpeg", ".png")
+FASHIONPEDIA = ROOT / "data" / "raw" / "fashionpedia"
+SEG_SAMPLE = ROOT / "data" / "processed" / "fashionpedia_seg"
+SEG_RAW_CSV = ROOT / "reports" / "tables" / "segmentation_comparison_raw.csv"
 
 
 @dataclass
@@ -107,6 +115,29 @@ def plan(quick: bool) -> list[Step]:
     else:
         steps.append(Step("Color ablation, real photos", None,
                           f"no photos in {_rel(REAL_PHOTOS)}/ (team Drive)"))
+    steps += segmentation_steps(quick)
+    return steps
+
+
+def segmentation_steps(quick: bool) -> list[Step]:
+    name = "Segmentation comparison"
+    have_sample = (SEG_SAMPLE / "samples.csv").exists()
+    have_raw = ((FASHIONPEDIA / "instances_attributes_val2020.json").exists()
+                and (FASHIONPEDIA / "val_test2020.zip").exists())
+    steps = []
+    if not have_sample:
+        if not have_raw:
+            return [Step(name, None, f"no Fashionpedia validation files in "
+                                     f"{_rel(FASHIONPEDIA)}/ (see data/README.md)")]
+        steps.append(Step("Fashionpedia reference masks", ["fashionpedia_masks.py"]))
+    if quick:
+        steps.append(Step(f"{name} (figures only)",
+                          ["segmentation_comparison.py", "--figures-only"])
+                     if SEG_RAW_CSV.exists() else
+                     Step(f"{name} (figures only)", None,
+                          f"{_rel(SEG_RAW_CSV)} is missing: run once without --quick"))
+    else:
+        steps.append(Step(name, ["segmentation_comparison.py"]))
     return steps
 
 

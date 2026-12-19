@@ -46,3 +46,27 @@ def test_full_mode_uses_real_photos_and_data_when_present(tmp_path, monkeypatch)
     assert steps["Real photo test"].args == ["real_photo_eval.py"]
     assert steps["Color ablation, real photos"].args[:3] == ["color_ablation.py", "--images",
                                                              str(photos)]
+
+
+def test_segmentation_comparison_makes_the_sample_first(tmp_path, monkeypatch):
+    raw, sample = tmp_path / "fp", tmp_path / "seg"
+    monkeypatch.setattr(run_all, "ROOT", tmp_path)
+    monkeypatch.setattr(run_all, "FASHIONPEDIA", raw)
+    monkeypatch.setattr(run_all, "SEG_SAMPLE", sample)
+    monkeypatch.setattr(run_all, "SEG_RAW_CSV", tmp_path / "seg_raw.csv")
+    steps = run_all.segmentation_steps(quick=False)
+    assert len(steps) == 1 and steps[0].args is None and "fashionpedia" in steps[0].reason.lower()
+    raw.mkdir()
+    (raw / "instances_attributes_val2020.json").write_text("{}")
+    (raw / "val_test2020.zip").write_bytes(b"")
+    assert [s.args[0] for s in run_all.segmentation_steps(quick=False)] == [
+        "fashionpedia_masks.py", "segmentation_comparison.py"]
+    sample.mkdir()
+    (sample / "samples.csv").write_text("id\n")
+    assert [s.args for s in run_all.segmentation_steps(quick=False)] == [
+        ["segmentation_comparison.py"]]
+    quick = run_all.segmentation_steps(quick=True)
+    assert quick[0].args is None and quick[0].reason
+    (tmp_path / "seg_raw.csv").write_text("id\n")
+    assert run_all.segmentation_steps(quick=True)[0].args == [
+        "segmentation_comparison.py", "--figures-only"]
