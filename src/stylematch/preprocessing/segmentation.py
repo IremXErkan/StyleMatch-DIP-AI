@@ -181,13 +181,20 @@ def grabcut_garment(image_bgr: np.ndarray, sure_background: np.ndarray | None = 
     return refine_mask(mask) if refine else mask
 
 
-def rembg_segment(image_bgr: np.ndarray, refine: bool = True) -> np.ndarray:
-    """Segment with the U^2-Net model from ``rembg`` (downloads weights once)."""
+def rembg_segment(image_bgr: np.ndarray, refine: bool = True, session=None) -> np.ndarray:
+    """Segment with a background-removal model from ``rembg`` (downloads weights once).
+
+    ``session`` is a model session from ``rembg.new_session(name)``, e.g.
+    ``new_session("u2net")`` for U^2-Net; reuse it over many images so the model
+    is loaded only once. Without it rembg picks its default model (in
+    rembg 2.0.92 that is "bria-rmbg", not U^2-Net) and loads it on every call.
+    """
     try:
         from rembg import remove
     except ImportError as exc:  # pragma: no cover - optional dependency
         raise ImportError("rembg is not installed: pip install rembg") from exc
-    rgba = remove(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))
+    rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
+    rgba = remove(rgb) if session is None else remove(rgb, session=session)
     alpha = np.asarray(rgba)[:, :, 3]
     mask = np.where(alpha > 127, 255, 0).astype(np.uint8)
     return refine_mask(mask) if refine else mask
