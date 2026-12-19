@@ -1,0 +1,609 @@
+id,category,method,iou,boundary_f,runtime_ms,pred_share
+000_dress,dress,Otsu,0.00016,0.08962,9.88430,0.08547
+000_dress,dress,GrabCut,0.68801,0.59750,1285.74120,0.39259
+000_dress,dress,"GrabCut, real photos",0.76584,0.69541,2277.17690,0.42799
+000_dress,dress,U²-Net (rembg),0.00670,0.54487,1164.16910,0.09249
+001_dress,dress,Otsu,0.62806,0.51330,9.73960,0.39187
+001_dress,dress,GrabCut,0.75448,0.61376,763.82610,0.31833
+001_dress,dress,"GrabCut, real photos",0.75204,0.60066,1233.00100,0.31637
+001_dress,dress,U²-Net (rembg),0.55687,0.45087,1265.64710,0.45390
+002_dress,dress,Otsu,0.59729,0.27147,11.40850,0.60434
+002_dress,dress,GrabCut,0.79927,0.55201,806.04170,0.49815
+002_dress,dress,"GrabCut, real photos",0.72268,0.62797,1259.33340,0.54469
+002_dress,dress,U²-Net (rembg),0.75978,0.56380,1210.09030,0.52735
+003_dress,dress,Otsu,0.09994,0.13050,14.33050,0.20623
+003_dress,dress,GrabCut,0.79682,0.48881,1300.33330,0.47205
+003_dress,dress,"GrabCut, real photos",0.80423,0.52119,2482.90140,0.46560
+003_dress,dress,U²-Net (rembg),0.50353,0.23095,1219.64120,0.78422
+004_dress,dress,Otsu,0.54025,0.26728,5.88560,0.52039
+004_dress,dress,GrabCut,0.68820,0.45979,287.33210,0.24075
+004_dress,dress,"GrabCut, real photos",0.68579,0.45276,445.03810,0.23962
+004_dress,dress,U²-Net (rembg),0.54889,0.27729,1293.47660,0.62626
+005_dress,dress,Otsu,0.57743,0.21305,4.62550,0.65224
+005_dress,dress,GrabCut,0.93004,0.75867,427.33500,0.42270
+005_dress,dress,"GrabCut, real photos",0.90222,0.78771,718.16210,0.45010
+005_dress,dress,U²-Net (rembg),0.96843,0.90331,1138.39070,0.44062
+006_dress,dress,Otsu,0.51188,0.50943,9.52360,0.66410
+006_dress,dress,GrabCut,0.88702,0.75686,1508.73110,0.37526
+006_dress,dress,"GrabCut, real photos",0.59414,0.62219,1893.42770,0.54576
+006_dress,dress,U²-Net (rembg),0.84151,0.68276,1274.09360,0.40351
+007_dress,dress,Otsu,0.65603,0.54218,11.47220,0.64081
+007_dress,dress,GrabCut,0.87673,0.78520,761.28160,0.47647
+007_dress,dress,"GrabCut, real photos",0.84239,0.75889,1319.47280,0.49021
+007_dress,dress,U²-Net (rembg),0.73987,0.67087,1405.92800,0.58356
+008_dress,dress,Otsu,0.83700,0.60020,15.91940,0.37970
+008_dress,dress,GrabCut,0.83161,0.63847,858.84080,0.39416
+008_dress,dress,"GrabCut, real photos",0.83221,0.63988,1696.83990,0.39334
+008_dress,dress,U²-Net (rembg),0.75675,0.58958,1379.53610,0.43755
+009_dress,dress,Otsu,0.07181,0.23070,13.77930,0.23270
+009_dress,dress,GrabCut,0.67359,0.07301,1380.51300,0.35805
+009_dress,dress,"GrabCut, real photos",0.63140,0.04903,2618.59660,0.39717
+009_dress,dress,U²-Net (rembg),0.82809,0.63400,977.83140,0.38414
+010_dress,dress,Otsu,0.59456,0.51794,5.16020,0.59123
+010_dress,dress,GrabCut,0.87956,0.64186,644.57450,0.34263
+010_dress,dress,"GrabCut, real photos",0.87869,0.64222,1256.70510,0.34229
+010_dress,dress,U²-Net (rembg),0.79507,0.62888,1118.37860,0.48315
+011_dress,dress,Otsu,0.32558,0.12181,15.72980,0.40359
+011_dress,dress,GrabCut,0.90648,0.49908,1914.37550,0.39669
+011_dress,dress,"GrabCut, real photos",0.79620,0.36562,4319.80140,0.34544
+011_dress,dress,U²-Net (rembg),0.76682,0.65599,1305.44730,0.52407
+012_dress,dress,Otsu,0.00120,0.38584,14.14510,0.20304
+012_dress,dress,GrabCut,0.90066,0.67034,997.68740,0.44588
+012_dress,dress,"GrabCut, real photos",0.87300,0.57393,1827.85230,0.44422
+012_dress,dress,U²-Net (rembg),0.60635,0.38177,1103.36510,0.44023
+013_dress,dress,Otsu,0.81674,0.52661,15.86670,0.54480
+013_dress,dress,GrabCut,0.82991,0.56891,1174.22410,0.55540
+013_dress,dress,"GrabCut, real photos",0.74617,0.45166,2366.90160,0.62227
+013_dress,dress,U²-Net (rembg),0.72484,0.27516,1254.96490,0.65509
+014_dress,dress,Otsu,0.82306,0.55967,6.87470,0.52867
+014_dress,dress,GrabCut,0.95397,0.83012,432.92840,0.44922
+014_dress,dress,"GrabCut, real photos",0.94742,0.70619,782.88460,0.44554
+014_dress,dress,U²-Net (rembg),0.78353,0.64119,1383.83280,0.56676
+015_dress,dress,Otsu,0.91194,0.74100,9.18920,0.40981
+015_dress,dress,GrabCut,0.82919,0.53684,467.80980,0.48782
+015_dress,dress,"GrabCut, real photos",0.83115,0.55213,844.97100,0.48812
+015_dress,dress,U²-Net (rembg),0.76141,0.51208,1297.59630,0.53469
+016_dress,dress,Otsu,0.55545,0.49934,20.14190,0.23547
+016_dress,dress,GrabCut,0.57231,0.39320,1273.99250,0.47446
+016_dress,dress,"GrabCut, real photos",0.58359,0.43139,2398.70380,0.51123
+016_dress,dress,U²-Net (rembg),0.57029,0.44469,1301.12540,0.53119
+017_dress,dress,Otsu,0.53473,0.34913,14.41830,0.80369
+017_dress,dress,GrabCut,0.91590,0.71128,971.53210,0.49167
+017_dress,dress,"GrabCut, real photos",0.91504,0.70009,1970.83940,0.49126
+017_dress,dress,U²-Net (rembg),0.80299,0.64865,1176.84370,0.58705
+018_dress,dress,Otsu,0.21559,0.44343,7.08940,0.29616
+018_dress,dress,GrabCut,0.86531,0.74882,669.49770,0.39206
+018_dress,dress,"GrabCut, real photos",0.65084,0.54706,1173.19200,0.56427
+018_dress,dress,U²-Net (rembg),0.84039,0.76098,1146.15050,0.42506
+019_jacket,jacket,Otsu,0.40999,0.51428,20.92800,0.54199
+019_jacket,jacket,GrabCut,0.47890,0.61606,971.46450,0.47191
+019_jacket,jacket,"GrabCut, real photos",0.46182,0.61087,1570.25550,0.48999
+019_jacket,jacket,U²-Net (rembg),0.39026,0.47577,1389.88100,0.51965
+020_jacket,jacket,Otsu,0.64432,0.62949,24.70860,0.48956
+020_jacket,jacket,GrabCut,0.67180,0.67943,1766.94790,0.46538
+020_jacket,jacket,"GrabCut, real photos",0.66903,0.70969,2708.08870,0.49868
+020_jacket,jacket,U²-Net (rembg),0.46500,0.41689,1173.50210,0.48782
+021_jacket,jacket,Otsu,0.48459,0.37877,10.29370,0.21634
+021_jacket,jacket,GrabCut,0.48750,0.54117,917.00910,0.44281
+021_jacket,jacket,"GrabCut, real photos",0.46501,0.54831,1448.03170,0.46012
+021_jacket,jacket,U²-Net (rembg),0.43628,0.58350,1268.63030,0.50802
+022_jacket,jacket,Otsu,0.00000,0.11637,13.71500,0.08132
+022_jacket,jacket,GrabCut,0.78876,0.59311,983.11490,0.50851
+022_jacket,jacket,"GrabCut, real photos",0.79036,0.65704,1723.47000,0.57814
+022_jacket,jacket,U²-Net (rembg),0.82078,0.78639,1298.82900,0.56218
+023_jacket,jacket,Otsu,0.38931,0.25159,19.46440,0.23067
+023_jacket,jacket,GrabCut,0.46919,0.44639,1348.18950,0.21911
+023_jacket,jacket,"GrabCut, real photos",0.46508,0.43586,2155.18580,0.22077
+023_jacket,jacket,U²-Net (rembg),0.72074,0.59109,1263.66600,0.57294
+024_jacket,jacket,Otsu,0.57492,0.57051,5.79400,0.57198
+024_jacket,jacket,GrabCut,0.67066,0.55185,425.49310,0.46078
+024_jacket,jacket,"GrabCut, real photos",0.61580,0.55228,692.79250,0.50283
+024_jacket,jacket,U²-Net (rembg),0.58447,0.56703,1290.25830,0.58740
+025_jacket,jacket,Otsu,0.60438,0.55522,11.65410,0.54815
+025_jacket,jacket,GrabCut,0.68454,0.72998,761.93370,0.48750
+025_jacket,jacket,"GrabCut, real photos",0.64815,0.73554,1333.73540,0.51283
+025_jacket,jacket,U²-Net (rembg),0.57619,0.62731,1252.89970,0.59551
+026_jacket,jacket,Otsu,0.22302,0.14795,22.27070,0.32585
+026_jacket,jacket,GrabCut,0.88522,0.65360,1011.08420,0.44275
+026_jacket,jacket,"GrabCut, real photos",0.88285,0.59364,1959.07730,0.43689
+026_jacket,jacket,U²-Net (rembg),0.72423,0.51629,1239.52930,0.56994
+027_jacket,jacket,Otsu,0.83353,0.55870,23.28330,0.49135
+027_jacket,jacket,GrabCut,0.88263,0.62187,754.27620,0.48242
+027_jacket,jacket,"GrabCut, real photos",0.87008,0.60638,1439.63990,0.47672
+027_jacket,jacket,U²-Net (rembg),0.79377,0.55920,1294.42610,0.58811
+028_jacket,jacket,Otsu,0.09928,0.29776,6.92520,0.16688
+028_jacket,jacket,GrabCut,0.90331,0.73414,384.81480,0.40808
+028_jacket,jacket,"GrabCut, real photos",0.90484,0.74928,659.41790,0.40644
+028_jacket,jacket,U²-Net (rembg),0.92037,0.82209,1418.48590,0.39654
+029_jacket,jacket,Otsu,0.00428,0.34185,10.34260,0.26523
+029_jacket,jacket,GrabCut,0.67141,0.52469,359.98210,0.50309
+029_jacket,jacket,"GrabCut, real photos",0.66832,0.55032,674.59580,0.50696
+029_jacket,jacket,U²-Net (rembg),0.65302,0.54848,1256.73430,0.49852
+030_jacket,jacket,Otsu,0.10655,0.09255,20.21280,0.10403
+030_jacket,jacket,GrabCut,0.70259,0.38425,1582.95150,0.43535
+030_jacket,jacket,"GrabCut, real photos",0.56184,0.22109,2679.89870,0.38649
+030_jacket,jacket,U²-Net (rembg),0.67017,0.46986,1348.04090,0.54816
+031_jacket,jacket,Otsu,0.00855,0.32661,15.94420,0.09450
+031_jacket,jacket,GrabCut,0.93833,0.73660,722.25330,0.44665
+031_jacket,jacket,"GrabCut, real photos",0.93628,0.72442,1211.98330,0.44557
+031_jacket,jacket,U²-Net (rembg),0.69704,0.50711,1335.53950,0.61570
+032_jacket,jacket,Otsu,0.00063,0.13759,13.99930,0.08693
+032_jacket,jacket,GrabCut,0.56813,0.55758,878.74750,0.54991
+032_jacket,jacket,"GrabCut, real photos",0.54565,0.57467,1397.99360,0.57195
+032_jacket,jacket,U²-Net (rembg),0.52679,0.57529,1449.45860,0.60307
+033_jacket,jacket,Otsu,0.00442,0.13759,15.89380,0.29654
+033_jacket,jacket,GrabCut,0.01533,0.32656,2186.87510,0.29192
+033_jacket,jacket,"GrabCut, real photos",0.00984,0.35243,3559.84420,0.29367
+033_jacket,jacket,U²-Net (rembg),0.21930,0.38570,1246.17180,0.67606
+034_jacket,jacket,Otsu,0.26622,0.58780,5.82220,0.34483
+034_jacket,jacket,GrabCut,0.28013,0.56158,418.89560,0.40366
+034_jacket,jacket,"GrabCut, real photos",0.27067,0.60146,815.25890,0.41581
+034_jacket,jacket,U²-Net (rembg),0.00757,0.31775,1208.63270,0.10129
+035_jacket,jacket,Otsu,0.39944,0.32402,3.98160,0.69761
+035_jacket,jacket,GrabCut,0.00000,0.00000,348.94860,0.00000
+035_jacket,jacket,"GrabCut, real photos",0.00000,0.00000,346.06200,0.00000
+035_jacket,jacket,U²-Net (rembg),0.47433,0.53680,1310.28730,0.58790
+036_jacket,jacket,Otsu,0.67094,0.58736,15.08730,0.43301
+036_jacket,jacket,GrabCut,0.56719,0.57497,475.74880,0.52478
+036_jacket,jacket,"GrabCut, real photos",0.52830,0.56849,1024.50530,0.56294
+036_jacket,jacket,U²-Net (rembg),0.52910,0.57009,1381.23690,0.57092
+037_jacket,jacket,Otsu,0.37362,0.52045,14.62880,0.09831
+037_jacket,jacket,GrabCut,0.37455,0.60660,822.79670,0.45407
+037_jacket,jacket,"GrabCut, real photos",0.37271,0.59370,2010.57410,0.45273
+037_jacket,jacket,U²-Net (rembg),0.35160,0.54356,1316.16710,0.55251
+038_pants,pants,Otsu,0.42610,0.31258,1.39900,0.62589
+038_pants,pants,GrabCut,0.00000,0.00000,58.81340,0.00177
+038_pants,pants,"GrabCut, real photos",0.00000,0.00000,87.42380,0.00177
+038_pants,pants,U²-Net (rembg),0.51651,0.48424,1353.13220,0.33907
+039_pants,pants,Otsu,0.60278,0.28299,5.80060,0.78535
+039_pants,pants,GrabCut,0.84298,0.61491,689.20370,0.50008
+039_pants,pants,"GrabCut, real photos",0.84857,0.57471,940.45370,0.55805
+039_pants,pants,U²-Net (rembg),0.78030,0.76058,1370.29130,0.59955
+040_pants,pants,Otsu,0.89217,0.73947,8.21600,0.43288
+040_pants,pants,GrabCut,0.91739,0.76078,336.20740,0.42736
+040_pants,pants,"GrabCut, real photos",0.91515,0.74495,974.67610,0.42919
+040_pants,pants,U²-Net (rembg),0.69538,0.57152,833.70100,0.57284
+041_pants,pants,Otsu,0.79987,0.69381,12.35980,0.33437
+041_pants,pants,GrabCut,0.91148,0.90860,824.44120,0.30322
+041_pants,pants,"GrabCut, real photos",0.90978,0.90254,1352.55450,0.30239
+041_pants,pants,U²-Net (rembg),0.67020,0.68648,783.78510,0.42482
+042_pants,pants,Otsu,0.59426,0.62546,9.29800,0.60036
+042_pants,pants,GrabCut,0.82791,0.72761,1089.39190,0.43015
+042_pants,pants,"GrabCut, real photos",0.59395,0.62458,1586.15610,0.60839
+042_pants,pants,U²-Net (rembg),0.76924,0.75799,825.21110,0.46244
+043_pants,pants,Otsu,0.00167,0.16932,12.12380,0.08343
+043_pants,pants,GrabCut,0.56587,0.30695,4801.16290,0.49664
+043_pants,pants,"GrabCut, real photos",0.45584,0.33974,8320.62750,0.63386
+043_pants,pants,U²-Net (rembg),0.00792,0.25842,782.19930,0.03390
+044_pants,pants,Otsu,0.29544,0.18904,7.18120,0.22248
+044_pants,pants,GrabCut,0.62084,0.42417,754.45030,0.16633
+044_pants,pants,"GrabCut, real photos",0.61709,0.38329,1236.59080,0.16455
+044_pants,pants,U²-Net (rembg),0.47538,0.36820,815.02540,0.12646
+045_pants,pants,Otsu,0.00096,0.12927,8.95930,0.10862
+045_pants,pants,GrabCut,0.88004,0.79064,1404.49360,0.32497
+045_pants,pants,"GrabCut, real photos",0.87600,0.76608,2171.20540,0.32197
+045_pants,pants,U²-Net (rembg),0.73884,0.76100,798.63970,0.42727
+046_pants,pants,Otsu,0.80609,0.58020,8.00710,0.32641
+046_pants,pants,GrabCut,0.97926,1.00000,390.80380,0.35654
+046_pants,pants,"GrabCut, real photos",0.98026,1.00000,683.49710,0.35568
+046_pants,pants,U²-Net (rembg),0.89757,0.84172,851.25410,0.39241
+047_pants,pants,Otsu,0.00000,0.00000,7.39560,0.04030
+047_pants,pants,GrabCut,0.86315,0.61356,464.25500,0.45279
+047_pants,pants,"GrabCut, real photos",0.85772,0.60410,990.78650,0.45447
+047_pants,pants,U²-Net (rembg),0.67010,0.58181,796.90550,0.59053
+048_pants,pants,Otsu,0.00690,0.21591,1.30580,0.06306
+048_pants,pants,GrabCut,0.80227,0.79912,85.59570,0.53337
+048_pants,pants,"GrabCut, real photos",0.52545,0.42720,125.00590,0.85508
+048_pants,pants,U²-Net (rembg),0.01209,0.29614,823.83370,0.10598
+049_pants,pants,Otsu,0.55651,0.36403,7.11300,0.35457
+049_pants,pants,GrabCut,0.55429,0.57646,2836.91900,0.45675
+049_pants,pants,"GrabCut, real photos",0.63354,0.73540,3975.11640,0.42741
+049_pants,pants,U²-Net (rembg),0.40603,0.51409,799.12770,0.14329
+050_pants,pants,Otsu,0.00027,0.20210,7.63220,0.14260
+050_pants,pants,GrabCut,0.79038,0.61594,2075.41240,0.45546
+050_pants,pants,"GrabCut, real photos",0.57975,0.46038,2815.57780,0.62597
+050_pants,pants,U²-Net (rembg),0.64627,0.64022,814.16250,0.55284
+051_pants,pants,Otsu,0.74183,0.57741,7.68060,0.46318
+051_pants,pants,GrabCut,0.86763,0.81321,612.21250,0.40471
+051_pants,pants,"GrabCut, real photos",0.76698,0.71841,1097.79660,0.46055
+051_pants,pants,U²-Net (rembg),0.63627,0.59020,790.35400,0.46264
+052_pants,pants,Otsu,0.45888,0.56772,12.61910,0.37387
+052_pants,pants,GrabCut,0.47165,0.47195,1783.42050,0.37536
+052_pants,pants,"GrabCut, real photos",0.43309,0.52212,2143.53500,0.40924
+052_pants,pants,U²-Net (rembg),0.00557,0.10408,809.28560,0.11659
+053_pants,pants,Otsu,0.28122,0.18730,8.77170,0.07241
+053_pants,pants,GrabCut,0.69604,0.49582,1928.55820,0.32766
+053_pants,pants,"GrabCut, real photos",0.54105,0.47792,2945.73980,0.43849
+053_pants,pants,U²-Net (rembg),0.87873,0.78566,858.80360,0.27396
+054_pants,pants,Otsu,0.44285,0.38302,4.42300,0.50515
+054_pants,pants,GrabCut,0.88737,0.77790,309.15010,0.31018
+054_pants,pants,"GrabCut, real photos",0.88934,0.80163,606.33340,0.30910
+054_pants,pants,U²-Net (rembg),0.49306,0.52102,855.77990,0.35589
+055_pants,pants,Otsu,0.37085,0.50232,12.05290,0.09015
+055_pants,pants,GrabCut,0.51809,0.62784,2239.56930,0.28238
+055_pants,pants,"GrabCut, real photos",0.52583,0.66783,2961.82120,0.08073
+055_pants,pants,U²-Net (rembg),0.59027,0.62774,1295.07090,0.25174
+056_pants,pants,Otsu,0.58375,0.32483,5.13690,0.47714
+056_pants,pants,GrabCut,0.77658,0.57181,357.42310,0.29853
+056_pants,pants,"GrabCut, real photos",0.77594,0.57102,606.52010,0.29828
+056_pants,pants,U²-Net (rembg),0.85733,0.80374,1095.56620,0.39543
+057_shirt,shirt,Otsu,0.17351,0.52360,6.03100,0.25636
+057_shirt,shirt,GrabCut,0.10916,0.27411,1188.99330,0.06431
+057_shirt,shirt,"GrabCut, real photos",0.34147,0.63256,1414.82840,0.12225
+057_shirt,shirt,U²-Net (rembg),0.09026,0.15587,1393.10350,0.71019
+058_shirt,shirt,Otsu,0.31283,0.18843,9.27570,0.63269
+058_shirt,shirt,GrabCut,0.45228,0.28665,489.47720,0.48561
+058_shirt,shirt,"GrabCut, real photos",0.39252,0.25012,983.28020,0.57522
+058_shirt,shirt,U²-Net (rembg),0.39863,0.27127,1270.94380,0.57875
+059_shirt,shirt,Otsu,0.03051,0.12132,17.82200,0.19861
+059_shirt,shirt,GrabCut,0.63436,0.41984,1473.76020,0.44771
+059_shirt,shirt,"GrabCut, real photos",0.61151,0.41303,2240.46400,0.45964
+059_shirt,shirt,U²-Net (rembg),0.42255,0.35174,1345.58770,0.71585
+060_shirt,shirt,Otsu,0.25953,0.16365,4.65460,0.27430
+060_shirt,shirt,GrabCut,0.86518,0.80106,321.72120,0.41742
+060_shirt,shirt,"GrabCut, real photos",0.79301,0.80874,532.31350,0.45991
+060_shirt,shirt,U²-Net (rembg),0.79612,0.82496,1241.56340,0.47117
+061_shirt,shirt,Otsu,0.57474,0.41011,5.57910,0.46240
+061_shirt,shirt,GrabCut,0.89029,0.66300,384.87040,0.30397
+061_shirt,shirt,"GrabCut, real photos",0.89099,0.67015,706.46090,0.30248
+061_shirt,shirt,U²-Net (rembg),0.60504,0.45620,1290.28490,0.52360
+062_shirt,shirt,Otsu,0.34595,0.20748,8.56100,0.36087
+062_shirt,shirt,GrabCut,0.35943,0.21267,570.04340,0.34209
+062_shirt,shirt,"GrabCut, real photos",0.37512,0.24948,1064.44290,0.32739
+062_shirt,shirt,U²-Net (rembg),0.23519,0.15772,1288.20000,0.54676
+063_shirt,shirt,Otsu,0.03903,0.04706,9.20790,0.67965
+063_shirt,shirt,GrabCut,0.04434,0.30893,711.66730,0.55365
+063_shirt,shirt,"GrabCut, real photos",0.03679,0.34473,1234.33800,0.62252
+063_shirt,shirt,U²-Net (rembg),0.03920,0.06469,1337.83130,0.67600
+064_shirt,shirt,Otsu,0.00088,0.04818,10.41640,0.09839
+064_shirt,shirt,GrabCut,0.54696,0.44602,1774.57010,0.35814
+064_shirt,shirt,"GrabCut, real photos",0.49951,0.40152,3936.88030,0.40906
+064_shirt,shirt,U²-Net (rembg),0.48865,0.12552,1044.61490,0.85737
+065_shirt,shirt,Otsu,0.00000,0.00000,19.36750,0.07127
+065_shirt,shirt,GrabCut,0.35204,0.32219,5316.35160,0.47662
+065_shirt,shirt,"GrabCut, real photos",0.35074,0.31792,11843.62100,0.47862
+065_shirt,shirt,U²-Net (rembg),0.31494,0.27739,818.32580,0.54570
+066_shirt,shirt,Otsu,0.00044,0.02732,11.07170,0.12295
+066_shirt,shirt,GrabCut,0.41160,0.21906,710.97800,0.50110
+066_shirt,shirt,"GrabCut, real photos",0.38323,0.21576,1251.23630,0.53934
+066_shirt,shirt,U²-Net (rembg),0.36270,0.20108,840.31880,0.58223
+067_shirt,shirt,Otsu,0.63300,0.35149,11.54300,0.51254
+067_shirt,shirt,GrabCut,0.62975,0.35723,540.83620,0.51867
+067_shirt,shirt,"GrabCut, real photos",0.60116,0.32807,1023.04070,0.54434
+067_shirt,shirt,U²-Net (rembg),0.55487,0.28009,833.13130,0.59691
+068_shirt,shirt,Otsu,0.71540,0.52313,11.83950,0.51587
+068_shirt,shirt,GrabCut,0.96116,0.88487,693.52130,0.38686
+068_shirt,shirt,"GrabCut, real photos",0.96036,0.87231,1592.57670,0.38430
+068_shirt,shirt,U²-Net (rembg),0.74724,0.60029,769.37860,0.51030
+069_shirt,shirt,Otsu,0.47129,0.52495,3.90580,0.10528
+069_shirt,shirt,GrabCut,0.49240,0.63986,508.52440,0.43046
+069_shirt,shirt,"GrabCut, real photos",0.45085,0.66320,656.34090,0.46765
+069_shirt,shirt,U²-Net (rembg),0.40114,0.56047,799.90610,0.54515
+070_shirt,shirt,Otsu,0.16269,0.18049,6.52640,0.57324
+070_shirt,shirt,GrabCut,0.23947,0.33255,451.30800,0.37423
+070_shirt,shirt,"GrabCut, real photos",0.24685,0.39481,813.07970,0.37105
+070_shirt,shirt,U²-Net (rembg),0.24195,0.34344,941.16040,0.30457
+071_shirt,shirt,Otsu,0.62346,0.67837,9.30360,0.14962
+071_shirt,shirt,GrabCut,0.45846,0.57011,1150.09610,0.20293
+071_shirt,shirt,"GrabCut, real photos",0.44651,0.37763,1597.67450,0.12078
+071_shirt,shirt,U²-Net (rembg),0.10512,0.15674,1024.52960,0.33782
+072_shirt,shirt,Otsu,0.66904,0.41176,6.04720,0.44969
+072_shirt,shirt,GrabCut,0.90142,0.69838,670.60610,0.32634
+072_shirt,shirt,"GrabCut, real photos",0.87918,0.61326,982.19600,0.31326
+072_shirt,shirt,U²-Net (rembg),0.58237,0.47373,789.27770,0.54111
+073_shirt,shirt,Otsu,0.61531,0.52214,5.13260,0.48628
+073_shirt,shirt,GrabCut,0.76051,0.74203,266.58130,0.40951
+073_shirt,shirt,"GrabCut, real photos",0.75758,0.75202,500.38760,0.40947
+073_shirt,shirt,U²-Net (rembg),0.72485,0.76171,816.95020,0.43539
+074_shirt,shirt,Otsu,0.01575,0.12826,1.53790,0.17070
+074_shirt,shirt,GrabCut,0.00000,0.00000,82.89110,0.00000
+074_shirt,shirt,"GrabCut, real photos",0.00000,0.00000,119.06220,0.00000
+074_shirt,shirt,U²-Net (rembg),0.47272,0.42004,810.58480,0.46500
+075_shirt,shirt,Otsu,0.46281,0.28255,2.43750,0.17748
+075_shirt,shirt,GrabCut,0.63166,0.47047,175.95000,0.28232
+075_shirt,shirt,"GrabCut, real photos",0.62168,0.45070,313.79440,0.27504
+075_shirt,shirt,U²-Net (rembg),0.46669,0.34137,792.64080,0.45375
+076_shorts,shorts,Otsu,0.38633,0.23464,4.74450,0.36672
+076_shorts,shorts,GrabCut,0.91392,0.70026,414.94740,0.35866
+076_shorts,shorts,"GrabCut, real photos",0.94274,0.76006,689.36190,0.37384
+076_shorts,shorts,U²-Net (rembg),0.97000,0.91520,831.03020,0.38630
+077_shorts,shorts,Otsu,0.39569,0.33147,5.29090,0.75375
+077_shorts,shorts,GrabCut,0.97926,0.99328,334.62850,0.29627
+077_shorts,shorts,"GrabCut, real photos",0.97685,0.98053,504.33070,0.29557
+077_shorts,shorts,U²-Net (rembg),0.43213,0.30108,825.06110,0.69660
+078_shorts,shorts,Otsu,0.47324,0.19574,4.54970,0.59670
+078_shorts,shorts,GrabCut,0.57094,0.52657,839.07510,0.48637
+078_shorts,shorts,"GrabCut, real photos",0.47409,0.42389,1530.14890,0.58639
+078_shorts,shorts,U²-Net (rembg),0.00395,0.25504,789.46300,0.16918
+079_shorts,shorts,Otsu,0.06316,0.14919,3.18200,0.05915
+079_shorts,shorts,GrabCut,0.71392,0.62874,362.90790,0.50829
+079_shorts,shorts,"GrabCut, real photos",0.71912,0.65558,833.85900,0.50468
+079_shorts,shorts,U²-Net (rembg),0.31744,0.31491,847.98760,0.37605
+080_shorts,shorts,Otsu,0.38990,0.36188,2.54820,0.31576
+080_shorts,shorts,GrabCut,0.33770,0.58126,272.65810,0.46315
+080_shorts,shorts,"GrabCut, real photos",0.28763,0.54156,412.13410,0.57747
+080_shorts,shorts,U²-Net (rembg),0.28108,0.41948,857.27430,0.63261
+081_shorts,shorts,Otsu,0.25049,0.26570,1.80410,0.25892
+081_shorts,shorts,GrabCut,0.66531,0.65424,120.57430,0.10301
+081_shorts,shorts,"GrabCut, real photos",0.66654,0.65443,234.22050,0.10326
+081_shorts,shorts,U²-Net (rembg),0.68013,0.64583,795.65550,0.08592
+082_shorts,shorts,Otsu,0.32020,0.48919,1.99020,0.43594
+082_shorts,shorts,GrabCut,0.39059,0.39900,130.56670,0.44299
+082_shorts,shorts,"GrabCut, real photos",0.37080,0.43989,203.54240,0.47149
+082_shorts,shorts,U²-Net (rembg),0.87785,0.82511,845.10770,0.19352
+083_shorts,shorts,Otsu,0.63118,0.67010,3.86860,0.54371
+083_shorts,shorts,GrabCut,0.87851,0.71414,405.19520,0.39287
+083_shorts,shorts,"GrabCut, real photos",0.65369,0.73416,590.38170,0.53052
+083_shorts,shorts,U²-Net (rembg),0.94703,0.89205,848.74800,0.36114
+084_shorts,shorts,Otsu,0.00326,0.30442,6.10300,0.09980
+084_shorts,shorts,GrabCut,0.96471,0.92548,665.50440,0.38810
+084_shorts,shorts,"GrabCut, real photos",0.96391,0.91559,1239.98690,0.38771
+084_shorts,shorts,U²-Net (rembg),0.68561,0.59162,799.80050,0.56621
+085_shorts,shorts,Otsu,0.16069,0.31243,2.19370,0.26987
+085_shorts,shorts,GrabCut,0.56282,0.59582,148.90690,0.16766
+085_shorts,shorts,"GrabCut, real photos",0.65839,0.61825,231.90100,0.36941
+085_shorts,shorts,U²-Net (rembg),0.02871,0.22778,807.40440,0.16941
+086_shorts,shorts,Otsu,0.62736,0.71067,2.89660,0.42904
+086_shorts,shorts,GrabCut,0.81820,0.77818,108.42000,0.34061
+086_shorts,shorts,"GrabCut, real photos",0.81806,0.77896,206.38000,0.34061
+086_shorts,shorts,U²-Net (rembg),0.55900,0.66580,783.59170,0.51037
+087_shorts,shorts,Otsu,0.71163,0.38057,2.82650,0.58914
+087_shorts,shorts,GrabCut,0.87375,0.55578,213.11520,0.52612
+087_shorts,shorts,"GrabCut, real photos",0.88110,0.57586,389.18850,0.52202
+087_shorts,shorts,U²-Net (rembg),0.78178,0.41777,805.44950,0.45719
+088_shorts,shorts,Otsu,0.96398,0.86084,10.68040,0.45851
+088_shorts,shorts,GrabCut,0.97936,0.91867,432.10970,0.44680
+088_shorts,shorts,"GrabCut, real photos",0.96935,0.85134,785.71090,0.43977
+088_shorts,shorts,U²-Net (rembg),0.98161,0.92521,835.13060,0.44643
+089_shorts,shorts,Otsu,0.52531,0.38926,3.81480,0.53213
+089_shorts,shorts,GrabCut,0.80075,0.54302,506.32090,0.35864
+089_shorts,shorts,"GrabCut, real photos",0.59636,0.47869,727.61860,0.48996
+089_shorts,shorts,U²-Net (rembg),0.67865,0.47992,774.02020,0.38124
+090_shorts,shorts,Otsu,0.95881,0.87393,4.91680,0.41425
+090_shorts,shorts,GrabCut,0.96345,0.90684,211.14310,0.41898
+090_shorts,shorts,"GrabCut, real photos",0.96163,0.88997,400.66550,0.41808
+090_shorts,shorts,U²-Net (rembg),0.66211,0.59231,875.47590,0.61998
+091_shorts,shorts,Otsu,0.65422,0.25146,9.69190,0.21287
+091_shorts,shorts,GrabCut,0.75991,0.47612,604.87810,0.26895
+091_shorts,shorts,"GrabCut, real photos",0.76088,0.45985,1004.17440,0.26839
+091_shorts,shorts,U²-Net (rembg),0.53677,0.61688,818.26020,0.58025
+092_shorts,shorts,Otsu,0.68908,0.51862,4.71680,0.25307
+092_shorts,shorts,GrabCut,0.69854,0.52765,629.10690,0.40466
+092_shorts,shorts,"GrabCut, real photos",0.54998,0.49869,840.09830,0.50325
+092_shorts,shorts,U²-Net (rembg),0.57278,0.64701,803.22380,0.52944
+093_shorts,shorts,Otsu,0.42507,0.14959,8.34270,0.73849
+093_shorts,shorts,GrabCut,0.88567,0.64383,512.04580,0.41377
+093_shorts,shorts,"GrabCut, real photos",0.88511,0.63458,900.94770,0.41207
+093_shorts,shorts,U²-Net (rembg),0.87813,0.74444,789.81020,0.43754
+094_shorts,shorts,Otsu,0.57513,0.52688,1.78620,0.51663
+094_shorts,shorts,GrabCut,0.70174,0.69171,50.11240,0.42925
+094_shorts,shorts,"GrabCut, real photos",0.70532,0.70150,94.99490,0.42670
+094_shorts,shorts,U²-Net (rembg),0.78056,0.74512,784.38190,0.31943
+095_skirt,skirt,Otsu,0.00009,0.13707,7.38420,0.03330
+095_skirt,skirt,GrabCut,0.90928,0.78754,463.03310,0.51525
+095_skirt,skirt,"GrabCut, real photos",0.94677,0.86420,790.14510,0.48922
+095_skirt,skirt,U²-Net (rembg),0.17443,0.31363,816.16260,0.08406
+096_skirt,skirt,Otsu,0.00074,0.30002,9.72070,0.10579
+096_skirt,skirt,GrabCut,0.77388,0.55294,3435.17890,0.43222
+096_skirt,skirt,"GrabCut, real photos",0.73802,0.57621,5120.42330,0.45532
+096_skirt,skirt,U²-Net (rembg),0.00768,0.33282,779.78230,0.10878
+097_skirt,skirt,Otsu,0.56410,0.26833,12.02050,0.62627
+097_skirt,skirt,GrabCut,0.97647,0.88395,1367.14320,0.35824
+097_skirt,skirt,"GrabCut, real photos",0.89602,0.83333,1874.66490,0.38374
+097_skirt,skirt,U²-Net (rembg),0.76098,0.64031,820.59340,0.46336
+098_skirt,skirt,Otsu,0.34882,0.38380,4.02720,0.26248
+098_skirt,skirt,GrabCut,0.89927,0.70109,344.10870,0.49565
+098_skirt,skirt,"GrabCut, real photos",0.76334,0.71810,630.28690,0.58303
+098_skirt,skirt,U²-Net (rembg),0.88768,0.71789,849.69040,0.50177
+099_skirt,skirt,Otsu,0.53765,0.31267,10.23250,0.48443
+099_skirt,skirt,GrabCut,0.84013,0.39705,1094.35210,0.44606
+099_skirt,skirt,"GrabCut, real photos",0.91060,0.46426,1682.23710,0.48355
+099_skirt,skirt,U²-Net (rembg),0.83791,0.36440,781.56970,0.62434
+100_skirt,skirt,Otsu,0.00007,0.21040,3.71210,0.06657
+100_skirt,skirt,GrabCut,0.96251,0.90294,625.20600,0.50309
+100_skirt,skirt,"GrabCut, real photos",0.79447,0.72141,1000.15540,0.61353
+100_skirt,skirt,U²-Net (rembg),0.95455,0.86750,807.74970,0.48491
+101_skirt,skirt,Otsu,0.46682,0.35828,8.97250,0.57762
+101_skirt,skirt,GrabCut,0.50408,0.52924,882.20810,0.53471
+101_skirt,skirt,"GrabCut, real photos",0.47867,0.56990,1354.60320,0.56245
+101_skirt,skirt,U²-Net (rembg),0.47053,0.61822,777.78210,0.55982
+102_skirt,skirt,Otsu,0.71223,0.52732,4.51340,0.71230
+102_skirt,skirt,GrabCut,0.80350,0.52940,546.78340,0.47854
+102_skirt,skirt,"GrabCut, real photos",0.87344,0.63677,936.13420,0.56374
+102_skirt,skirt,U²-Net (rembg),0.81918,0.79782,815.97510,0.61719
+103_skirt,skirt,Otsu,0.58571,0.29127,7.04190,0.68797
+103_skirt,skirt,GrabCut,0.73870,0.52877,929.14850,0.56144
+103_skirt,skirt,"GrabCut, real photos",0.61715,0.42793,1261.67980,0.68621
+103_skirt,skirt,U²-Net (rembg),0.68164,0.50705,842.64870,0.62387
+104_skirt,skirt,Otsu,0.00105,0.23560,19.03330,0.07702
+104_skirt,skirt,GrabCut,0.68435,0.33024,4067.59320,0.48612
+104_skirt,skirt,"GrabCut, real photos",0.69823,0.31179,9405.59940,0.46798
+104_skirt,skirt,U²-Net (rembg),0.02329,0.44847,1246.72920,0.17588
+105_skirt,skirt,Otsu,0.07994,0.30661,7.05090,0.25616
+105_skirt,skirt,GrabCut,0.95162,0.86213,381.29670,0.47588
+105_skirt,skirt,"GrabCut, real photos",0.94954,0.84490,659.41370,0.47486
+105_skirt,skirt,U²-Net (rembg),0.96626,0.93155,1174.53020,0.48669
+106_skirt,skirt,Otsu,0.43992,0.15811,8.84720,0.39810
+106_skirt,skirt,GrabCut,0.94068,0.84415,622.96560,0.35012
+106_skirt,skirt,"GrabCut, real photos",0.94472,0.86933,1110.26190,0.34841
+106_skirt,skirt,U²-Net (rembg),0.74476,0.68070,1280.07550,0.47413
+107_skirt,skirt,Otsu,0.42403,0.14278,11.42500,0.71052
+107_skirt,skirt,GrabCut,0.93092,0.72223,910.47180,0.42695
+107_skirt,skirt,"GrabCut, real photos",0.93381,0.74509,1836.47630,0.42798
+107_skirt,skirt,U²-Net (rembg),0.87387,0.86561,1306.44630,0.51426
+108_skirt,skirt,Otsu,0.66237,0.49217,3.06120,0.53759
+108_skirt,skirt,GrabCut,0.96500,0.95867,233.64570,0.38517
+108_skirt,skirt,"GrabCut, real photos",0.96131,0.93647,470.20590,0.38342
+108_skirt,skirt,U²-Net (rembg),0.97567,0.96985,1274.34780,0.38956
+109_skirt,skirt,Otsu,0.00015,0.19322,7.79790,0.09243
+109_skirt,skirt,GrabCut,0.64556,0.41498,857.93500,0.66184
+109_skirt,skirt,"GrabCut, real photos",0.60310,0.47602,1237.13270,0.72715
+109_skirt,skirt,U²-Net (rembg),0.00000,0.00000,1360.62490,0.00274
+110_skirt,skirt,Otsu,0.48699,0.28310,16.63050,0.82626
+110_skirt,skirt,GrabCut,0.94231,0.86745,882.16460,0.41446
+110_skirt,skirt,"GrabCut, real photos",0.88705,0.83989,1348.86930,0.44124
+110_skirt,skirt,U²-Net (rembg),0.73342,0.43853,1364.69780,0.46428
+111_skirt,skirt,Otsu,0.52894,0.28979,4.40610,0.61935
+111_skirt,skirt,GrabCut,0.91245,0.72455,336.99490,0.36815
+111_skirt,skirt,"GrabCut, real photos",0.90757,0.69662,642.97130,0.36605
+111_skirt,skirt,U²-Net (rembg),0.74252,0.76046,1353.91490,0.53069
+112_skirt,skirt,Otsu,0.00024,0.02899,4.07970,0.09724
+112_skirt,skirt,GrabCut,0.74383,0.39227,490.41170,0.45535
+112_skirt,skirt,"GrabCut, real photos",0.59492,0.27352,726.71860,0.57668
+112_skirt,skirt,U²-Net (rembg),0.52431,0.16188,1377.63820,0.69357
+113_skirt,skirt,Otsu,0.49100,0.43428,4.65080,0.66576
+113_skirt,skirt,GrabCut,0.86332,0.76504,270.15920,0.33260
+113_skirt,skirt,"GrabCut, real photos",0.85490,0.75846,498.30820,0.33715
+113_skirt,skirt,U²-Net (rembg),0.85883,0.79963,1345.08180,0.33124
+114_sweater,sweater,Otsu,0.63673,0.32375,11.13940,0.54394
+114_sweater,sweater,GrabCut,0.70455,0.63500,784.15610,0.48381
+114_sweater,sweater,"GrabCut, real photos",0.68305,0.64102,1270.41270,0.49845
+114_sweater,sweater,U²-Net (rembg),0.63466,0.59575,1294.50660,0.54541
+115_sweater,sweater,Otsu,0.01352,0.31740,7.42940,0.09367
+115_sweater,sweater,GrabCut,0.93129,0.82826,493.30220,0.35295
+115_sweater,sweater,"GrabCut, real photos",0.92438,0.77846,765.86670,0.35025
+115_sweater,sweater,U²-Net (rembg),0.68995,0.53376,1284.47120,0.45736
+116_sweater,sweater,Otsu,0.00000,0.00000,13.36960,0.05364
+116_sweater,sweater,GrabCut,0.79709,0.63204,895.78280,0.48764
+116_sweater,sweater,"GrabCut, real photos",0.74261,0.64578,1705.01650,0.52195
+116_sweater,sweater,U²-Net (rembg),0.68820,0.63264,1316.29050,0.57695
+117_sweater,sweater,Otsu,0.86166,0.69932,7.54890,0.40156
+117_sweater,sweater,GrabCut,0.96671,0.88144,298.75830,0.37814
+117_sweater,sweater,"GrabCut, real photos",0.96625,0.88807,583.58050,0.37788
+117_sweater,sweater,U²-Net (rembg),0.71480,0.70788,1267.17120,0.53741
+118_sweater,sweater,Otsu,0.56949,0.36844,6.55790,0.51845
+118_sweater,sweater,GrabCut,0.66577,0.50181,409.41350,0.47796
+118_sweater,sweater,"GrabCut, real photos",0.52980,0.53751,657.51500,0.60622
+118_sweater,sweater,U²-Net (rembg),0.53577,0.55796,1237.15680,0.61120
+119_sweater,sweater,Otsu,0.00000,0.00000,10.18060,0.04504
+119_sweater,sweater,GrabCut,0.05003,0.07423,3795.05410,0.64131
+119_sweater,sweater,"GrabCut, real photos",0.03811,0.09880,5287.83090,0.84276
+119_sweater,sweater,U²-Net (rembg),0.00681,0.10490,1377.19540,0.69547
+120_sweater,sweater,Otsu,0.00001,0.06465,20.89830,0.08500
+120_sweater,sweater,GrabCut,0.80015,0.54681,1203.92380,0.51901
+120_sweater,sweater,"GrabCut, real photos",0.88392,0.67552,2197.38350,0.52050
+120_sweater,sweater,U²-Net (rembg),0.72848,0.53533,1239.96870,0.64566
+121_sweater,sweater,Otsu,0.38107,0.18622,24.48620,0.44591
+121_sweater,sweater,GrabCut,0.43821,0.31856,2434.15550,0.47543
+121_sweater,sweater,"GrabCut, real photos",0.40950,0.35064,3206.80410,0.52610
+121_sweater,sweater,U²-Net (rembg),0.52440,0.39242,1288.02250,0.51046
+122_sweater,sweater,Otsu,0.00433,0.08496,20.81420,0.05270
+122_sweater,sweater,GrabCut,0.62329,0.20072,3182.63040,0.27140
+122_sweater,sweater,"GrabCut, real photos",0.53493,0.22451,6384.95450,0.34311
+122_sweater,sweater,U²-Net (rembg),0.60616,0.31361,1301.49940,0.60381
+123_sweater,sweater,Otsu,0.04654,0.27690,12.58250,0.54655
+123_sweater,sweater,GrabCut,0.28026,0.53203,2267.02460,0.41053
+123_sweater,sweater,"GrabCut, real photos",0.22589,0.40607,4329.46180,0.38397
+123_sweater,sweater,U²-Net (rembg),0.20260,0.29788,1339.22490,0.63275
+124_sweater,sweater,Otsu,0.40069,0.12748,10.44500,0.16050
+124_sweater,sweater,GrabCut,0.47317,0.43381,1400.66190,0.15907
+124_sweater,sweater,"GrabCut, real photos",0.47308,0.43671,2348.84810,0.15897
+124_sweater,sweater,U²-Net (rembg),0.57265,0.50803,1406.95690,0.24337
+125_sweater,sweater,Otsu,0.00045,0.22211,15.00780,0.07636
+125_sweater,sweater,GrabCut,0.97787,0.99057,714.79510,0.35096
+125_sweater,sweater,"GrabCut, real photos",0.97689,0.98728,1168.97360,0.34986
+125_sweater,sweater,U²-Net (rembg),0.58331,0.66140,1204.99320,0.60886
+126_sweater,sweater,Otsu,0.62384,0.54777,8.15390,0.35490
+126_sweater,sweater,GrabCut,0.52665,0.56776,2125.64220,0.42021
+126_sweater,sweater,"GrabCut, real photos",0.68458,0.66168,3384.73870,0.31882
+126_sweater,sweater,U²-Net (rembg),0.82808,0.72140,1338.78340,0.25299
+127_sweater,sweater,Otsu,0.00376,0.20543,18.94710,0.14645
+127_sweater,sweater,GrabCut,0.94382,0.75576,2881.86090,0.34979
+127_sweater,sweater,"GrabCut, real photos",0.93374,0.73960,4662.04130,0.33553
+127_sweater,sweater,U²-Net (rembg),0.71241,0.45795,1388.76190,0.39592
+128_sweater,sweater,Otsu,0.35704,0.27366,12.73290,0.26209
+128_sweater,sweater,GrabCut,0.37561,0.41615,2587.44180,0.42916
+128_sweater,sweater,"GrabCut, real photos",0.30164,0.36853,3531.22260,0.53516
+128_sweater,sweater,U²-Net (rembg),0.35045,0.38446,1468.19730,0.35632
+129_sweater,sweater,Otsu,0.00146,0.12648,11.37790,0.07011
+129_sweater,sweater,GrabCut,0.67905,0.44407,1870.77500,0.48584
+129_sweater,sweater,"GrabCut, real photos",0.63974,0.38583,3151.19020,0.52477
+129_sweater,sweater,U²-Net (rembg),0.59370,0.40245,1362.47180,0.60386
+130_sweater,sweater,Otsu,0.00429,0.43748,17.70450,0.50269
+130_sweater,sweater,GrabCut,0.24806,0.41475,3149.68290,0.50223
+130_sweater,sweater,"GrabCut, real photos",0.19098,0.42908,4874.36880,0.62683
+130_sweater,sweater,U²-Net (rembg),0.00696,0.43244,1435.58690,0.32078
+131_sweater,sweater,Otsu,0.41147,0.29578,17.69960,0.61579
+131_sweater,sweater,GrabCut,0.45959,0.45321,2673.77110,0.48694
+131_sweater,sweater,"GrabCut, real photos",0.48353,0.45688,4823.24860,0.51267
+131_sweater,sweater,U²-Net (rembg),0.35066,0.27202,1339.78600,0.74547
+132_sweater,sweater,Otsu,0.13597,0.25205,7.23360,0.52504
+132_sweater,sweater,GrabCut,0.35028,0.09982,1404.79110,0.18540
+132_sweater,sweater,"GrabCut, real photos",0.19212,0.11590,2704.94410,0.36644
+132_sweater,sweater,U²-Net (rembg),0.00044,0.07869,1289.30910,0.03484
+133_t-shirt,t-shirt,Otsu,0.43071,0.18817,7.49760,0.34420
+133_t-shirt,t-shirt,GrabCut,0.45525,0.25745,598.19590,0.33268
+133_t-shirt,t-shirt,"GrabCut, real photos",0.52799,0.18927,922.16150,0.27518
+133_t-shirt,t-shirt,U²-Net (rembg),0.43293,0.31607,1370.72490,0.65080
+134_t-shirt,t-shirt,Otsu,0.19440,0.21119,4.30920,0.15293
+134_t-shirt,t-shirt,GrabCut,0.96737,0.94564,183.12700,0.36367
+134_t-shirt,t-shirt,"GrabCut, real photos",0.96761,0.93943,397.27200,0.36372
+134_t-shirt,t-shirt,U²-Net (rembg),0.76425,0.63358,1281.51840,0.45259
+135_t-shirt,t-shirt,Otsu,0.54746,0.25601,3.12390,0.54768
+135_t-shirt,t-shirt,GrabCut,0.70733,0.63739,278.10660,0.41386
+135_t-shirt,t-shirt,"GrabCut, real photos",0.69600,0.65921,523.20760,0.41625
+135_t-shirt,t-shirt,U²-Net (rembg),0.40650,0.16639,1252.07440,0.75316
+136_t-shirt,t-shirt,Otsu,0.23397,0.23319,2.00660,0.89038
+136_t-shirt,t-shirt,GrabCut,0.46579,0.40708,193.81190,0.47661
+136_t-shirt,t-shirt,"GrabCut, real photos",0.41966,0.41455,299.79720,0.52915
+136_t-shirt,t-shirt,U²-Net (rembg),0.02181,0.14903,1387.68070,0.01467
+137_t-shirt,t-shirt,Otsu,0.53717,0.44609,10.37510,0.41563
+137_t-shirt,t-shirt,GrabCut,0.68885,0.68211,2205.98720,0.35547
+137_t-shirt,t-shirt,"GrabCut, real photos",0.58794,0.62285,3563.63680,0.40637
+137_t-shirt,t-shirt,U²-Net (rembg),0.00732,0.29767,1384.17180,0.22668
+138_t-shirt,t-shirt,Otsu,0.58420,0.64071,3.80400,0.35424
+138_t-shirt,t-shirt,GrabCut,0.87982,0.81249,151.18700,0.25763
+138_t-shirt,t-shirt,"GrabCut, real photos",0.88105,0.81368,285.81630,0.25802
+138_t-shirt,t-shirt,U²-Net (rembg),0.81378,0.75215,1440.48880,0.25595
+139_t-shirt,t-shirt,Otsu,0.83568,0.78796,2.65090,0.59813
+139_t-shirt,t-shirt,GrabCut,0.88754,0.68615,162.24050,0.56344
+139_t-shirt,t-shirt,"GrabCut, real photos",0.83954,0.79074,200.13020,0.59553
+139_t-shirt,t-shirt,U²-Net (rembg),0.84517,0.79693,1221.03130,0.59832
+140_t-shirt,t-shirt,Otsu,0.30077,0.40685,9.03140,0.59853
+140_t-shirt,t-shirt,GrabCut,0.30664,0.40180,579.96890,0.59949
+140_t-shirt,t-shirt,"GrabCut, real photos",0.28255,0.43760,753.31570,0.65106
+140_t-shirt,t-shirt,U²-Net (rembg),0.28277,0.43544,1279.95390,0.65697
+141_t-shirt,t-shirt,Otsu,0.15509,0.47721,2.22700,0.40732
+141_t-shirt,t-shirt,GrabCut,0.60226,0.48969,175.95860,0.48854
+141_t-shirt,t-shirt,"GrabCut, real photos",0.53087,0.44388,277.52800,0.57622
+141_t-shirt,t-shirt,U²-Net (rembg),0.02050,0.01779,1187.05400,0.00647
+142_t-shirt,t-shirt,Otsu,0.03538,0.10454,3.30290,0.45159
+142_t-shirt,t-shirt,GrabCut,0.00101,0.08941,430.46360,0.27108
+142_t-shirt,t-shirt,"GrabCut, real photos",0.00309,0.15615,608.79290,0.34732
+142_t-shirt,t-shirt,U²-Net (rembg),0.00000,0.00000,1230.39050,0.00392
+143_t-shirt,t-shirt,Otsu,0.26657,0.19488,8.29480,0.38492
+143_t-shirt,t-shirt,GrabCut,0.78203,0.47446,626.67380,0.53104
+143_t-shirt,t-shirt,"GrabCut, real photos",0.73159,0.39121,1191.89910,0.56589
+143_t-shirt,t-shirt,U²-Net (rembg),0.64766,0.32481,1272.87410,0.65749
+144_t-shirt,t-shirt,Otsu,0.36794,0.32655,7.94010,0.63543
+144_t-shirt,t-shirt,GrabCut,0.42164,0.31695,974.83640,0.56241
+144_t-shirt,t-shirt,"GrabCut, real photos",0.38812,0.34740,1198.02340,0.61102
+144_t-shirt,t-shirt,U²-Net (rembg),0.29346,0.23447,1276.80090,0.80793
+145_t-shirt,t-shirt,Otsu,0.00427,0.19904,7.52670,0.09385
+145_t-shirt,t-shirt,GrabCut,0.74083,0.52086,1137.11120,0.35269
+145_t-shirt,t-shirt,"GrabCut, real photos",0.74329,0.52086,2273.62290,0.35106
+145_t-shirt,t-shirt,U²-Net (rembg),0.56553,0.25383,1162.56340,0.58990
+146_t-shirt,t-shirt,Otsu,0.60005,0.26884,10.63990,0.60326
+146_t-shirt,t-shirt,GrabCut,0.76372,0.43455,669.52810,0.50185
+146_t-shirt,t-shirt,"GrabCut, real photos",0.78147,0.49780,1470.40540,0.48873
+146_t-shirt,t-shirt,U²-Net (rembg),0.63846,0.32402,1248.18020,0.61088
+147_t-shirt,t-shirt,Otsu,0.36227,0.33044,4.75560,0.66554
+147_t-shirt,t-shirt,GrabCut,0.90333,0.76350,281.41400,0.24947
+147_t-shirt,t-shirt,"GrabCut, real photos",0.90870,0.78942,442.11380,0.24739
+147_t-shirt,t-shirt,U²-Net (rembg),0.74257,0.68689,1318.93000,0.30314
+148_t-shirt,t-shirt,Otsu,0.34360,0.27994,10.84700,0.59555
+148_t-shirt,t-shirt,GrabCut,0.48137,0.47511,3406.74410,0.51341
+148_t-shirt,t-shirt,"GrabCut, real photos",0.41645,0.50199,4092.48420,0.65324
+148_t-shirt,t-shirt,U²-Net (rembg),0.40897,0.47347,1253.00260,0.66483
+149_t-shirt,t-shirt,Otsu,0.07643,0.10113,11.69590,0.20273
+149_t-shirt,t-shirt,GrabCut,0.69836,0.52601,902.22600,0.44981
+149_t-shirt,t-shirt,"GrabCut, real photos",0.64202,0.47481,1883.29370,0.48557
+149_t-shirt,t-shirt,U²-Net (rembg),0.59082,0.49497,1346.21480,0.55309
+150_t-shirt,t-shirt,Otsu,0.00887,0.27253,9.00720,0.26386
+150_t-shirt,t-shirt,GrabCut,0.75590,0.41103,1181.92430,0.26425
+150_t-shirt,t-shirt,"GrabCut, real photos",0.88966,0.51157,1493.84780,0.24786
+150_t-shirt,t-shirt,U²-Net (rembg),0.00101,0.17655,1368.82870,0.19349
+151_t-shirt,t-shirt,Otsu,0.45635,0.68468,5.85250,0.45037
+151_t-shirt,t-shirt,GrabCut,0.51877,0.58434,795.72170,0.34444
+151_t-shirt,t-shirt,"GrabCut, real photos",0.40687,0.42590,1459.05380,0.45573
+151_t-shirt,t-shirt,U²-Net (rembg),0.40142,0.49750,1354.07880,0.45131
