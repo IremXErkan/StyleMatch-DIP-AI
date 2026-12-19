@@ -165,6 +165,41 @@ tracked), plus a table of sheet status, garment share and main color. With
 `--failure-cases reports/figures/failure_cases` it also saves the known failure cases
 (enlarged crops, explained in `reports/figures/failure_cases/README.md`).
 
+### Segmentation comparison: how close are our masks to masks drawn by people?
+
+```bash
+# Fashionpedia validation files into data/raw/fashionpedia/ (about 250 MB, links in data/README.md)
+python src/experiments/fashionpedia_masks.py          # 152 crops + reference masks (seed 42)
+python src/experiments/segmentation_comparison.py     # about 10 minutes of segmentation on a laptop CPU
+```
+
+`fashionpedia_masks.py` draws a fixed sample of 152 Fashionpedia validation garments, 19
+for each of our 8 categories (same class mapping as the CNN notebook, at most one garment
+per photo), crops each around its box with a 15% margin and saves the human-made mask
+(to `data/processed/fashionpedia_seg/`, not tracked). The comparison runs Otsu, GrabCut,
+the app's GrabCut for real photos and U²-Net (rembg, `u2net` model) on every crop and
+scores IoU, boundary F-score (3 px tolerance) and runtime. Results in
+`reports/tables/segmentation_comparison.{csv,md}` (also per category) and
+`reports/figures/segmentation_{iou_bars,examples,own_photos}.png`:
+
+| Method | IoU | Boundary F | Runtime (ms) |
+|---|---:|---:|---:|
+| Otsu | 0.366 ± 0.278 | 0.339 ± 0.195 | 9 ± 5 |
+| GrabCut | 0.684 ± 0.247 | 0.575 ± 0.214 | 992 ± 935 |
+| GrabCut, real photos | 0.654 ± 0.248 | 0.566 ± 0.211 | 1681 ± 1689 |
+| U²-Net (rembg) | 0.549 ± 0.278 | 0.505 ± 0.222 | 1123 ± 238 |
+
+Mean ± std over 152 crops; runtime on an Intel Core i3-1005G1 (4 logical cores). Read
+these numbers with care: **Fashionpedia garments are worn by people**, while our photos
+show garments lying flat or on a hanger. The reference mask is one garment only, so the
+person's skin and the other garments count as background. U²-Net outlines the whole
+salient object (often the person), and Otsu assumes a uniform border color. The crop
+also comes from the annotated garment box, so GrabCut's starting rectangle almost matches
+the garment, which helps GrabCut. On our own photos (`segmentation_own_photos.png`, no
+reference masks, qualitative only) all four methods find the garment; the original GrabCut
+joins the white sheet to one garment, which the app's version avoids by fixing the sheet as
+background.
+
 ### Texture features: what does each pattern look like to LBP, GLCM, Gabor and FFT?
 
 ```bash
