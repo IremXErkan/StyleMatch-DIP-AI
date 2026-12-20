@@ -277,6 +277,83 @@ same crops and split as the CNNs, and compared with the CNNs on the test split. 
 | pattern | Random Forest (handcrafted) | 0.516 | 0.513 |
 | pattern | CNN (ResNet18, v1) | 0.741 | 0.741 |
 
+### Classification under changing light: does DIP preprocessing help?
+
+```bash
+python src/experiments/lighting_classification.py   # checkpointed; about 1–2 hours on CPU
+```
+
+This experiment keeps the trained CNNs and SVMs fixed and applies the nine simulated
+lights from `all_lighting_conditions` to a seed-42 stratified sample of the untouched
+test split. It compares raw crops with (1) White Patch on the whole image, selected as a
+no-sheet comparison, (2) the app's reference-sheet correction and (3) reference-sheet
+correction followed by GrabCut and a neutral-gray background. The synthetic sheet is
+attached outside the crop, receives the same simulated light and is removed before
+classification. The CNNs are **not retrained** on corrected images.
+
+Unique category test images per source and class:
+
+| Class | Fashionpedia | Products |
+|---|---:|---:|
+| dress | 40 | 40 |
+| jacket | 40 | 40 |
+| pants | 40 | 40 |
+| shirt | 40 | 40 |
+| shorts | 40 | 40 |
+| skirt | 40 | **20** |
+| sweater | 40 | **28** |
+| t-shirt | 40 | 40 |
+| **Total** | **320** | **288** |
+
+The product test split contains only 20 skirts and 28 sweaters, so all available images
+are used without duplication and the category total is **608**, not 640. Product results
+therefore report macro F1 as well as accuracy. The pattern sample is Fashionpedia only:
+40 each for checked, dotted, floral, printed, solid and striped (**240 total**).
+
+A timing run made full-sample GrabCut exceed two hours. That variant therefore uses a
+second fixed sample: 10 category images per class per source (**160**) and 10 pattern
+images per class (**60**). Its raw baseline uses exactly the same files. The other three
+variants retain the 608/240 samples.
+
+Mean over the nine conditions (95% accuracy CIs bootstrap images 2,000 times):
+
+| Model / source | Raw | White Patch | Reference sheet | Main result |
+|---|---:|---:|---:|---|
+| Category CNN v2, all | 86.0% | 87.2% | 87.0% | all CIs overlap |
+| Category CNN v2, products | 94.2%, F1 0.939 | 94.4%, F1 0.940 | 94.4%, F1 0.941 | all CIs overlap |
+| Category CNN v1, Fashionpedia | 76.3% | 77.4% | 77.0% | all CIs overlap |
+| Category SVM, Fashionpedia | 55.3% | 56.1% | 55.1% | all CIs overlap |
+| Pattern CNN, Fashionpedia | 74.5% | 75.0% | 75.0% | all CIs overlap |
+| Pattern SVM, Fashionpedia | 58.0% | 56.8% | 57.7% | all CIs overlap |
+
+So color correction did **not** produce a statistically clear classification gain: the
+small changes all have overlapping 95% CIs. This is plausible because the CNNs were
+trained on raw images and are already fairly robust to the simulated casts. Background
+removal was harmful on its smaller matched sample: category CNN v2 fell from 87.5% raw
+to 75.8%, with non-overlapping CIs. It moves the input farther from the raw training
+distribution and GrabCut can remove garment pixels. Pattern CNN changed from 72.6% to
+68.1%, but those wider CIs overlap.
+
+On the 20 real photos, category CNN v2 averages 63.9% raw versus 67.2% after the app's
+reference-sheet correction; pattern CNN averages 80.1% versus 72.5%. Both comparisons
+have overlapping CIs, and the set is too small for a strong claim. Counts for every
+condition are in [`lighting_classification.md`](reports/tables/lighting_classification.md).
+
+The rebuilt SVMs reproduce the clean-test table within rounding: category accuracy
+0.5569 versus 0.5570, pattern 0.5390 versus 0.5400. The earlier classifier table is not
+overwritten. Full condition metrics, macro F1, CIs and sample notes are in
+`reports/tables/lighting_classification.{csv,md}`.
+
+![Accuracy by lighting condition](reports/figures/lighting_classification_accuracy.png)
+
+![Raw and corrected prediction examples](reports/figures/lighting_classification_examples.png)
+
+Limitations: all light changes in this experiment are synthetic; the CNNs were not
+retrained for corrected inputs; Fashionpedia usually shows garments worn by people;
+and the real-photo set has only 20 garments (19 with a pattern label). White Patch is a
+selected comparison, not the overall best no-sheet color method—the color ablation found
+that no correction was best overall without a neutral reference.
+
 ### Real photo test: do the classifiers work on our own photos?
 
 ```bash

@@ -23,7 +23,10 @@ classified in four forms:
     band is cropped away before classification, so the classifier never sees it.
 ``reference_patch_grabcut``
     Reference-patch correction followed by the best method in the segmentation
-    comparison (standard GrabCut); the removed background becomes neutral gray.
+    comparison (standard GrabCut); the removed background becomes neutral gray.  A
+    timing run exceeded two hours, so this expensive variant uses a second fixed
+    sample of 10 images per class and source (160 category, 60 pattern), with a raw
+    baseline on exactly the same images.  Variants a–c keep the 608/240 samples.
 
 Category ResNet18 v2 is measured on Fashionpedia and product images separately and
 together.  Category ResNet18 v1, pattern ResNet18 and both handcrafted SVMs are
@@ -82,6 +85,7 @@ from stylematch.preprocessing.segmentation import (apply_mask, grabcut_garment, 
 SEED = 42
 CATEGORY_PER_STRATUM = 40
 PATTERN_PER_CLASS = 40
+BACKGROUND_PER_STRATUM = 10
 BOOTSTRAP_REPS = 2000
 NEUTRAL_BGR = (127, 127, 127)
 PAPER_BGR = (245, 245, 245)
@@ -91,9 +95,10 @@ CONDITIONS = ("original", "warm", "fluorescent", "cool", "dim", "bright",
 VARIANTS = ("raw", "white_patch", "reference_patch", "reference_patch_grabcut")
 VARIANT_LABELS = {
     "raw": "Raw",
+    "raw_grabcut_subset": "Raw (GrabCut subset)",
     "white_patch": "White Patch (whole image)",
     "reference_patch": "Reference sheet",
-    "reference_patch_grabcut": "Reference sheet + GrabCut",
+    "reference_patch_grabcut": "Reference sheet + GrabCut (subset)",
 }
 MODEL_LABELS = {
     "category_cnn_v2": "Category CNN v2",
@@ -151,6 +156,16 @@ def sample_sets(rows: pd.DataFrame, seed: int = SEED) -> tuple[pd.DataFrame, pd.
     return category, pattern
 
 
+def background_sample_sets(category: pd.DataFrame, pattern: pd.DataFrame,
+                           seed: int = SEED) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Smaller fixed cohorts for the expensive GrabCut variant."""
+    category_small = stratified_sample(category, "category", BACKGROUND_PER_STRATUM,
+                                       ("fashionpedia", "products"), seed)
+    pattern_small = stratified_sample(pattern, "pattern", BACKGROUND_PER_STRATUM,
+                                      ("fashionpedia",), seed)
+    return category_small, pattern_small
+
+
 def paste_reference_sheet(image_bgr: np.ndarray) -> SheetScene:
     """Attach a neutral band and A4-like sheet without covering the crop.
 
@@ -191,6 +206,14 @@ def apply_condition(image_bgr: np.ndarray, condition: str) -> np.ndarray:
     if condition == "shadow":
         return add_shadow(image_bgr, 0.5)
     raise ValueError(f"Unknown lighting condition: {condition}")
+
+
+def downscale(image_bgr: np.ndarray, max_side: int = 512) -> np.ndarray:
+    """Match the app's processing size without enlarging small images."""
+    scale = max_side / max(image_bgr.shape[:2])
+    if scale >= 1:
+        return image_bgr
+    return cv2.resize(image_bgr, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
 
 
 def reference_patch_variant(image_bgr: np.ndarray, condition: str,
@@ -264,13 +287,18 @@ def features_for_images(images: Sequence[np.ndarray], jobs: int) -> np.ndarray:
 def clean_feature_matrix(data: Path, rows: pd.DataFrame, jobs: int) -> np.ndarray:
     """Handcrafted features for Fashionpedia rows, cached outside git."""
     rows = rows[rows["source"] == "fashionpedia"].reset_index(drop=True)
-    files = rows["file"].astype(str).to_numpy()
+    files = rows["file"].astype(str).to_numpy(dtype=str)
     cache = data / "handcrafted_features_fashionpedia.npz"
     if cache.exists():
-        z = np.load(cache)
+        # Older local runs stored the same file names as an object array.  This cache is
+        # generated from labels.csv by this script; rewrite it as plain Unicode below.
+        z = np.load(cache, allow_pickle=True)
         if z["files"].tolist() == files.tolist() and z["X"].shape == (len(files), FEATURE_LENGTH):
             print(f"features from cache {cache}", flush=True)
-            return z["X"]
+            X = z["X"]
+            if z["files"].dtype.kind == "O":
+                np.savez_compressed(cache, X=X, files=files)
+            return X
     paths = [data / "crops" / f for f in files]
     start = time.perf_counter()
     X = np.stack(joblib.Parallel(n_jobs=jobs, batch_size=64)(
@@ -442,29 +470,40 @@ def _group_complete(checkpoint: pd.DataFrame, task: str, condition: str, variant
 
 
 def evaluate_crop_samples(data: Path, category: pd.DataFrame, pattern: pd.DataFrame,
+                          category_background: pd.DataFrame,
+                          pattern_background: pd.DataFrame,
                           cnns: dict[str, tuple], svms: dict[str, object], jobs: int,
                           batch_size: int, checkpoint_path: Path) -> pd.DataFrame:
     if checkpoint_path.exists():
         checkpoint = pd.read_csv(checkpoint_path)
     else:
         checkpoint = pd.DataFrame()
-    for task, rows in (("category", category), ("pattern", pattern)):
-        expected = _expected_group_size(task, rows)
-        paths = [data / "crops" / f for f in rows["file"]]
-        originals = [cv2.imread(str(path), cv2.IMREAD_COLOR) for path in paths]
-        if any(im is None for im in originals):
+    cohorts = (("category", category, category_background),
+               ("pattern", pattern, pattern_background))
+    for task, rows, background_rows in cohorts:
+        originals = {f: cv2.imread(str(data / "crops" / f), cv2.IMREAD_COLOR)
+                     for f in rows["file"]}
+        if any(im is None for im in originals.values()):
             raise ValueError(f"Unreadable {task} sample crop")
         for condition in CONDITIONS:
             for variant in VARIANTS:
+                current_rows = background_rows if variant == "reference_patch_grabcut" else rows
+                expected = _expected_group_size(task, current_rows)
                 if _group_complete(checkpoint, task, condition, variant, expected):
                     print(f"cached {task:8s} {condition:12s} {variant}", flush=True)
                     continue
+                if not checkpoint.empty:
+                    stale = ((checkpoint["task"] == task)
+                             & (checkpoint["condition"] == condition)
+                             & (checkpoint["preprocessing"] == variant))
+                    checkpoint = checkpoint[~stale].copy()
                 start = time.perf_counter()
-                made = [make_variant(im, condition, variant) for im in originals]
+                made = [make_variant(originals[f], condition, variant)
+                        for f in current_rows["file"]]
                 images = [v[0] for v in made]
                 statuses = [v[1] for v in made]
-                records = evaluate_variant(task, rows, images, statuses, condition, variant,
-                                           cnns, svms, jobs, batch_size)
+                records = evaluate_variant(task, current_rows, images, statuses, condition,
+                                           variant, cnns, svms, jobs, batch_size)
                 checkpoint = pd.concat([checkpoint, pd.DataFrame(records)], ignore_index=True)
                 checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
                 checkpoint.to_csv(checkpoint_path, index=False)
@@ -492,13 +531,18 @@ def _real_mask_and_patch(image: np.ndarray) -> tuple[np.ndarray, ReferencePatch 
 
 
 def evaluate_real_photos(folder: Path, labels_path: Path, cnns: dict[str, tuple],
-                         batch_size: int) -> pd.DataFrame:
+                         batch_size: int, checkpoint_path: Path) -> pd.DataFrame:
     labels = pd.read_csv(labels_path, keep_default_na=False)
-    records = []
+    checkpoint = pd.read_csv(checkpoint_path) if checkpoint_path.exists() else pd.DataFrame()
+    expected = 2 * (2 * len(labels) + int(labels["pattern"].astype(bool).sum()))
     for condition in CONDITIONS:
+        if (not checkpoint.empty
+                and int((checkpoint["condition"] == condition).sum()) == expected):
+            print(f"cached real photos {condition}", flush=True)
+            continue
         images, corrected, masks, statuses = [], [], [], []
         for row in labels.itertuples():
-            image = cv2.imread(str(folder / row.file), cv2.IMREAD_COLOR)
+            image = downscale(cv2.imread(str(folder / row.file), cv2.IMREAD_COLOR))
             lit = apply_condition(image, condition)
             mask, patch = _real_mask_and_patch(lit)
             images.append(lit)
@@ -517,23 +561,30 @@ def evaluate_real_photos(folder: Path, labels_path: Path, cnns: dict[str, tuple]
                 task_status = [s for s, yes in zip(statuses, keep) if yes]
                 pred, conf = cnn_predictions(cnns[model_name], task_images, task_masks,
                                              batch_size=batch_size)
-                records += _prediction_rows(task_rows, model_name, pred, conf, task,
-                                            condition, variant, task_status)
+                records = _prediction_rows(task_rows, model_name, pred, conf, task,
+                                           condition, variant, task_status)
+                checkpoint = pd.concat([checkpoint, pd.DataFrame(records)], ignore_index=True)
+        checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+        checkpoint.to_csv(checkpoint_path, index=False)
         print(f"done real photos {condition}", flush=True)
-    return pd.DataFrame(records)
+    return checkpoint
 
 
 def _views(predictions: pd.DataFrame) -> Iterable[tuple[str, pd.DataFrame]]:
     model = predictions["model"].iloc[0]
-    if model == "category_cnn_v2" and set(predictions["source"]) != {"real"}:
-        yield "all", predictions
+    crops = predictions[predictions["source"] != "real"]
+    real = predictions[predictions["source"] == "real"]
+    if model == "category_cnn_v2" and not crops.empty:
+        yield "all", crops
         for source in ("fashionpedia", "products"):
-            rows = predictions[predictions["source"] == source]
+            rows = crops[crops["source"] == source]
             if not rows.empty:
                 yield source, rows
     else:
-        for source, rows in predictions.groupby("source", sort=True):
+        for source, rows in crops.groupby("source", sort=True):
             yield source, rows
+    if not real.empty:
+        yield "real", real
 
 
 def condition_metrics(predictions: pd.DataFrame, reps: int, seed: int) -> pd.DataFrame:
@@ -587,13 +638,18 @@ def add_comparison_labels(summary: pd.DataFrame) -> pd.DataFrame:
     summary["difference_vs_raw"] = "baseline"
     keys = ["dataset", "task", "model", "source"]
     for _, group in summary.groupby(keys):
-        raw = group[group["preprocessing"] == "raw"]
-        if raw.empty:
+        raw_full = group[group["preprocessing"] == "raw"]
+        if raw_full.empty:
             continue
-        raw = raw.iloc[0]
+        raw_full = raw_full.iloc[0]
         for idx, row in group.iterrows():
-            if row["preprocessing"] == "raw":
+            if row["preprocessing"] in ("raw", "raw_grabcut_subset"):
                 continue
+            raw = raw_full
+            if row["preprocessing"] == "reference_patch_grabcut":
+                subset = group[group["preprocessing"] == "raw_grabcut_subset"]
+                if not subset.empty:
+                    raw = subset.iloc[0]
             if intervals_overlap(row.accuracy_ci_low, row.accuracy_ci_high,
                                  raw.accuracy_ci_low, raw.accuracy_ci_high):
                 label = "overlapping 95% CIs"
@@ -611,6 +667,20 @@ def metrics_table(predictions: pd.DataFrame, reps: int = BOOTSTRAP_REPS,
     summary = add_comparison_labels(aggregate_metrics(predictions, reps, seed))
     condition["difference_vs_raw"] = ""
     return pd.concat([condition, summary], ignore_index=True)
+
+
+def add_grabcut_subset_baselines(predictions: pd.DataFrame,
+                                 category_background: pd.DataFrame,
+                                 pattern_background: pd.DataFrame) -> pd.DataFrame:
+    """Duplicate raw predictions on small cohorts for a fair variant-d baseline."""
+    pieces = [predictions]
+    for task, rows in (("category", category_background), ("pattern", pattern_background)):
+        raw = predictions[(predictions["task"] == task)
+                          & (predictions["preprocessing"] == "raw")
+                          & predictions["file"].isin(set(rows["file"]))].copy()
+        raw["preprocessing"] = "raw_grabcut_subset"
+        pieces.append(raw)
+    return pd.concat(pieces, ignore_index=True)
 
 
 def main_source(model: str, dataset: str) -> str:
@@ -727,7 +797,9 @@ def _pct(value: float) -> str:
     return f"{100 * value:.1f}%"
 
 
-def sample_count_lines(category: pd.DataFrame, pattern: pd.DataFrame) -> list[str]:
+def sample_count_lines(category: pd.DataFrame, pattern: pd.DataFrame,
+                       category_background: pd.DataFrame,
+                       pattern_background: pd.DataFrame) -> list[str]:
     lines = ["### Evaluation sample", "",
              "Seed 42, unique test images only. Category counts:", "",
              "| Source | Class | n |", "|---|---|---:|"]
@@ -742,12 +814,19 @@ def sample_count_lines(category: pd.DataFrame, pattern: pd.DataFrame) -> list[st
               "| Class | n |", "|---|---:|"]
     for label, n in pattern.groupby("pattern").size().items():
         lines.append(f"| {label} | {n} |")
-    lines += ["", f"Pattern total: **{len(pattern)}**."]
+    lines += ["", f"Pattern total: **{len(pattern)}**.", "",
+              "The expensive reference-sheet + GrabCut variant uses a second seed-42 "
+              f"stratified cohort: **{len(category_background)} category images** "
+              f"({BACKGROUND_PER_STRATUM} per class per source) and "
+              f"**{len(pattern_background)} pattern images** "
+              f"({BACKGROUND_PER_STRATUM} per class). Its raw baseline is recomputed on "
+              "the same files; a–c retain the 608/240 cohorts."]
     return lines
 
 
 def markdown_report(metrics: pd.DataFrame, clean: pd.DataFrame, category: pd.DataFrame,
-                    pattern: pd.DataFrame) -> str:
+                    pattern: pd.DataFrame, category_background: pd.DataFrame,
+                    pattern_background: pd.DataFrame) -> str:
     summary = metrics[(metrics["scope"] == "mean") & (metrics["dataset"] == "crops")]
     condition = metrics[(metrics["scope"] == "condition") & (metrics["dataset"] == "crops")]
     lines = ["# Lighting classification: raw vs DIP preprocessing", "",
@@ -777,7 +856,8 @@ def markdown_report(metrics: pd.DataFrame, clean: pd.DataFrame, category: pd.Dat
                      f"{row.reported_accuracy:.4f} | {row.accuracy_difference:+.4f} | "
                      f"{row.macro_f1:.4f} | {row.reported_macro_f1:.4f} | "
                      f"{row.macro_f1_difference:+.4f} |")
-    lines += ["", *sample_count_lines(category, pattern), "",
+    lines += ["", *sample_count_lines(category, pattern, category_background,
+                                        pattern_background), "",
               "### Notes and limitations", "",
               "- White Patch on the whole image is the selected no-sheet comparison. In the "
               "color ablation, no correction was the best no-sheet option overall across all "
@@ -837,19 +917,27 @@ def main(argv: list[str] | None = None) -> int:
 
     labels = pd.read_csv(args.data / "labels.csv")
     category, pattern = sample_sets(labels, args.seed)
-    print(f"category sample {len(category)}, pattern sample {len(pattern)}", flush=True)
+    category_background, pattern_background = background_sample_sets(category, pattern,
+                                                                      args.seed)
+    print(f"category sample {len(category)}, pattern sample {len(pattern)}; "
+          f"GrabCut subsets {len(category_background)}/{len(pattern_background)}", flush=True)
     svms, clean = rebuild_svms(args.data, labels, args.models, args.jobs,
                                 tables / "classifier_comparison.csv")
     cnns = load_cnns(args.models)
     checkpoint = args.data.parent / "lighting_classification_predictions.csv"
-    crop_predictions = evaluate_crop_samples(args.data, category, pattern, cnns, svms,
-                                              args.jobs, args.batch_size, checkpoint)
+    crop_predictions = evaluate_crop_samples(
+        args.data, category, pattern, category_background, pattern_background, cnns, svms,
+        args.jobs, args.batch_size, checkpoint)
+    real_checkpoint = args.data.parent / "lighting_classification_real_predictions.csv"
     real_predictions = evaluate_real_photos(args.real_photos, args.real_labels, cnns,
-                                             args.batch_size)
+                                             args.batch_size, real_checkpoint)
+    crop_predictions = add_grabcut_subset_baselines(
+        crop_predictions, category_background, pattern_background)
     predictions = pd.concat([crop_predictions, real_predictions], ignore_index=True)
     metrics = metrics_table(predictions, args.bootstrap, args.seed)
     metrics.to_csv(tables / "lighting_classification.csv", index=False)
-    report = markdown_report(metrics, clean, category, pattern)
+    report = markdown_report(metrics, clean, category, pattern, category_background,
+                             pattern_background)
     report += "\n".join(real_markdown(metrics)) + "\n"
     (tables / "lighting_classification.md").write_text(report, encoding="utf-8")
     save_accuracy_figure(metrics, figures / "lighting_classification_accuracy.png")

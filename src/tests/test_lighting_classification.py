@@ -46,6 +46,10 @@ def test_samples_are_seeded_unique_and_cap_small_product_strata():
     category_2, pattern_2 = lc.sample_sets(_rows())
     assert category_2["file"].tolist() == category["file"].tolist()
     assert pattern_2["file"].tolist() == pattern["file"].tolist()
+    category_bg, pattern_bg = lc.background_sample_sets(category, pattern)
+    assert len(category_bg) == 160 and len(pattern_bg) == 60
+    assert set(category_bg.groupby(["source", "category"]).size()) == {10}
+    assert set(pattern_bg.groupby("pattern").size()) == {10}
 
 
 def test_reference_sheet_is_outside_crop_and_removed_after_correction():
@@ -67,6 +71,9 @@ def test_single_condition_matches_the_shared_condition_definitions():
         assert np.array_equal(lc.apply_condition(image, name), expected[name])
     with pytest.raises(ValueError):
         lc.apply_condition(image, "moonlight")
+    big = np.zeros((1000, 500, 3), np.uint8)
+    assert lc.downscale(big).shape[:2] == (512, 256)
+    assert lc.downscale(image) is image
 
 
 def test_bootstrap_accuracy_is_deterministic_and_interval_comparison_is_conservative():
@@ -93,3 +100,16 @@ def test_metrics_include_product_macro_f1_and_image_bootstrap():
     assert len(product) == 1
     assert product.iloc[0]["accuracy"] == pytest.approx(0.75)
     assert 0 < product.iloc[0]["macro_f1"] < 1
+
+
+def test_category_v2_all_view_never_mixes_real_photos_with_crops():
+    rows = []
+    for source, file in (("fashionpedia", "fp.jpg"), ("products", "p.jpg"),
+                         ("real", "real.jpg")):
+        rows.append({"file": file, "task": "category", "model": "category_cnn_v2",
+                     "source": source, "true": "dress", "prediction": "dress",
+                     "confidence": 0.9, "condition": "original", "preprocessing": "raw",
+                     "sheet_status": "ok"})
+    metrics = lc.condition_metrics(pd.DataFrame(rows), reps=50, seed=1)
+    assert metrics.set_index("source").loc["all", "n"] == 2
+    assert metrics.set_index("source").loc["real", "n"] == 1
