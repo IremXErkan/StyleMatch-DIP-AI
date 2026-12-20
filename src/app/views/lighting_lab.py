@@ -15,7 +15,7 @@ import theme
 from components.settings_panel import settings_popover
 
 log = logging.getLogger("stylematch.app")
-DEFAULT_SAMPLE = "checked_shirt"     # a clear color: easy to see the drift
+DEFAULT_SAMPLE = "extra_3"          # a clear color: easy to see the drift
 
 
 def verdict(delta: float) -> str:
@@ -43,6 +43,8 @@ def condition_card(c: services.LabCondition, corrected: bool) -> None:
     shown = after if corrected else before
     main = c.corrected_main if corrected else c.raw_main
     with theme.card(f"row-lab-{c.key}", gap="small"):
+        if main is not None:
+            st.html(theme.edge([main.hex]))
         with st.container(horizontal=True, vertical_alignment="center"):
             st.html(f'<div style="font-weight:600">{escape(c.label)}</div>')
             st.space("stretch")
@@ -58,7 +60,8 @@ def condition_card(c: services.LabCondition, corrected: bool) -> None:
             ui.color_chips([main] if main else [], small=True, show_share=False)
             st.space("stretch")
             if c.key != "original":
-                st.html(f'<span style="font-weight:650">ΔE {shown:.1f}</span>')
+                st.html(f'<span class="sm-big" style="font-size:1.25rem">ΔE {shown:.1f}'
+                        '</span>')
         if c.key == "original":
             st.html('<p class="sm-caption">The color every other light is compared to.</p>')
         else:
@@ -76,6 +79,7 @@ theme.page_header("Lighting Lab",
 
 sources = _sources()
 if not sources:
+    theme.band()
     ui.empty_state("image_not_supported", "No photo to experiment with",
                    "Analyze a photo first, or restore the bundled samples.", key="lab-empty")
     st.stop()
@@ -103,6 +107,8 @@ except Exception:  # noqa: BLE001 - friendly message, details in the console
                "error")
     st.stop()
 
+mains = [(c.corrected_main if corrected else c.raw_main) for c in result.conditions]
+theme.band([m.hex for m in mains if m is not None])
 before, after = result.mean_shift(False), result.mean_shift(True)
 with theme.card("lab-summary"):
     left, mid, right = st.columns([1, 1, 2], gap="medium")

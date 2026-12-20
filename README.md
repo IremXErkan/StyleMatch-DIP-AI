@@ -73,16 +73,46 @@ are still there after restarting the app; delete the file to start empty. Set
 
 ![Lighting Lab](reports/figures/app_lighting_lab.png)
 
-The 20 sample photos in `src/app/assets/samples/` are resized copies of our real-photo
-test set (listed in `samples.json`). The Analyze gallery can filter them by category or
+The 21 sample photos in `src/app/assets/samples/` are resized copies of our 20 real-photo
+test images plus one copy of the navy sweater with the white sheet cropped out
+(`sura_2_no_sheet`), which shows how the app works without a reference (listed in
+`samples.json`). The Analyze gallery can filter them by category or
 pattern. Synthetic test scenes are in `samples/synthetic/`
 (`python src/app/assets/make_samples.py`).
 
-**Design.** The interface is deliberately neutral ("calibrated studio"): a neutral
-gray page, white cards like the reference sheet and ink-black actions, so the only
-saturated colors on screen are the garments' own. Measured colors are shown as a
-paint chip and as a palette strip whose segments are as wide as each color's share
-of the garment. Tokens and CSS: `.streamlit/config.toml` and `src/app/theme.py`.
+Both wardrobe buttons store the **true** garment type and pattern from the photo's label
+(the colors are still measured by the app). Before, the model's guesses were stored, and
+a wrong guess (a shirt taken for a jacket, a tank top taken for pants) produced outfits
+with two tops and no bottom. Garments added from the Analyze page still use the model.
+
+`src/app/assets/example_wardrobe/` holds 28 product photos for a fuller demo wardrobe:
+12 tops (4 t-shirts, 4 shirts, 4 sweaters), 12 bottoms (5 pants, 4 shorts, 3 skirts) and
+4 jackets, picked by hand for varied colors from the **test split** of the Fashion
+Product Images dataset (Kaggle, via the Hugging Face copy used for CNN v2), so the model
+never saw them in training. Category and pattern come from the dataset (`items.json`);
+for 5 photos without a pattern label we set "solid" by eye (`labelled_by`). The photos
+show no white sheet, so their colors are measured without a reference.
+
+**Design.** "Swatch book": the app measures true color, so the interface is a neutral
+swatch book and the garments' own colors are the only strong colors on screen.
+
+* **Swatch band.** A thin strip along the top edge of the window always shows the colors
+  of the current page: the analyzed garment, the whole wardrobe, the suggested outfits,
+  the garment under the nine simulated lights. Without a garment it is a gray scale, like
+  a calibration target.
+* **Paint chips.** A measured color is a big swatch with its name, hex code and L\*a\*b\*
+  values; on Home the measured colors are fanned out like a paint-chip deck. Wardrobe,
+  outfit and Lighting Lab cards open with an edge in their garments' colors.
+* **Before and after slider** on Home and Analyze: drag the handle over the photo to
+  compare it as photographed with the corrected version.
+* **Type.** Titles, color names and big numbers (scores, ΔE) are in Archivo, wide cut
+  (bundled in `src/app/static/fonts/`, SIL Open Font License); text is the system font.
+* **Light and dark.** The app follows the computer's setting; the app menu (top right)
+  switches between System, Light and Dark.
+
+Tokens and CSS: `.streamlit/config.toml` and `src/app/theme.py`.
+
+![Home screen](reports/figures/app_home.png)
 
 To check the layout headless at 1280x720 and 1920x1080:
 
@@ -223,6 +253,13 @@ cream, navy, brown or very low chroma go with everything), **analogous** (hues w
 score low. Two patterned pieces together and a sweater with shorts lower the score. A
 jacket is added when it goes with both pieces. Dresses and garments without a category
 are not used yet. Each suggestion has a one-sentence explanation shown in the app.
+A jacket appears in at most two suggestions, like every other garment.
+
+`recommend(items, top_k, anchor=item)` builds the outfits around one chosen garment:
+a top is paired with every bottom, a bottom with every top, and a jacket is worn over
+every pair (the score is then limited by how well it goes with both pieces). In the app
+each wardrobe card has an outfits button, and the Outfits page has a "Build around a
+garment" box.
 
 ## Models
 
@@ -251,9 +288,6 @@ photos (trousers lying flat, tops). For the pattern the two versions are equal o
 photos and v1 is better on Fashionpedia, so v1 is kept. Our photo test set is small
 (20 photos), so these numbers are indicative. Without model files the app still runs
 and shows "model coming soon".
-
-Per-class precision, recall, F1 and support for the two models used by the app are in
-[`app_model_classification_report.md`](reports/tables/app_model_classification_report.md).
 
 ### Classical vs deep: SVM / Random Forest compared with the CNN
 

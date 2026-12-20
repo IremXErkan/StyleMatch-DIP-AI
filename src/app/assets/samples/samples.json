@@ -96,6 +96,14 @@
     "pattern": "solid"
   },
   {
+    "key": "sura_2_no_sheet",
+    "file": "sura_2_no_sheet.jpg",
+    "title": "Navy sweater, no sheet",
+    "caption": "Navy half-zip sweater, white sheet cropped out — sweater · solid",
+    "category": "sweater",
+    "pattern": "solid"
+  },
+  {
     "key": "sura_3",
     "file": "sura_3.jpg",
     "title": "Striped sweater on a hanger",

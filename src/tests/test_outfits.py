@@ -84,3 +84,57 @@ def test_recommend_does_not_modify_items():
     before = [(i.name, i.category, i.pattern, list(i.colors)) for i in wardrobe]
     O.recommend(wardrobe)
     assert [(i.name, i.category, i.pattern, list(i.colors)) for i in wardrobe] == before
+
+
+def _anchor_wardrobe():
+    return [item("Blue tee", BLUE, "t-shirt"), item("White shirt", WHITE, "shirt"),
+            item("Black jeans", BLACK, "pants"), item("Beige shorts", BEIGE, "shorts"),
+            item("Green skirt", GREEN, "skirt"), item("Black jacket", BLACK, "jacket"),
+            item("Red dress", RED, "dress"), item("Mystery", WHITE, None)]
+
+
+def test_recommend_around_a_top_or_bottom_uses_it_in_every_outfit():
+    wardrobe = _anchor_wardrobe()
+    tee, jeans = wardrobe[0], wardrobe[2]
+    around_tee = O.recommend(wardrobe, top_k=10, anchor=tee)
+    assert len(around_tee) == 3                         # the tee with each of 3 bottoms
+    assert all(o.top is tee for o in around_tee)
+    around_jeans = O.recommend(wardrobe, top_k=10, anchor=jeans)
+    assert len(around_jeans) == 2                       # 2 tops with the jeans
+    assert all(o.bottom is jeans for o in around_jeans)
+    assert [o.score for o in around_jeans] == sorted((o.score for o in around_jeans),
+                                                     reverse=True)
+
+
+def test_recommend_around_a_jacket_wears_it_over_every_pair():
+    wardrobe = _anchor_wardrobe()
+    jacket = wardrobe[5]
+    result = O.recommend(wardrobe, top_k=10, anchor=jacket)
+    assert len(result) == 6                             # 2 tops x 3 bottoms
+    assert all(o.outer is jacket for o in result)
+    assert all("jacket works with both" in o.explanation for o in result)
+
+
+def test_recommend_around_a_garment_that_cannot_anchor_is_empty():
+    wardrobe = _anchor_wardrobe()
+    assert not O.can_anchor(wardrobe[6]) and not O.can_anchor(wardrobe[7])
+    assert O.recommend(wardrobe, anchor=wardrobe[6]) == []
+    assert O.recommend(wardrobe, anchor=wardrobe[7]) == []
+    only_tops = [wardrobe[0], wardrobe[1]]
+    assert O.recommend(only_tops, anchor=wardrobe[0]) == []
+
+
+def test_anchor_may_repeat_more_than_max_repeats():
+    tee = item("Blue tee", BLUE, "t-shirt")
+    bottoms = [item(f"Black jeans {n}", BLACK, "pants") for n in range(5)]
+    result = O.recommend([tee, *bottoms], top_k=5, anchor=tee)
+    assert len(result) == 5 and len({o.bottom.id for o in result}) == 5
+
+
+def test_one_jacket_is_not_added_to_every_outfit():
+    tops = [item(f"Blue tee {n}", BLUE, "t-shirt") for n in range(5)]
+    bottoms = [item(f"Black jeans {n}", BLACK, "pants") for n in range(5)]
+    jacket = item("Black jacket", BLACK, "jacket")
+    result = O.recommend([*tops, *bottoms, jacket], top_k=5)
+    assert len(result) == 5
+    assert sum(o.outer is jacket for o in result) <= O.MAX_REPEATS

@@ -1,13 +1,21 @@
 """Smoke tests: every screen runs headless without an exception."""
 
+import sys
 from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+import services  # noqa: E402  (the app's service layer, for the labels)
+
 HOME = str(Path(__file__).resolve().parents[1] / "app" / "Home.py")
 PAGES = ["views/home.py", "views/analyze.py", "views/wardrobe.py", "views/outfits.py",
          "views/lighting_lab.py"]
+
+
+def state_items(app: AppTest) -> list:
+    return app.session_state["wardrobe"].list()
 
 
 def run(page: str | None = None, timeout: float = 120) -> AppTest:
@@ -51,14 +59,40 @@ def test_sample_gallery_filters_by_category_and_pattern():
     assert sample_keys == {"sample-extra_3", "sample-extra_4"}
 
 
-def test_wardrobe_samples_and_outfits_state():
+def test_wardrobe_samples_get_their_true_labels_and_make_outfits():
     app = run("views/wardrobe.py")
     next(b for b in app.button if b.label == "Add our sample photos").click().run()
     assert not app.exception
-    assert len(app.session_state["wardrobe"]) >= 4
+    samples = {s.title: s for s in services.list_samples()}
+    stored = state_items(app)
+    assert len(stored) == len(samples)
+    for item in stored:                   # the label, not the model's guess
+        assert item.category == samples[item.name].category
+        if samples[item.name].pattern:    # no pattern label (leopard): the model decides
+            assert item.pattern == samples[item.name].pattern
+    next(b for b in app.button if b.label == "Add our sample photos").click().run()
+    assert len(state_items(app)) == len(samples)          # pressing twice adds nothing
     app.switch_page("views/outfits.py").run()
     assert not app.exception
-    assert any("Garment types are needed" in h.proto.body for h in app.get("html"))
+    assert any("suggestion" in h.proto.body for h in app.get("html"))
+
+
+def test_example_wardrobe_is_balanced_and_outfits_build_around_a_garment():
+    examples = services.list_example_wardrobe()
+    tops = [e for e in examples if e.category in ("t-shirt", "shirt", "sweater")]
+    bottoms = [e for e in examples if e.category in ("pants", "shorts", "skirt")]
+    assert len(examples) == 28 and len(tops) == len(bottoms) == 12
+    app = run("views/wardrobe.py")
+    next(b for b in app.button if b.label == "Add our sample photos").click().run()
+    next(b for b in app.button if b.label == "Add example wardrobe").click().run()
+    assert not app.exception
+    skirt = next(i for i in state_items(app) if i.category == "skirt")
+    app.button(key=f"outfits-{skirt.id}").click().run()
+    app.switch_page("views/outfits.py").run()
+    assert not app.exception
+    assert app.selectbox(key="outfit-anchor").value == skirt.id
+    names = [h.proto.body for h in app.get("html") if "sm-caption" in h.proto.body]
+    assert any(f"with {skirt.display_name}" in n for n in names)
 
 
 def test_wardrobe_is_kept_after_restarting_the_app():

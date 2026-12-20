@@ -25,8 +25,12 @@ How the engine works
 3. Rules: two patterned garments together (not solid) lower the score; a
    sweater with shorts is a season mismatch and lowers it a little.
 4. A jacket is added as ``outer`` when it goes with both pieces.
-5. Best first; one garment appears in at most ``MAX_REPEATS`` suggestions so
-   the list is varied.
+5. Best first; one garment (the jacket too) appears in at most ``MAX_REPEATS``
+   suggestions so the list is varied.
+6. ``recommend(items, top_k, anchor=item)`` builds every outfit around one chosen
+   garment: a top is paired with every bottom, a bottom with every top, and a jacket
+   is worn over every pair (scored by how well it goes with both pieces). The anchor
+   may repeat; the other garments still appear at most ``MAX_REPEATS`` times.
 """
 
 from __future__ import annotations
@@ -178,19 +182,58 @@ def score_pair(top: WardrobeItem, bottom: WardrobeItem,
                   explanation=_explain(top, bottom, harmony, color_score, outer), outer=outer)
 
 
-def recommend(items: list[WardrobeItem], top_k: int = 5) -> list[Outfit]:
-    """Recommend at most ``top_k`` outfits from the wardrobe, best first."""
+def can_anchor(item: WardrobeItem) -> bool:
+    """True if outfits can be built around this garment (a top, bottom or jacket)."""
+    return item.main_color is not None and item.category in TOPS + BOTTOMS + OUTERS
+
+
+def _with_outer(outfit: Outfit, jacket: WardrobeItem) -> Outfit:
+    """``outfit`` worn under ``jacket``; the score is limited by the jacket's fit."""
+    fit = min(color_harmony(jacket.main_color, outfit.top.main_color)[1],
+              color_harmony(jacket.main_color, outfit.bottom.main_color)[1])
+    pair_color = color_harmony(outfit.top.main_color, outfit.bottom.main_color)[1]
+    return Outfit(top=outfit.top, bottom=outfit.bottom, harmony=outfit.harmony,
+                  score=float(min(outfit.score, fit)),
+                  explanation=_explain(outfit.top, outfit.bottom, outfit.harmony,
+                                       pair_color, jacket), outer=jacket)
+
+
+def _candidates(items: list[WardrobeItem], anchor: WardrobeItem | None) -> list[Outfit]:
+    tops, bottoms = _usable(items, TOPS), _usable(items, BOTTOMS)
+    outers = _usable(items, OUTERS)
+    if anchor is None:
+        return [score_pair(t, b, outers) for t in tops for b in bottoms]
+    if not can_anchor(anchor):
+        return []
+    if anchor.category in TOPS:
+        return [score_pair(anchor, b, outers) for b in bottoms]
+    if anchor.category in BOTTOMS:
+        return [score_pair(t, anchor, outers) for t in tops]
+    return [_with_outer(score_pair(t, b), anchor) for t in tops for b in bottoms]
+
+
+def recommend(items: list[WardrobeItem], top_k: int = 5,
+              anchor: WardrobeItem | None = None) -> list[Outfit]:
+    """Recommend at most ``top_k`` outfits from the wardrobe, best first.
+
+    With ``anchor`` every outfit contains that garment (see step 6 above); a dress or
+    a garment without a type or color gives ``[]``.
+    """
     try:
-        tops, bottoms = _usable(items, TOPS), _usable(items, BOTTOMS)
-        outers = _usable(items, OUTERS)
-        candidates = [score_pair(t, b, outers) for t in tops for b in bottoms]
+        candidates = _candidates(items, anchor)
         order = {i.id: n for n, i in enumerate(items)}
+        order.setdefault(anchor.id if anchor else "", len(order))
         candidates.sort(key=lambda o: (-o.score, order[o.top.id], order[o.bottom.id]))
         chosen, used, skipped = [], {}, []
         for outfit in candidates:
             if len(chosen) >= top_k:
                 break
-            if any(used.get(i.id, 0) >= MAX_REPEATS for i in (outfit.top, outfit.bottom)):
+            def overused(i: WardrobeItem) -> bool:
+                return used.get(i.id, 0) >= MAX_REPEATS and (anchor is None
+                                                            or i.id != anchor.id)
+            if outfit.outer is not None and overused(outfit.outer):
+                outfit = score_pair(outfit.top, outfit.bottom)     # same pair, no jacket
+            if any(overused(i) for i in outfit.items):
                 skipped.append(outfit)
                 continue
             chosen.append(outfit)

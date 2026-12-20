@@ -7,6 +7,7 @@ Streamlit exception boxes, browser console errors and horizontal overflow.
 Usage (from the repository root, needs requirements-dev.txt):
     python tools/screenshots.py                     # all screens, 1280x720 and 1920x1080
     python tools/screenshots.py --out .screenshots --only analyze_sample
+    python tools/screenshots.py --dark              # the dark theme
 """
 
 from __future__ import annotations
@@ -49,15 +50,20 @@ def click(page: Page, name: str) -> None:
     wait_idle(page)
 
 
-# Each scenario: name -> (url path, list of actions)
+# Each scenario: name -> (url path, list of actions). Run the scenarios in this order:
+# the wardrobe filled by "wardrobe_filled" is used by "outfits" and "outfits_around".
+# Use a throw-away database: STYLEMATCH_DB=/tmp/shots.db python tools/screenshots.py
 SCENARIOS = {
     "home": ("", []),
     "analyze_empty": ("analyze", []),
-    "analyze_sample": ("analyze", [("click", "Checked shirt")]),
-    "analyze_no_sheet": ("analyze", [("click", "Navy sweater")]),
+    "analyze_sample": ("analyze", [("click", "Burgundy checked shirt")]),
+    "analyze_no_sheet": ("analyze", [("click", "Navy sweater, no sheet")]),
     "wardrobe_empty": ("wardrobe", []),
-    "wardrobe_filled": ("wardrobe", [("click", "Add our sample photos")]),
+    "wardrobe_filled": ("wardrobe", [("click", "Add our sample photos"),
+                                     ("click", "Add photos"),
+                                     ("click", "Add example wardrobe")]),
     "outfits": ("outfits", []),
+    "outfits_around": ("wardrobe", [("first_key", "outfits-")]),
     "lighting_lab": ("lighting-lab", []),
 }
 
@@ -68,8 +74,11 @@ def main() -> int:
     parser.add_argument("--out", default=".screenshots")
     parser.add_argument("--only", nargs="*", help="scenario names")
     parser.add_argument("--sizes", nargs="*", default=list(VIEWPORTS))
+    parser.add_argument("--dark", action="store_true",
+                        help="browser in dark mode, so the app opens in its dark theme")
     args = parser.parse_args()
     out = ROOT / args.out
+    suffix = "_dark" if args.dark else ""
     out.mkdir(parents=True, exist_ok=True)
 
     port = free_port()
@@ -93,7 +102,8 @@ def main() -> int:
                 for name, (path, actions) in SCENARIOS.items():
                     if args.only and name not in args.only:
                         continue
-                    page = browser.new_page(viewport={"width": width, "height": height})
+                    page = browser.new_page(viewport={"width": width, "height": height},
+                                            color_scheme="dark" if args.dark else "light")
                     errors = []
                     page.on("console", lambda m: errors.append(m.text)
                             if m.type == "error" and "status of 404" not in m.text else None)
@@ -106,7 +116,10 @@ def main() -> int:
                     for action, target in actions:
                         if action == "click":
                             click(page, target)
-                    page.screenshot(path=out / f"{name}_{size}.png")
+                        elif action == "first_key":     # e.g. a card's icon button
+                            page.locator(f'[class*="st-key-{target}"] button').first.click()
+                            wait_idle(page)
+                    page.screenshot(path=out / f"{name}_{size}{suffix}.png")
                     # Streamlit scrolls inside its main section, not the document, so a
                     # "full page" shot needs a viewport as tall as that section.
                     tall = page.evaluate(
@@ -115,7 +128,7 @@ def main() -> int:
                         ".map(e => e.scrollHeight))")
                     page.set_viewport_size({"width": width, "height": max(height, tall)})
                     time.sleep(0.8)
-                    page.screenshot(path=out / f"{name}_{size}_full.png")
+                    page.screenshot(path=out / f"{name}_{size}{suffix}_full.png")
                     page.set_viewport_size({"width": width, "height": height})
                     exceptions = page.locator('[data-testid="stException"]').count()
                     overflow = page.evaluate(

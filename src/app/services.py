@@ -50,6 +50,7 @@ MERGE_DELTA_E = 6.0               # display: merge clusters closer than this (Δ
 MAX_UPLOAD_MB = 15
 UPLOAD_TYPES = ["jpg", "jpeg", "png", "webp"]
 SAMPLES_DIR = Path(__file__).resolve().parent / "assets" / "samples"
+EXAMPLE_WARDROBE_DIR = Path(__file__).resolve().parent / "assets" / "example_wardrobe"
 SHEET_MARGIN = 0.02               # sheet dilation (share of the short side) kept out
                                   # of the garment mask
 SHEET_TIP = "For more accurate colors, place a white A4 sheet in the photo."
@@ -602,11 +603,14 @@ def thumbnail(image_bgr: np.ndarray, mask: np.ndarray, size: int = 320) -> bytes
     return png_bytes(cv2.resize(canvas, (size, size), interpolation=cv2.INTER_AREA))
 
 
-def make_wardrobe_item(analysis: Analysis, name: str = "") -> WardrobeItem:
+def make_wardrobe_item(analysis: Analysis, name: str = "", category: str | None = None,
+                       pattern: str | None = None) -> WardrobeItem:
+    """A wardrobe item from an analysis; ``category``/``pattern`` replace the model's
+    guess when the true labels are known (our sample and example photos)."""
     pred = analysis.prediction
     return WardrobeItem(thumbnail=thumbnail(analysis.corrected, analysis.mask),
-                        colors=list(analysis.colors), category=pred.category,
-                        pattern=pred.pattern, name=name)
+                        colors=list(analysis.colors), category=category or pred.category,
+                        pattern=pattern or pred.pattern, name=name)
 
 
 def color_distance(a: DominantColor, b: DominantColor) -> float:
@@ -630,9 +634,10 @@ class Sample:
         return self.path.read_bytes()
 
 
-def list_samples(folder: Path = SAMPLES_DIR) -> list[Sample]:
+def list_samples(folder: Path = SAMPLES_DIR, manifest_name: str = "samples.json"
+                 ) -> list[Sample]:
     """Bundled sample photos, described in ``samples.json``; missing files are skipped."""
-    manifest = folder / "samples.json"
+    manifest = folder / manifest_name
     if not manifest.exists():
         return []
     try:
@@ -643,3 +648,12 @@ def list_samples(folder: Path = SAMPLES_DIR) -> list[Sample]:
     return [Sample(e["key"], e["title"], e.get("caption", ""), folder / e["file"],
                    e.get("category", ""), e.get("pattern", ""))
             for e in entries if (folder / e["file"]).exists()]
+
+
+def list_example_wardrobe(folder: Path = EXAMPLE_WARDROBE_DIR) -> list[Sample]:
+    """Product photos for a fuller demo wardrobe, described in ``items.json``.
+
+    They come from the test split of the Fashion Product Images dataset (never seen in
+    training) and carry the dataset's labels.
+    """
+    return list_samples(folder, "items.json")

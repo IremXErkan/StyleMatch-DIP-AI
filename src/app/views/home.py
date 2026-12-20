@@ -9,7 +9,7 @@ import services
 import state
 import theme
 
-HERO_SAMPLE = "checked_shirt"       # strong color, a clear correction, a confident model
+HERO_SAMPLE = "extra_3"            # strong color, a clear correction, a confident model
 
 
 def _start_with_sample() -> None:
@@ -26,7 +26,20 @@ def _go(page: str) -> None:
 if (target := st.session_state.pop("_goto", None)):
     st.switch_page(target)
 
-left, right = st.columns([6, 5], gap="large", vertical_alignment="center")
+samples = services.list_samples()
+sample = next((s for s in samples if s.key == HERO_SAMPLE), samples[0] if samples else None)
+analysis = None
+if sample is not None:
+    try:
+        analysis = services.analyze_bytes(sample.read(), state.settings())
+    except Exception:  # noqa: BLE001 - the hero is decoration; never block Home
+        analysis = None
+if analysis is not None and analysis.colors:
+    theme.band([c.hex for c in analysis.colors], [c.ratio for c in analysis.colors])
+else:
+    theme.band()
+
+left, right = st.columns([11, 10], gap="large", vertical_alignment="center")
 with left:
     st.html('<div class="sm-hero"><h1>See the true color of every garment.</h1></div>'
             '<p class="sm-subtitle">Photograph a garment next to a sheet of white paper. '
@@ -35,31 +48,23 @@ with left:
     st.space("small")
     with st.container(horizontal=True, gap="small"):
         st.button("Analyze a garment", type="primary", key="home-analyze",
+                  icon=":material/center_focus_strong:",
                   on_click=lambda: (_start_with_sample(), _go("views/analyze.py")))
-        st.button("Open the Lighting Lab", key="home-lab",
+        st.button("Open the Lighting Lab", key="home-lab", icon=":material/wb_incandescent:",
                   on_click=_go, args=("views/lighting_lab.py",))
+    st.html('<p class="sm-caption" style="margin-top:14px">Drag the handle on the photo: '
+            'left is the shirt as photographed, right after the white sheet took the lamp’s '
+            'tint out. The cards below it are the colors StyleMatch measured.</p>')
 with right:
-    samples = services.list_samples()
-    sample = next((s for s in samples if s.key == HERO_SAMPLE), samples[0] if samples else None)
-    if sample is not None:
+    if analysis is not None:
         with theme.card("hero", gap="small"):
-            try:
-                analysis = services.analyze_bytes(sample.read(), state.settings())
-            except Exception:  # noqa: BLE001 - the hero is decoration; never block Home
-                analysis = None
-            if analysis is not None:
-                with st.container(key="wells-hero"):
-                    before, after = st.columns(2, gap="small")
-                    before.image(services.to_rgb(services.crop_to_mask(analysis.image,
-                                                                       analysis.mask)),
-                                 caption="As photographed", width="stretch")
-                    after.image(services.to_rgb(services.crop_to_mask(analysis.corrected,
-                                                                      analysis.mask)),
-                                caption="Corrected", width="stretch")
-                ui.main_color(analysis.main_color)
-                ui.palette_strip(analysis.colors)
-            else:
-                st.image(sample.read(), width="stretch")
+            ui.compare_slider(
+                services.to_rgb(services.crop_to_mask(analysis.image, analysis.mask)),
+                services.to_rgb(services.crop_to_mask(analysis.corrected, analysis.mask)),
+                start=42)
+        ui.swatch_fan(analysis.colors)
+    elif sample is not None:
+        st.image(sample.read(), width="stretch")
 
 st.space("large")
 st.subheader("How it works", anchor=False)

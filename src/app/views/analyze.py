@@ -66,8 +66,10 @@ def _sample_gallery(samples: list[services.Sample]) -> None:
     shown = _filter_samples(samples, category, pattern)
     st.caption(f"{len(shown)} of {len(samples)} photos")
     with st.container(key="wells-samples"):
-        for start in range(0, len(shown), 4):
-            for col, sample in zip(st.columns(4, gap="small"), shown[start:start + 4]):
+        per_row = 7                       # all 21 photos in three short rows
+        for start in range(0, len(shown), per_row):
+            for col, sample in zip(st.columns(per_row, gap="small"),
+                                   shown[start:start + per_row]):
                 with col:
                     st.image(sample.read(), width="stretch")
                     st.button(sample.title, key=f"sample-{sample.key}",
@@ -165,16 +167,14 @@ def color_results(a: services.Analysis, colors_col, compare_col) -> None:
         ui.color_chips(a.colors)
     with compare_col, theme.card("row-compare", gap="small"):
         st.subheader("Before and after", anchor=False)
-        with st.container(key="wells-compare"):
-            before, after = st.columns(2, gap="small")
-            for col, title, image, colors in ((before, "As photographed", a.garment_raw,
-                                               a.raw_colors),
-                                              (after, "Corrected", a.garment, a.colors)):
-                with col:
-                    st.html(f'<p class="sm-label">{title}</p>')
-                    st.image(services.to_rgb(services.crop_to_mask(image, a.mask)),
-                             width="stretch")
-                    ui.color_chips(colors[:1], show_share=False, small=True)
+        ui.compare_slider(services.to_rgb(services.crop_to_mask(a.garment_raw, a.mask)),
+                          services.to_rgb(services.crop_to_mask(a.garment, a.mask)))
+        before, after = st.columns(2, gap="small")
+        for col, title, colors in ((before, "As photographed", a.raw_colors),
+                                   (after, "Corrected", a.colors)):
+            with col:
+                st.html(f'<p class="sm-label" style="margin:2px 0 4px">{title}</p>')
+                ui.color_chips(colors[:1], show_share=False, small=True)
         shift = a.color_shift
         if shift is not None:
             verdict = ("barely visible" if shift < 2.3 else "noticeable" if shift < 5
@@ -265,6 +265,7 @@ photo_input()
 
 source = state.photo(PAGE)
 if source is None:
+    theme.band()
     st.space("small")
     ui.empty_state("add_photo_alternate", "Add a photo to begin",
                    "Upload or take a photo of one garment, or pick one of our photos above.",
@@ -274,6 +275,7 @@ if source is None:
 analysis = run_analysis(source, settings)
 if analysis is None:
     st.stop()
+theme.band([c.hex for c in analysis.colors], [c.ratio for c in analysis.colors])
 st.space("medium")
 title_col, name_col = st.columns([3, 2], vertical_alignment="bottom")
 with title_col:

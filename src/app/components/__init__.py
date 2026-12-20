@@ -5,6 +5,8 @@ from __future__ import annotations
 from html import escape
 from typing import Callable, Sequence
 
+import base64
+
 import altair as alt
 import cv2
 import numpy as np
@@ -74,6 +76,55 @@ def palette_strip(colors: Sequence[DominantColor]) -> None:
     names = ", ".join(f"{c.name} {c.ratio:.0%}" for c in colors)
     st.html(f'<div class="sm-strip" role="img" aria-label="Colors: {escape(names)}">'
             f'{parts}</div>')
+
+
+def swatch_fan(colors: Sequence[DominantColor], limit: int = 4) -> None:
+    """The garment's colors as a fanned deck of paint chips (the Home signature)."""
+    colors = list(colors)[:limit]
+    if not colors:
+        return
+    n = len(colors)
+    chips = []
+    for i, c in enumerate(colors):
+        angle = (i - (n - 1) / 2) * 5.0
+        chips.append(f'<div class="chip" style="transform:rotate({angle:.1f}deg);'
+                     f'animation-delay:{120 + 90 * i}ms;z-index:{n - i}">'
+                     f'<div class="c" style="background:{c.hex}"></div><div class="t">'
+                     f'<div class="nm">{escape(c.name)}</div>'
+                     f'<div class="mt">{c.hex.upper()}, {c.ratio:.0%}</div></div></div>')
+    names = ", ".join(c.name for c in colors)
+    st.html(f'<div class="sm-fan" role="img" aria-label="Measured colors: {escape(names)}">'
+            f'{"".join(chips)}</div>')
+
+
+def _jpeg_uri(image_rgb: np.ndarray, max_side: int = 900) -> str:
+    h, w = image_rgb.shape[:2]
+    scale = min(1.0, max_side / max(h, w))
+    if scale < 1.0:
+        image_rgb = cv2.resize(image_rgb, (round(w * scale), round(h * scale)),
+                               interpolation=cv2.INTER_AREA)
+    ok, data = cv2.imencode(".jpg", cv2.cvtColor(image_rgb, cv2.COLOR_RGB2BGR),
+                            [cv2.IMWRITE_JPEG_QUALITY, 88])
+    return "data:image/jpeg;base64," + base64.b64encode(data.tobytes()).decode()
+
+
+def compare_slider(before_rgb: np.ndarray, after_rgb: np.ndarray,
+                   labels: tuple[str, str] = ("As photographed", "Corrected"),
+                   start: int = 50) -> None:
+    """Before and after in one frame: drag the handle to reveal the corrected photo.
+
+    Both images must have the same size. Works with the mouse, touch and the arrow keys
+    (it is a range input over the picture; the script in ``theme`` moves the divider).
+    """
+    h, w = before_rgb.shape[:2]
+    left, right = (escape(t) for t in labels)
+    st.html(f'<div class="sm-compare" style="--ar:{w} / {h};--pos:{start}%">'
+            f'<img src="{_jpeg_uri(before_rgb)}" alt="{left}">'
+            f'<img class="after" src="{_jpeg_uri(after_rgb)}" alt="{right}">'
+            f'<div class="bar"></div><div class="knob" aria-hidden="true">width</div>'
+            f'<span class="tag l">{left}</span><span class="tag r">{right}</span>'
+            f'<input type="range" min="0" max="100" value="{start}" '
+            f'aria-label="Drag to compare {left.lower()} with {right.lower()}"></div>')
 
 
 # ---------------------------------------------------------------------------
@@ -155,8 +206,8 @@ def prediction_card(prediction: Prediction, key: str | None = None) -> None:
 def _prediction(prediction: Prediction) -> None:
     st.subheader("Garment type", anchor=False)
     if prediction.is_empty:
-        st.html('<div class="sm-callout" style="border-left-color:#B5B5B5">'
-                '<span class="ic" style="color:#666666" aria-hidden="true">model_training'
+        st.html('<div class="sm-callout neutral">'
+                '<span class="ic" aria-hidden="true">model_training'
                 '</span><div><b>Model coming soon</b><br><span class="sm-muted">Category '
                 'and pattern recognition are being trained. Colors already work.</span>'
                 '</div></div>')
@@ -201,8 +252,11 @@ def hue_chart(hsv_hist: np.ndarray) -> None:
                          "order": bins})
     chart = alt.Chart(data).mark_bar(cornerRadiusTopLeft=3, cornerRadiusTopRight=3).encode(
         x=alt.X("hue:N", sort=alt.SortField("order"), title="Hue",
-                axis=alt.Axis(labelAngle=0, labelColor=theme.TEXT_SECONDARY)),
-        y=alt.Y("share:Q", title="Share of garment pixels", axis=alt.Axis(format="%")),
+                axis=alt.Axis(labelAngle=0, labelColor=theme.CHART_TEXT,
+                              titleColor=theme.CHART_TEXT)),
+        y=alt.Y("share:Q", title="Share of garment pixels",
+                axis=alt.Axis(format="%", labelColor=theme.CHART_TEXT,
+                              titleColor=theme.CHART_TEXT)),
         color=alt.Color("hue:N", scale=alt.Scale(domain=list(data["hue"]), range=swatches),
                         legend=None),
         tooltip=[alt.Tooltip("hue:N", title="Hue from"),
@@ -241,14 +295,17 @@ def outfit_card(outfit: Outfit, key: str, slots: int = 2) -> None:
     images of all cards line up even when only some outfits have a jacket.
     """
     icon, label = HARMONY_TEXT.get(outfit.harmony, ("palette", outfit.harmony.capitalize()))
+    items = outfit.items
+    mains = [i.main_color for i in items if i.main_color is not None]
     with theme.card(f"row-outfit-{key}", gap="small"):
+        if mains:
+            st.html(theme.edge([c.hex for c in mains]))
         badge, score = st.columns([3, 2], vertical_alignment="center")
         with badge:
             st.badge(label, icon=f":material/{icon}:", color="gray")
-        score.html(f'<div style="text-align:right"><span style="font-weight:650;'
-                   f'font-size:1.125rem">{outfit.score:.0%}</span><span class="sm-caption">'
-                   ' match</span></div>')
-        items = outfit.items
+        score.html(f'<div style="text-align:right;white-space:nowrap"><span class="sm-big" '
+                   f'style="font-size:1.75rem">{outfit.score:.0%}</span>'
+                   '<span class="sm-caption"> match</span></div>')
         cols = st.columns(max(slots, len(items)), gap="small")
         for col, item in zip(cols, items + [None] * (len(cols) - len(items))):
             with col:
@@ -258,10 +315,4 @@ def outfit_card(outfit: Outfit, key: str, slots: int = 2) -> None:
                 st.html(f'<p class="sm-caption" style="text-align:center;white-space:nowrap;'
                         f'overflow:hidden;text-overflow:ellipsis">{escape(item.display_name)}'
                         '</p>')
-        mains = [i.main_color for i in items if i.main_color is not None]
-        if mains:
-            parts = "".join(f'<span style="width:{100 / len(mains):.2f}%;background:{c.hex}">'
-                            '</span>' for c in mains)
-            st.html(f'<div class="sm-strip" style="height:14px" aria-hidden="true">{parts}'
-                    '</div>')
         st.html(f'<p style="margin:0;line-height:1.45">{escape(outfit.explanation)}</p>')

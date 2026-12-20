@@ -11,22 +11,52 @@ import components as ui
 import services
 import state
 import theme
+from stylematch.wardrobe.outfits import can_anchor
 from stylematch.wardrobe.store import WardrobeItem
 
 log = logging.getLogger("stylematch.app")
 
 
-def _add_samples() -> None:
-    """Analyze the bundled samples and add them (handy for a demo)."""
+def _add_photos(photos: list[services.Sample], done: str) -> None:
+    """Analyze labelled photos and add them with their true category and pattern.
+
+    The colors are measured by the app; the type comes from the label, so a wrong model
+    guess cannot put, say, a shirt into an outfit as a jacket. Photos already in the
+    wardrobe (same name) are skipped, so pressing the button twice adds nothing new.
+    """
     store, settings = state.wardrobe(), state.settings()
-    for sample in services.list_samples():
-        try:
-            analysis = services.analyze_bytes(sample.read(), settings)
-        except Exception:  # noqa: BLE001 - skip a broken sample, keep the rest
-            log.exception("Could not add sample %s", sample.key)
-            continue
-        store.add(services.make_wardrobe_item(analysis, sample.title.split(",")[0]))
-    st.toast("Added our sample photos", icon=":material/check_circle:")
+    have = {item.name for item in store.list()}
+    added = 0
+    with st.spinner("Analyzing the photos…"):
+        for photo in photos:
+            if photo.title in have:
+                continue
+            try:
+                analysis = services.analyze_bytes(photo.read(), settings)
+            except Exception:  # noqa: BLE001 - skip a broken photo, keep the rest
+                log.exception("Could not add photo %s", photo.key)
+                continue
+            store.add(services.make_wardrobe_item(analysis, photo.title,
+                                                  photo.category or None,
+                                                  photo.pattern or None))
+            added += 1
+    st.toast(f"{done}: {added} added" if added else "These photos are already in your wardrobe",
+             icon=":material/check_circle:")
+
+
+def _add_samples() -> None:
+    """Our own photos (handy for a demo)."""
+    _add_photos(services.list_samples(), "Added our sample photos")
+
+
+def _add_examples() -> None:
+    """Product photos, so the outfit pages have enough tops and bottoms."""
+    _add_photos(services.list_example_wardrobe(), "Added the example wardrobe")
+
+
+def _outfits_with(item: WardrobeItem) -> None:
+    st.session_state["outfit-anchor"] = item.id
+    st.session_state["_goto"] = "views/outfits.py"
 
 
 def _go_analyze() -> None:
@@ -54,16 +84,23 @@ def confirm_remove(item: WardrobeItem) -> None:
 
 def garment_card(item: WardrobeItem) -> None:
     with theme.card(f"row-item-{item.id}", gap="small"):
+        if item.colors:
+            st.html(theme.edge([c.hex for c in item.colors], [c.ratio for c in item.colors]))
         st.image(item.thumbnail, width="stretch")
-        name, remove = st.columns([5, 1], gap="small", vertical_alignment="center")
+        name, outfits, remove = st.columns([4, 1, 1], gap="small",
+                                           vertical_alignment="center")
         name.html(f'<div style="font-weight:600;line-height:1.25;white-space:nowrap;'
                   f'overflow:hidden;text-overflow:ellipsis" title="{escape(item.display_name)}">'
                   f'{escape(item.display_name)}</div>')
+        with outfits:
+            st.button("", icon=":material/styler:", key=f"outfits-{item.id}", type="tertiary",
+                      help=(f"Outfits with {item.display_name}" if can_anchor(item) else
+                            "Outfits are built around tops, bottoms and jackets"),
+                      disabled=not can_anchor(item), on_click=_outfits_with, args=(item,))
         with remove:
             if st.button("", icon=":material/delete:", key=f"del-{item.id}",
                          type="tertiary", help=f"Remove {item.display_name}"):
                 confirm_remove(item)
-        ui.palette_strip(item.colors)
         tags = [t.capitalize() for t in (item.category, item.pattern) if t]
         meta = ", ".join(tags) if tags else "Type not recognized"
         st.html(f'<div style="display:flex;justify-content:space-between;gap:8px">'
@@ -78,9 +115,10 @@ if (target := st.session_state.pop("_goto", None)):
 
 store = state.wardrobe()
 everything = store.list()
+theme.band([i.main_color.hex for i in everything if i.main_color] if everything else None)
 if not everything:
     ui.empty_state("checkroom", "Your wardrobe is empty",
-                   "Analyze a garment and press “Add to wardrobe”, or add our six sample "
+                   "Analyze a garment and press “Add to wardrobe”, or add our sample "
                    "photos to try the filters and outfits.", key="wardrobe-empty",
                    action=("Analyze a garment", _go_analyze),
                    secondary=("Add our sample photos", _add_samples))
@@ -100,7 +138,13 @@ with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
                            placeholder="Any" if patterns else "Model coming soon",
                            disabled=not patterns, width=180)
     st.space("stretch")
-    st.button("Add our sample photos", icon=":material/library_add:", on_click=_add_samples)
+    with st.popover("Add photos", icon=":material/library_add:"):
+        st.button("Add our sample photos", icon=":material/photo_library:",
+                  on_click=_add_samples, width="stretch",
+                  help="Our 21 photos, with their true garment type and pattern")
+        st.button("Add example wardrobe", icon=":material/checkroom:", on_click=_add_examples,
+                  width="stretch", help="28 product photos (12 tops, 12 bottoms, 4 jackets) "
+                                        "from the Fashion Product Images test split")
 color = st.pills("Color", colors, key="wardrobe-color", format_func=str.capitalize)
 
 items = store.list(category=category, pattern=pattern, color=color, query=query or None)
