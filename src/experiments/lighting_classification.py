@@ -700,8 +700,13 @@ def save_accuracy_figure(metrics: pd.DataFrame, path: Path) -> None:
         sub = condition[(condition["model"] == model) & (condition["source"] == source)]
         for variant in VARIANTS:
             rows = sub[sub["preprocessing"] == variant].set_index("condition").reindex(CONDITIONS)
+            style = {"color": "tab:red"} if variant == "reference_patch_grabcut" else {}
             ax.plot(x, rows["accuracy"], marker="o", linewidth=1.8,
-                    label=VARIANT_LABELS[variant])
+                    label=VARIANT_LABELS[variant], **style)
+        subset = (sub[sub["preprocessing"] == "raw_grabcut_subset"]
+                  .set_index("condition").reindex(CONDITIONS))
+        ax.plot(x, subset["accuracy"], color="tab:red", linestyle="--",
+                linewidth=1.8, label=VARIANT_LABELS["raw_grabcut_subset"])
         ax.set_title(MODEL_LABELS[model])
         ax.set_xticks(x, CONDITIONS, rotation=35, ha="right")
         ax.set_ylim(0, 1.02)
