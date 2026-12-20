@@ -378,29 +378,33 @@ open it in Google Colab with a T4 GPU and run the cells in order.
 
 ## Datasets
 
-- DeepFashion / DeepFashion2: categories and attributes
-- Fashionpedia: pattern and attribute labels
-- Fashion Product Images (Kaggle): product photos with clean backgrounds
+- [Fashionpedia](https://fashionpedia.github.io/home/): category, pattern and attribute
+  labels plus segmentation masks; annotations and ontology are licensed
+  [CC BY 4.0](https://fashionpedia.github.io/home/data_license.html)
+- [Fashion Product Images (Small)](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small):
+  Kaggle product photos with clean backgrounds
 - Our own photos: varied lighting and background conditions (`data/test_conditions/`)
 
 Data files are not included in the repository due to their size; see `data/README.md`.
 
 ## Team
 
-| Name | Responsibility |
-|------|----------------|
-|      |                |
-|      |                |
+| Name | GitHub |
+|---|---|
+| Aslı Nur Coşgun | [aslinurcosgun](https://github.com/aslinurcosgun) |
+| Melis Türer | [melisturer](https://github.com/melisturer) |
+| Ekin Demirkaya | [ekindmrky](https://github.com/ekindmrky) |
+| İrem Şura Erkan | [IremXErkan](https://github.com/IremXErkan) |
 
 ## Roadmap
 
-- [ ] Data collection and capturing our own photos
-- [ ] Segmentation module
-- [ ] Illumination correction module
-- [ ] Color analysis (dominant colors, color naming)
-- [ ] Texture features (LBP, GLCM, Gabor, FFT)
-- [ ] Category and pattern classifiers
-- [ ] Wardrobe and outfit engine
-- [ ] Streamlit interface
-- [ ] Before/after experiments and result tables
+- [x] Data collection and capturing our own photos
+- [x] Segmentation module
+- [x] Illumination correction module
+- [x] Color analysis (dominant colors, color naming)
+- [x] Texture features (LBP, GLCM, Gabor, FFT)
+- [x] Category and pattern classifiers
+- [x] Wardrobe and outfit engine
+- [x] Streamlit interface
+- [x] Before/after experiments and result tables
 - [ ] Report and presentation
