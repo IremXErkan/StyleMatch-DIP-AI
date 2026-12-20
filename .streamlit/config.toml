@@ -1,35 +1,62 @@
 # StyleMatch theme. App colors live here and in src/app/theme.py (report figures keep
 # src/stylematch/palette.py).
+#
+# "Swatch book": the app measures true color, so the interface is a neutral swatch book
+# and the garments' own colors are the only strong colors on screen. Light and dark
+# themes: the viewer picks System, Light or Dark in the app menu (top right). The CSS in
+# theme.py follows the chosen theme.
 
 [theme]
-# "Calibrated studio": neutral grays so the UI never tints the garment colors,
-# white cards like the A4 reference sheet, ink for text and actions.
-base = "light"
-primaryColor = "#1E1E1E"              # ink: primary actions, progress, selection
-backgroundColor = "#EFEFEF"           # neutral studio gray (no warm or cool cast)
-secondaryBackgroundColor = "#F6F6F6"  # inputs, a step lighter than the page
-textColor = "#1E1E1E"
-borderColor = "#D9D9D9"
-showWidgetBorder = true
-greenColor = "#2E7D57"                # success
-orangeColor = "#A15C00"               # warning
-redColor = "#B3261E"                  # errors
-linkColor = "#1E1E1E"
-linkUnderline = true
-# System fonts only: no download needed during the presentation (San Francisco on a Mac).
+# System fonts for text: nothing to download during the presentation. The display font
+# (Archivo, for titles and big numbers) is bundled in src/app/static/fonts/.
 font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
-headingFont = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+headingFont = "'Archivo SM', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
 baseFontSize = 16
-headingFontSizes = ["2.25rem", "1.25rem", "1.0625rem"]
-headingFontWeights = [650, 600, 600]
-baseRadius = "8px"
-buttonRadius = "6px"
+headingFontSizes = ["2.5rem", "1.25rem", "1.0625rem"]
+headingFontWeights = [780, 650, 600]
+baseRadius = "4px"                    # crisp corners, like cut paint chips
+buttonRadius = "4px"
+showWidgetBorder = true
+linkUnderline = true
 
-[theme.sidebar]
-backgroundColor = "#E8E8E8"
+[[theme.fontFaces]]
+family = "Archivo SM"
+url = "app/static/fonts/archivo.woff2"
+weight = "100 900"
+style = "normal"
+
+[theme.light]
+base = "light"
+primaryColor = "#151515"              # ink: primary actions, progress, selection
+backgroundColor = "#F4F4F2"           # swatch-book page, a hint lighter than studio gray
+secondaryBackgroundColor = "#EBEBE8"  # inputs and wells
+textColor = "#151515"
+borderColor = "#D6D6D2"
+greenColor = "#2E7D57"
+orangeColor = "#9A5800"
+redColor = "#B3261E"
+linkColor = "#151515"
+
+[theme.light.sidebar]
+backgroundColor = "#EBEBE8"
+
+[theme.dark]
+base = "dark"
+primaryColor = "#F0F0EE"              # ink turns to paper white
+backgroundColor = "#121213"
+secondaryBackgroundColor = "#232325"
+textColor = "#F0F0EE"
+borderColor = "#38383B"
+greenColor = "#5CC28F"
+orangeColor = "#E0A04A"
+redColor = "#F08A80"
+linkColor = "#F0F0EE"
+
+[theme.dark.sidebar]
+backgroundColor = "#1A1A1C"
 
 [client]
-toolbarMode = "minimal"
+toolbarMode = "viewer"                # keeps the app menu with the System/Light/Dark switch
 showErrorDetails = "none"
 
 [browser]
@@ -37,3 +64,4 @@ gatherUsageStats = false
 
 [server]
 maxUploadSize = 15
+enableStaticServing = true            # serves src/app/static (the display font)
