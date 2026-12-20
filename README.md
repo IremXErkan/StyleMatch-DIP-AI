@@ -289,6 +289,9 @@ photos and v1 is better on Fashionpedia, so v1 is kept. Our photo test set is sm
 (20 photos), so these numbers are indicative. Without model files the app still runs
 and shows "model coming soon".
 
+Per-class precision, recall, F1 and support for the two models used by the app are in
+[`app_model_classification_report.md`](reports/tables/app_model_classification_report.md).
+
 ### Classical vs deep: SVM / Random Forest compared with the CNN
 
 ```bash
