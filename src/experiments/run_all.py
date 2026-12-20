@@ -22,6 +22,8 @@ Experiments (each runs in its own process, so one failure does not stop the rest
                        made first by ``fashionpedia_masks.py`` if they are missing (needs
                        the Fashionpedia validation files in ``data/raw/fashionpedia/``);
                        with --quick only ``--figures-only``
+8. lighting/classifier ``lighting_classification.py``: raw vs three DIP variants under
+                       nine simulated lights; omitted by --quick because it is a long run
 
 An experiment whose inputs are missing is skipped with the reason; the exit code
 is 1 only if an experiment that ran failed.
@@ -48,6 +50,10 @@ PHOTO_TYPES = (".jpg", ".jpeg", ".png")
 FASHIONPEDIA = ROOT / "data" / "raw" / "fashionpedia"
 SEG_SAMPLE = ROOT / "data" / "processed" / "fashionpedia_seg"
 SEG_RAW_CSV = ROOT / "reports" / "tables" / "segmentation_comparison_raw.csv"
+LIGHTING_DATA = ROOT / "data" / "processed" / "stylematch_data_v2"
+LIGHTING_MODELS = (ROOT / "models" / "category_resnet18_v2.pt",
+                   ROOT / "models" / "category_resnet18.pt",
+                   ROOT / "models" / "pattern_resnet18.pt")
 
 
 @dataclass
@@ -116,7 +122,20 @@ def plan(quick: bool) -> list[Step]:
         steps.append(Step("Color ablation, real photos", None,
                           f"no photos in {_rel(REAL_PHOTOS)}/ (team Drive)"))
     steps += segmentation_steps(quick)
+    steps.append(lighting_step(quick))
     return steps
+
+
+def lighting_step(quick: bool) -> Step:
+    name = "Lighting classification"
+    if quick:
+        return Step(name, None, "long experiment omitted by --quick")
+    have_data = ((LIGHTING_DATA / "labels.csv").exists()
+                 and (LIGHTING_DATA / "crops").is_dir())
+    have_models = all(path.exists() for path in LIGHTING_MODELS)
+    if have_data and have_models and REAL_LABELS.exists() and has_photos(REAL_PHOTOS):
+        return Step(name, ["lighting_classification.py"])
+    return Step(name, None, "needs stylematch_data_v2, all three CNN models and real photos")
 
 
 def segmentation_steps(quick: bool) -> list[Step]:
