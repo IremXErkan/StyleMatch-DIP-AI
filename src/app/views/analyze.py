@@ -44,6 +44,37 @@ GUIDE = [("crop_portrait", "One garment per photo",
           "Any lamp works, the sheet removes its tint. Avoid hard shadows.")]
 
 
+def _filter_samples(samples: list[services.Sample], category: str,
+                    pattern: str) -> list[services.Sample]:
+    """Filter the sample gallery while keeping its stable manifest order."""
+    return [sample for sample in samples
+            if (category == "All categories" or sample.category == category)
+            and (pattern == "All patterns"
+                 or (sample.pattern or "Not labelled") == pattern)]
+
+
+def _sample_gallery(samples: list[services.Sample]) -> None:
+    st.html('<p class="sm-label">Or try one of our photos</p>')
+    filters = st.columns(2, gap="small")
+    categories = ["All categories", *sorted({s.category for s in samples if s.category})]
+    patterns = ["All patterns", *sorted({s.pattern or "Not labelled" for s in samples})]
+    with filters[0]:
+        category = st.selectbox("Filter by category", categories,
+                                key="sample-category-filter")
+    with filters[1]:
+        pattern = st.selectbox("Filter by pattern", patterns, key="sample-pattern-filter")
+    shown = _filter_samples(samples, category, pattern)
+    st.caption(f"{len(shown)} of {len(samples)} photos")
+    with st.container(key="wells-samples"):
+        for start in range(0, len(shown), 4):
+            for col, sample in zip(st.columns(4, gap="small"), shown[start:start + 4]):
+                with col:
+                    st.image(sample.read(), width="stretch")
+                    st.button(sample.title, key=f"sample-{sample.key}",
+                              on_click=_use_sample, args=(sample,), width="stretch",
+                              help=sample.caption)
+
+
 def photo_input() -> None:
     samples = services.list_samples()
     left, right = st.columns([1, 1], gap="large")
@@ -67,14 +98,7 @@ def photo_input() -> None:
     if not samples:
         return
     st.space("small")
-    st.html('<p class="sm-label">Or try one of our photos</p>')
-    with st.container(key="wells-samples"):
-        for col, sample in zip(st.columns(len(samples), gap="small"), samples):
-            with col:
-                st.image(sample.read(), width="stretch")
-                st.button(sample.title.split(",")[0], key=f"sample-{sample.key}",
-                          on_click=_use_sample, args=(sample,), width="stretch",
-                          help=sample.caption)
+    _sample_gallery(samples)
 
 
 # ---------------------------------------------------------------------------

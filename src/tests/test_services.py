@@ -375,13 +375,15 @@ def _spy_segment(sheet):
 
 def test_bundled_samples_load_and_match_their_manifest():
     samples = services.list_samples()
-    assert 4 <= len(samples) <= 6
+    assert len(samples) == 20
     manifest = json.loads((services.SAMPLES_DIR / "samples.json").read_text("utf-8"))
     assert [s.key for s in samples] == [e["key"] for e in manifest]
+    assert len({s.key for s in samples}) == len({services.image_hash(s.read()) for s in samples})
     for sample in samples:
-        assert sample.title and sample.caption
+        assert sample.title and sample.caption and sample.category
+        assert sample.path.suffix.lower() == ".jpg"
         image = services.decode_image(sample.read())
-        assert max(image.shape[:2]) <= 1024
+        assert max(image.shape[:2]) <= 1200
 
 
 def test_samples_missing_manifest_or_files(tmp_path):

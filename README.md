@@ -73,9 +73,9 @@ are still there after restarting the app; delete the file to start empty. Set
 
 ![Lighting Lab](reports/figures/app_lighting_lab.png)
 
-The six sample photos in `src/app/assets/samples/` are real photos of our own garments
-(listed in `samples.json`; "Navy sweater" has the sheet cropped out to show the
-no-sheet case). Synthetic test scenes are in `samples/synthetic/`
+The 20 sample photos in `src/app/assets/samples/` are resized copies of our real-photo
+test set (listed in `samples.json`). The Analyze gallery can filter them by category or
+pattern. Synthetic test scenes are in `samples/synthetic/`
 (`python src/app/assets/make_samples.py`).
 
 **Design.** The interface is deliberately neutral ("calibrated studio"): a neutral

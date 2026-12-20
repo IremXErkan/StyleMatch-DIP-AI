@@ -623,6 +623,8 @@ class Sample:
     title: str
     caption: str
     path: Path
+    category: str = ""
+    pattern: str = ""
 
     def read(self) -> bytes:
         return self.path.read_bytes()
@@ -638,5 +640,6 @@ def list_samples(folder: Path = SAMPLES_DIR) -> list[Sample]:
     except (OSError, ValueError):
         log.exception("Could not read %s", manifest)
         return []
-    return [Sample(e["key"], e["title"], e.get("caption", ""), folder / e["file"])
+    return [Sample(e["key"], e["title"], e.get("caption", ""), folder / e["file"],
+                   e.get("category", ""), e.get("pattern", ""))
             for e in entries if (folder / e["file"]).exists()]

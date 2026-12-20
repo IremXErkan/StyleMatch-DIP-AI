@@ -1,38 +1,162 @@
 [
   {
-    "key": "checked_shirt",
-    "file": "checked_shirt.jpg",
-    "title": "Checked shirt, sofa",
-    "caption": "Burgundy check, laid flat on a gray sofa, white sheet"
+    "key": "asli_1",
+    "file": "asli_1.jpg",
+    "title": "Gray sweatshirt",
+    "caption": "Gray sweatshirt (small logo) — t-shirt · solid",
+    "category": "t-shirt",
+    "pattern": "solid"
   },
   {
-    "key": "striped_tee",
-    "file": "striped_tee.jpg",
-    "title": "Striped tee, blanket",
-    "caption": "Black and white stripes on a navy blanket, white sheet"
+    "key": "asli_2",
+    "file": "asli_2.jpg",
+    "title": "Black sweatshirt with a large print",
+    "caption": "Black sweatshirt with a large print — t-shirt · printed",
+    "category": "t-shirt",
+    "pattern": "printed"
   },
   {
-    "key": "printed_sweatshirt",
-    "file": "printed_sweatshirt.jpg",
-    "title": "Printed sweatshirt, blanket",
-    "caption": "Large print on black, navy blanket, white sheet"
+    "key": "asli_3",
+    "file": "asli_3.jpg",
+    "title": "White trousers lying diagonally",
+    "caption": "White trousers lying diagonally — pants · solid",
+    "category": "pants",
+    "pattern": "solid"
   },
   {
-    "key": "navy_sweater_no_sheet",
-    "file": "navy_sweater_no_sheet.jpg",
-    "title": "Navy sweater, no sheet",
-    "caption": "On a hanger, wooden wardrobe, sheet cropped out of the photo"
+    "key": "asli_4",
+    "file": "asli_4.jpg",
+    "title": "Beige trousers",
+    "caption": "Beige trousers — pants · solid",
+    "category": "pants",
+    "pattern": "solid"
   },
   {
-    "key": "black_skirt",
-    "file": "black_skirt.jpg",
-    "title": "Black skirt, blanket",
-    "caption": "Short black skirt on a navy blanket, white sheet"
+    "key": "asli_5",
+    "file": "asli_5.jpg",
+    "title": "Striped t-shirt",
+    "caption": "Striped t-shirt — t-shirt · striped",
+    "category": "t-shirt",
+    "pattern": "striped"
   },
   {
-    "key": "white_trousers",
-    "file": "white_trousers.jpg",
-    "title": "White trousers, blanket",
-    "caption": "Lying diagonally on a navy blanket, white sheet"
+    "key": "asli_6",
+    "file": "asli_6.jpg",
+    "title": "Leopard print camisole",
+    "caption": "Leopard print camisole (pattern not in our classes) — t-shirt · pattern not labelled",
+    "category": "t-shirt",
+    "pattern": ""
+  },
+  {
+    "key": "asli_7",
+    "file": "asli_7.jpg",
+    "title": "Yellow strappy crop top",
+    "caption": "Yellow strappy crop top — t-shirt · solid",
+    "category": "t-shirt",
+    "pattern": "solid"
+  },
+  {
+    "key": "asli_8",
+    "file": "asli_8.jpg",
+    "title": "Black skort",
+    "caption": "Black skort — skirt · solid",
+    "category": "skirt",
+    "pattern": "solid"
+  },
+  {
+    "key": "asli_9",
+    "file": "asli_9.jpg",
+    "title": "Black ribbed t-shirt",
+    "caption": "Black ribbed t-shirt — t-shirt · solid",
+    "category": "t-shirt",
+    "pattern": "solid"
+  },
+  {
+    "key": "asli_10",
+    "file": "asli_10.jpg",
+    "title": "Gray pleated skirt",
+    "caption": "Gray pleated skirt — skirt · solid",
+    "category": "skirt",
+    "pattern": "solid"
+  },
+  {
+    "key": "sura_1",
+    "file": "sura_1.jpg",
+    "title": "Jeans on a hanger",
+    "caption": "Jeans on a hanger — pants · solid",
+    "category": "pants",
+    "pattern": "solid"
+  },
+  {
+    "key": "sura_2",
+    "file": "sura_2.jpg",
+    "title": "Navy half-zip sweater on a hanger",
+    "caption": "Navy half-zip sweater on a hanger — sweater · solid",
+    "category": "sweater",
+    "pattern": "solid"
+  },
+  {
+    "key": "sura_3",
+    "file": "sura_3.jpg",
+    "title": "Striped sweater on a hanger",
+    "caption": "Striped sweater on a hanger — sweater · striped",
+    "category": "sweater",
+    "pattern": "striped"
+  },
+  {
+    "key": "sura_4",
+    "file": "sura_4.jpg",
+    "title": "Denim dress on a hanger",
+    "caption": "Denim dress on a hanger — dress · solid",
+    "category": "dress",
+    "pattern": "solid"
+  },
+  {
+    "key": "sura_5",
+    "file": "sura_5.jpg",
+    "title": "Brown long-sleeve top on a hanger",
+    "caption": "Brown long-sleeve top on a hanger — t-shirt · solid",
+    "category": "t-shirt",
+    "pattern": "solid"
+  },
+  {
+    "key": "extra_1",
+    "file": "extra_1.jpg",
+    "title": "Khaki tank top with rhinestones",
+    "caption": "Khaki tank top with rhinestones — t-shirt · solid",
+    "category": "t-shirt",
+    "pattern": "solid"
+  },
+  {
+    "key": "extra_2",
+    "file": "extra_2.jpg",
+    "title": "Striped tank top",
+    "caption": "Striped tank top — t-shirt · striped",
+    "category": "t-shirt",
+    "pattern": "striped"
+  },
+  {
+    "key": "extra_3",
+    "file": "extra_3.jpg",
+    "title": "Burgundy checked shirt",
+    "caption": "Burgundy checked shirt — shirt · checked",
+    "category": "shirt",
+    "pattern": "checked"
+  },
+  {
+    "key": "extra_4",
+    "file": "extra_4.jpg",
+    "title": "White grid shirt",
+    "caption": "White grid shirt — shirt · checked",
+    "category": "shirt",
+    "pattern": "checked"
+  },
+  {
+    "key": "extra_5",
+    "file": "extra_5.jpg",
+    "title": "Denim skirt with a belt",
+    "caption": "Denim skirt with a belt — skirt · solid",
+    "category": "skirt",
+    "pattern": "solid"
   }
 ]
