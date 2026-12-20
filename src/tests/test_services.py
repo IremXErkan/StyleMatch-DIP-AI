@@ -85,6 +85,23 @@ def test_downscale_keeps_aspect_and_never_upscales():
     assert services.downscale(small) is small
 
 
+def test_rembg_segmentation_reuses_the_cached_session(monkeypatch):
+    image = np.zeros((24, 32, 3), np.uint8)
+    cached_session = object()
+    calls = []
+
+    monkeypatch.setattr(services, "_rembg_session", lambda: cached_session)
+
+    def fake_segment(img, method, **kwargs):
+        calls.append((method, kwargs))
+        return np.full(img.shape[:2], 255, np.uint8)
+
+    monkeypatch.setattr(services, "segment", fake_segment)
+    mask = services.segment_garment(image, "rembg")
+    assert np.all(mask == 255)
+    assert calls == [("rembg", {"session": cached_session})]
+
+
 def test_crop_and_thumbnail():
     image = np.full((100, 200, 3), 255, np.uint8)
     mask = np.zeros((100, 200), np.uint8)

@@ -104,6 +104,14 @@ def _caches() -> dict[str, LRUCache]:
     return {"analysis": LRUCache(48), "lab": LRUCache(16)}
 
 
+@st.cache_resource(show_spinner=False)
+def _rembg_session():
+    """One shared U²-Net session; creating it loads the model weights."""
+    from rembg import new_session
+
+    return new_session("u2net")
+
+
 # ---------------------------------------------------------------------------
 # Images
 # ---------------------------------------------------------------------------
@@ -163,7 +171,8 @@ def segment_garment(image_bgr: np.ndarray, method: str = "grabcut",
     if method == "grabcut":
         mask = grabcut_garment(small, sure)
     else:
-        mask = segment(small, method=method)
+        kwargs = {"session": _rembg_session()} if method == "rembg" else {}
+        mask = segment(small, method=method, **kwargs)
         if sure is not None:
             mask[sure > 0] = 0
             mask = largest_component(mask)
@@ -221,7 +230,11 @@ WHITE_BALANCE_OPTIONS = {
     "shades_of_gray": "Shades of Gray",
 }
 WB_STATS_OPTIONS = {"background": "Background", "image": "Whole image", "garment": "Garment"}
-SEGMENTATION_OPTIONS = {"grabcut": "GrabCut", "otsu": "Otsu threshold"}
+SEGMENTATION_OPTIONS = {
+    "grabcut": "GrabCut",
+    "otsu": "Otsu threshold",
+    "rembg": "U²-Net",
+}
 
 
 @dataclass(frozen=True)

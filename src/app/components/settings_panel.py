@@ -64,7 +64,9 @@ def settings_popover(prefix: str) -> Settings:
                      format_func=SEGMENTATION_OPTIONS.get, key=key, horizontal=True,
                      on_change=_sync, args=("segmentation", key),
                      help="GrabCut is a graph cut and the most reliable. Otsu thresholds "
-                          "the color distance to the border and is faster.")
+                          "the color distance to the border and is faster. U²-Net is a "
+                          "deep background-removal model; its cached session makes repeated "
+                          "analyses faster.")
         st.button("Reset to recommended", icon=":material/restart_alt:", key=f"{prefix}-reset",
                   on_click=_reset, args=(prefix,), disabled=current.is_default,
                   type="tertiary")
