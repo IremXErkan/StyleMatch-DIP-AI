@@ -81,3 +81,37 @@ def test_runner_up_is_the_second_most_likely_label(model_dir):
     assert result.category_runner_up != result.category
     assert result.category_runner_up_confidence <= result.category_confidence
     assert result.pattern_runner_up is None              # no pattern model
+
+
+def _old_garment_crop(image_bgr, mask):
+    """garment_crop as it was before garment_box existed (reference for the test below)."""
+    h, w = image_bgr.shape[:2]
+    if mask is not None and mask.shape[:2] == (h, w) and (mask > 0).any():
+        ys, xs = np.nonzero(mask > 0)
+        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        mx, my = P.CROP_MARGIN * (x1 - x0), P.CROP_MARGIN * (y1 - y0)
+        x0, y0 = max(0, int(x0 - mx)), max(0, int(y0 - my))
+        x1, y1 = min(w, int(np.ceil(x1 + mx))), min(h, int(np.ceil(y1 + my)))
+        return image_bgr[y0:y1, x0:x1]
+    return image_bgr
+
+
+def _masks(shape):
+    h, w = shape
+    empty = np.zeros(shape, np.uint8)
+    box = empty.copy(); box[50:250, 40:160] = 255
+    border = empty.copy(); border[0:120, 150:w] = 255           # touches top and right
+    full = np.full(shape, 255, np.uint8)
+    pixel = empty.copy(); pixel[h - 1, 0] = 255                  # one corner pixel
+    odd = empty.copy(); odd[7:211, 13:97] = 1; odd[260:299, 3:5] = 9
+    return [None, empty, box, border, full, pixel, odd, np.zeros((5, 5), np.uint8)]
+
+
+def test_garment_crop_is_unchanged_and_matches_garment_box():
+    rng = np.random.default_rng(0)
+    image = rng.integers(0, 256, (300, 200, 3), dtype=np.uint8)
+    for mask in _masks(image.shape[:2]):
+        crop, old = P.garment_crop(image, mask), _old_garment_crop(image, mask)
+        assert crop.shape == old.shape and np.array_equal(crop, old)
+        x0, y0, x1, y1 = P.garment_box(image, mask)
+        assert np.array_equal(image[y0:y1, x0:x1], crop)

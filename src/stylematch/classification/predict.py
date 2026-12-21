@@ -108,17 +108,29 @@ def _load(path: str):
         return None
 
 
-def garment_crop(image_bgr: np.ndarray, mask: np.ndarray | None) -> np.ndarray:
-    """Bounding box of the mask plus a small margin (whole image without a mask)."""
+def _usable_mask(image_bgr: np.ndarray, mask: np.ndarray | None) -> bool:
+    return mask is not None and mask.shape[:2] == image_bgr.shape[:2] and bool((mask > 0).any())
+
+
+def garment_box(image_bgr: np.ndarray, mask: np.ndarray | None) -> tuple[int, int, int, int]:
+    """(x0, y0, x1, y1) of the mask box plus a small margin (whole image without a mask)."""
     h, w = image_bgr.shape[:2]
-    if mask is not None and mask.shape[:2] == (h, w) and (mask > 0).any():
+    if _usable_mask(image_bgr, mask):
         ys, xs = np.nonzero(mask > 0)
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         mx, my = CROP_MARGIN * (x1 - x0), CROP_MARGIN * (y1 - y0)
         x0, y0 = max(0, int(x0 - mx)), max(0, int(y0 - my))
         x1, y1 = min(w, int(np.ceil(x1 + mx))), min(h, int(np.ceil(y1 + my)))
-        return image_bgr[y0:y1, x0:x1]
-    return image_bgr
+        return x0, y0, x1, y1
+    return 0, 0, w, h
+
+
+def garment_crop(image_bgr: np.ndarray, mask: np.ndarray | None) -> np.ndarray:
+    """Bounding box of the mask plus a small margin (whole image without a mask)."""
+    if not _usable_mask(image_bgr, mask):
+        return image_bgr
+    x0, y0, x1, y1 = garment_box(image_bgr, mask)
+    return image_bgr[y0:y1, x0:x1]
 
 
 def to_tensor(image_bgr: np.ndarray):
