@@ -5,7 +5,8 @@
     "title": "Gray sweatshirt",
     "caption": "Gray sweatshirt (small logo) — t-shirt · solid",
     "category": "t-shirt",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "men"
   },
   {
     "key": "asli_2",
@@ -13,7 +14,8 @@
     "title": "Black sweatshirt with a large print",
     "caption": "Black sweatshirt with a large print — t-shirt · printed",
     "category": "t-shirt",
-    "pattern": "printed"
+    "pattern": "printed",
+    "gender": "men"
   },
   {
     "key": "asli_3",
@@ -21,7 +23,8 @@
     "title": "White trousers lying diagonally",
     "caption": "White trousers lying diagonally — pants · solid",
     "category": "pants",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "men"
   },
   {
     "key": "asli_4",
@@ -29,7 +32,8 @@
     "title": "Beige trousers",
     "caption": "Beige trousers — pants · solid",
     "category": "pants",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "men"
   },
   {
     "key": "asli_5",
@@ -37,7 +41,8 @@
     "title": "Striped t-shirt",
     "caption": "Striped t-shirt — t-shirt · striped",
     "category": "t-shirt",
-    "pattern": "striped"
+    "pattern": "striped",
+    "gender": "women"
   },
   {
     "key": "asli_6",
@@ -45,7 +50,8 @@
     "title": "Leopard print camisole",
     "caption": "Leopard print camisole (pattern not in our classes) — t-shirt · pattern not labelled",
     "category": "t-shirt",
-    "pattern": ""
+    "pattern": "",
+    "gender": "women"
   },
   {
     "key": "asli_7",
@@ -53,7 +59,8 @@
     "title": "Yellow strappy crop top",
     "caption": "Yellow strappy crop top — t-shirt · solid",
     "category": "t-shirt",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "women"
   },
   {
     "key": "asli_8",
@@ -61,7 +68,8 @@
     "title": "Black skort",
     "caption": "Black skort — skirt · solid",
     "category": "skirt",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "women"
   },
   {
     "key": "asli_9",
@@ -69,7 +77,8 @@
     "title": "Black ribbed t-shirt",
     "caption": "Black ribbed t-shirt — t-shirt · solid",
     "category": "t-shirt",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "women"
   },
   {
     "key": "asli_10",
@@ -77,7 +86,8 @@
     "title": "Gray pleated skirt",
     "caption": "Gray pleated skirt — skirt · solid",
     "category": "skirt",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "women"
   },
   {
     "key": "sura_1",
@@ -85,7 +95,8 @@
     "title": "Jeans on a hanger",
     "caption": "Jeans on a hanger — pants · solid",
     "category": "pants",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "unisex"
   },
   {
     "key": "sura_2",
@@ -93,7 +104,8 @@
     "title": "Navy half-zip sweater on a hanger",
     "caption": "Navy half-zip sweater on a hanger — sweater · solid",
     "category": "sweater",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "unisex"
   },
   {
     "key": "sura_2_no_sheet",
@@ -101,7 +113,8 @@
     "title": "Navy sweater, no sheet",
     "caption": "Navy half-zip sweater, white sheet cropped out — sweater · solid",
     "category": "sweater",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "unisex"
   },
   {
     "key": "sura_3",
@@ -109,7 +122,8 @@
     "title": "Striped sweater on a hanger",
     "caption": "Striped sweater on a hanger — sweater · striped",
     "category": "sweater",
-    "pattern": "striped"
+    "pattern": "striped",
+    "gender": "women"
   },
   {
     "key": "sura_4",
@@ -117,7 +131,8 @@
     "title": "Denim dress on a hanger",
     "caption": "Denim dress on a hanger — dress · solid",
     "category": "dress",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "women"
   },
   {
     "key": "sura_5",
@@ -125,7 +140,8 @@
     "title": "Brown long-sleeve top on a hanger",
     "caption": "Brown long-sleeve top on a hanger — t-shirt · solid",
     "category": "t-shirt",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "women"
   },
   {
     "key": "extra_1",
@@ -133,7 +149,8 @@
     "title": "Khaki tank top with rhinestones",
     "caption": "Khaki tank top with rhinestones — t-shirt · solid",
     "category": "t-shirt",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "women"
   },
   {
     "key": "extra_2",
@@ -141,7 +158,8 @@
     "title": "Striped tank top",
     "caption": "Striped tank top — t-shirt · striped",
     "category": "t-shirt",
-    "pattern": "striped"
+    "pattern": "striped",
+    "gender": "women"
   },
   {
     "key": "extra_3",
@@ -149,7 +167,8 @@
     "title": "Burgundy checked shirt",
     "caption": "Burgundy checked shirt — shirt · checked",
     "category": "shirt",
-    "pattern": "checked"
+    "pattern": "checked",
+    "gender": "women"
   },
   {
     "key": "extra_4",
@@ -157,7 +176,8 @@
     "title": "White grid shirt",
     "caption": "White grid shirt — shirt · checked",
     "category": "shirt",
-    "pattern": "checked"
+    "pattern": "checked",
+    "gender": "women"
   },
   {
     "key": "extra_5",
@@ -165,6 +185,7 @@
     "title": "Denim skirt with a belt",
     "caption": "Denim skirt with a belt — skirt · solid",
     "category": "skirt",
-    "pattern": "solid"
+    "pattern": "solid",
+    "gender": "women"
   }
 ]

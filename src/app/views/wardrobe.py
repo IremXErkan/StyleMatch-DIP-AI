@@ -38,7 +38,7 @@ def _add_photos(photos: list[services.Sample], done: str) -> None:
                 continue
             store.add(services.make_wardrobe_item(analysis, photo.title,
                                                   photo.category or None,
-                                                  photo.pattern or None))
+                                                  photo.pattern or None, gender=photo.gender))
             added += 1
     st.toast(f"{done}: {added} added" if added else "These photos are already in your wardrobe",
              icon=":material/check_circle:")
@@ -56,6 +56,9 @@ def _add_examples() -> None:
 
 def _outfits_with(item: WardrobeItem) -> None:
     st.session_state["outfit-anchor"] = item.id
+    if item.gender in ("women", "men"):
+        st.session_state["saved-outfit-gender"] = item.gender
+        st.session_state["outfit-gender"] = item.gender
     st.session_state["_goto"] = "views/outfits.py"
 
 
@@ -64,7 +67,8 @@ def _go_analyze() -> None:
 
 
 def _clear_filters() -> None:
-    for key in ("wardrobe-search", "wardrobe-color", "wardrobe-category", "wardrobe-pattern"):
+    for key in ("wardrobe-search", "wardrobe-color", "wardrobe-category", "wardrobe-pattern",
+                "wardrobe-gender"):
         st.session_state.pop(key, None)
 
 
@@ -101,7 +105,7 @@ def garment_card(item: WardrobeItem) -> None:
             if st.button("", icon=":material/delete:", key=f"del-{item.id}",
                          type="tertiary", help=f"Remove {item.display_name}"):
                 confirm_remove(item)
-        tags = [t.capitalize() for t in (item.category, item.pattern) if t]
+        tags = [t.capitalize() for t in (item.category, item.pattern, item.gender) if t]
         meta = ", ".join(tags) if tags else "Type not recognized"
         st.html(f'<div style="display:flex;justify-content:space-between;gap:8px">'
                 f'<span class="sm-caption">{escape(meta)}</span>'
@@ -145,9 +149,12 @@ with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
         st.button("Add example wardrobe", icon=":material/checkroom:", on_click=_add_examples,
                   width="stretch", help="28 product photos (12 tops, 12 bottoms, 4 jackets) "
                                         "from the Fashion Product Images test split")
+gender = st.radio("Wardrobe", ["all", "women", "men"], horizontal=True,
+                  format_func=str.capitalize, key="wardrobe-gender")
 color = st.pills("Color", colors, key="wardrobe-color", format_func=str.capitalize)
 
-items = store.list(category=category, pattern=pattern, color=color, query=query or None)
+items = store.list(category=category, pattern=pattern, color=color, query=query or None,
+                   gender=None if gender == "all" else gender)
 st.html(f'<p class="sm-caption">Showing {len(items)} of {len(everything)} garment'
         f'{"s" if len(everything) != 1 else ""}</p>')
 if not items:

@@ -6,8 +6,8 @@ Contract for the teammate who writes the SQLite store:
 * ``add`` stores a copy of the item and returns its id (use ``item.id``).
 * ``list(**filters)`` supports the keyword filters ``category``, ``pattern``,
   ``color`` (a color name such as ``"navy"``, matched against all dominant
-  colors) and ``query`` (case-insensitive text search over name, category,
-  pattern and color names). ``None`` means "no filter". Newest items first.
+  colors), ``gender`` (selected gender plus unisex), and ``query`` (case-insensitive
+  text search over name, category, pattern and color names). ``None`` means "no filter". Newest items first.
 * ``remove`` of an unknown id does nothing.
 
 ``InMemoryStore`` is the reference implementation. The app uses
@@ -37,6 +37,7 @@ class WardrobeItem:
     name: str = ""                         # optional display name
     id: str = field(default_factory=new_item_id)
     created: datetime = field(default_factory=datetime.now)
+    gender: str = "unisex"
 
     @property
     def main_color(self) -> DominantColor | None:
@@ -58,8 +59,11 @@ class WardrobeStore(Protocol):
 
 
 def matches(item: WardrobeItem, category: str | None = None, pattern: str | None = None,
-            color: str | None = None, query: str | None = None) -> bool:
+            color: str | None = None, query: str | None = None,
+            gender: str | None = None) -> bool:
     """The filter semantics every store implementation should follow."""
+    if gender is not None and item.gender not in (gender, "unisex"):
+        return False
     color_names = {c.name for c in item.colors}
     if category is not None and item.category != category:
         return False

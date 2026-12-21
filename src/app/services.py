@@ -604,13 +604,13 @@ def thumbnail(image_bgr: np.ndarray, mask: np.ndarray, size: int = 320) -> bytes
 
 
 def make_wardrobe_item(analysis: Analysis, name: str = "", category: str | None = None,
-                       pattern: str | None = None) -> WardrobeItem:
+                       pattern: str | None = None, gender: str = "unisex") -> WardrobeItem:
     """A wardrobe item from an analysis; ``category``/``pattern`` replace the model's
     guess when the true labels are known (our sample and example photos)."""
     pred = analysis.prediction
     return WardrobeItem(thumbnail=thumbnail(analysis.corrected, analysis.mask),
                         colors=list(analysis.colors), category=category or pred.category,
-                        pattern=pattern or pred.pattern, name=name)
+                        pattern=pattern or pred.pattern, name=name, gender=gender)
 
 
 def color_distance(a: DominantColor, b: DominantColor) -> float:
@@ -629,6 +629,7 @@ class Sample:
     path: Path
     category: str = ""
     pattern: str = ""
+    gender: str = "unisex"
 
     def read(self) -> bytes:
         return self.path.read_bytes()
@@ -646,7 +647,7 @@ def list_samples(folder: Path = SAMPLES_DIR, manifest_name: str = "samples.json"
         log.exception("Could not read %s", manifest)
         return []
     return [Sample(e["key"], e["title"], e.get("caption", ""), folder / e["file"],
-                   e.get("category", ""), e.get("pattern", ""))
+                   e.get("category", ""), e.get("pattern", ""), e.get("gender", "unisex"))
             for e in entries if (folder / e["file"]).exists()]
 
 

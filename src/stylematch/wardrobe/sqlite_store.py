@@ -5,7 +5,7 @@
 ``InMemoryStore`` (it uses the shared ``matches`` function). One table:
 
     items(id TEXT PRIMARY KEY, name, category, pattern, colors_json,
-          thumbnail BLOB, created TEXT)
+          thumbnail BLOB, created TEXT, gender TEXT)
 
 ``colors_json`` is the list of dominant colors (bgr, lab, ratio, name) as JSON.
 A connection is opened per call, so the store is safe to use from Streamlit's
@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS items (
     pattern     TEXT,
     colors_json TEXT NOT NULL,
     thumbnail   BLOB NOT NULL,
-    created     TEXT NOT NULL
+    created     TEXT NOT NULL,
+    gender      TEXT NOT NULL DEFAULT 'unisex'
 )
 """
 
@@ -62,7 +63,11 @@ class SQLiteStore:
         self.path = Path(path) if path is not None else db_path()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as con, con:
+            con.execute("BEGIN IMMEDIATE")
             con.execute(_SCHEMA)
+            columns = {row[1] for row in con.execute("PRAGMA table_info(items)")}
+            if "gender" not in columns:
+                con.execute("ALTER TABLE items ADD COLUMN gender TEXT NOT NULL DEFAULT 'unisex'")
 
     def _connect(self) -> sqlite3.Connection:
         return sqlite3.connect(self.path, timeout=10)
@@ -70,20 +75,21 @@ class SQLiteStore:
     def add(self, item: WardrobeItem) -> str:
         with closing(self._connect()) as con, con:
             con.execute(
-                "INSERT OR REPLACE INTO items VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT OR REPLACE INTO items (id, name, category, pattern, colors_json, "
+                "thumbnail, created, gender) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (item.id, item.name, item.category, item.pattern,
                  _colors_to_json(item.colors), sqlite3.Binary(item.thumbnail),
-                 item.created.isoformat()))
+                 item.created.isoformat(), item.gender))
         return item.id
 
     def _all(self) -> list[WardrobeItem]:
         with closing(self._connect()) as con:
             rows = con.execute("SELECT id, name, category, pattern, colors_json, "
-                               "thumbnail, created FROM items").fetchall()
+                               "thumbnail, created, gender FROM items").fetchall()
         return [WardrobeItem(thumbnail=bytes(thumb), colors=_colors_from_json(colors),
                              category=category, pattern=pattern, name=name, id=item_id,
-                             created=datetime.fromisoformat(created))
-                for item_id, name, category, pattern, colors, thumb, created in rows]
+                             created=datetime.fromisoformat(created), gender=gender)
+                for item_id, name, category, pattern, colors, thumb, created, gender in rows]
 
     def list(self, **filters) -> list[WardrobeItem]:
         items = [i for i in self._all() if matches(i, **filters)]

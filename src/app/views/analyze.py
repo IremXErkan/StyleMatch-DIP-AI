@@ -184,7 +184,10 @@ def color_results(a: services.Analysis, colors_col, compare_col) -> None:
 
 
 def _add_to_wardrobe(a: services.Analysis, key: str, name_key: str) -> None:
-    item = services.make_wardrobe_item(a, st.session_state.get(name_key, "").strip())
+    gender = st.session_state.get("analyze-gender", "unisex")
+    st.session_state["last-garment-gender"] = gender
+    item = services.make_wardrobe_item(a, st.session_state.get(name_key, "").strip(),
+                                      gender=gender)
     state.wardrobe().add(item)
     st.session_state.setdefault("added", set()).add(key)
     st.toast(f"Added “{item.display_name}” to your wardrobe", icon=":material/check_circle:")
@@ -202,6 +205,12 @@ def result_panel(a: services.Analysis, source: state.PhotoSource) -> None:
         name_key = f"name-{key[0]}"
         st.text_input("Name in your wardrobe", key=name_key,
                       placeholder=f"{main} {kind}".strip().capitalize(), max_chars=40)
+        genders = ["women", "men", "unisex"]
+        st.session_state.setdefault("analyze-gender",
+                                    st.session_state.get("last-garment-gender", "unisex"))
+        gender = st.selectbox("Wardrobe category", genders, format_func=str.capitalize,
+                              key="analyze-gender", disabled=added)
+        st.session_state["last-garment-gender"] = gender
         st.button("Added to wardrobe" if added else "Add to wardrobe",
                   icon=":material/check:" if added else ":material/add:",
                   type="primary", width="stretch", disabled=added or not a.colors,

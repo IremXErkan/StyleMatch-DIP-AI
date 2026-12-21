@@ -25,7 +25,12 @@ theme.page_header("Outfits", "Combinations from your wardrobe, scored by how wel
 if (target := st.session_state.pop("_goto", None)):
     st.switch_page(target)
 
-items = state.wardrobe().list()
+st.session_state.setdefault("outfit-gender",
+                            st.session_state.get("saved-outfit-gender", "women"))
+gender = st.radio("Outfits for", ["women", "men"], horizontal=True,
+                  format_func=str.capitalize, key="outfit-gender")
+st.session_state["saved-outfit-gender"] = gender
+items = state.wardrobe().list(gender=gender)
 if len(items) < MIN_ITEMS:
     theme.band()
     ui.empty_state("styler", "Add a few garments first",
@@ -48,7 +53,7 @@ anchor_id = st.selectbox(
 anchor = by_id.get(anchor_id)
 
 try:
-    outfits = recommend(items, top_k=9 if anchor else 6, anchor=anchor)
+    outfits = recommend(items, top_k=9 if anchor else 6, anchor=anchor, gender=gender)
 except Exception:  # noqa: BLE001 - the engine must never break the page
     log.exception("Outfit recommendation failed")
     outfits = []

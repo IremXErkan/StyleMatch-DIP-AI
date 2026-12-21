@@ -162,9 +162,15 @@ def _usable(items: list[WardrobeItem], roles: tuple[str, ...]) -> list[WardrobeI
     return [i for i in items if i.category in roles and i.main_color is not None]
 
 
+def _compatible(*items: WardrobeItem) -> bool:
+    return len({item.gender for item in items if item.gender != "unisex"}) <= 1
+
+
 def _best_outer(top, bottom, outers) -> WardrobeItem | None:
     best, best_score = None, OUTER_MIN_SCORE
     for jacket in outers:
+        if not _compatible(top, bottom, jacket):
+            continue
         s = min(color_harmony(jacket.main_color, top.main_color)[1],
                 color_harmony(jacket.main_color, bottom.main_color)[1])
         if s >= best_score:
@@ -202,24 +208,30 @@ def _candidates(items: list[WardrobeItem], anchor: WardrobeItem | None) -> list[
     tops, bottoms = _usable(items, TOPS), _usable(items, BOTTOMS)
     outers = _usable(items, OUTERS)
     if anchor is None:
-        return [score_pair(t, b, outers) for t in tops for b in bottoms]
+        return [score_pair(t, b, outers) for t in tops for b in bottoms
+                if _compatible(t, b)]
     if not can_anchor(anchor):
         return []
     if anchor.category in TOPS:
-        return [score_pair(anchor, b, outers) for b in bottoms]
+        return [score_pair(anchor, b, outers) for b in bottoms if _compatible(anchor, b)]
     if anchor.category in BOTTOMS:
-        return [score_pair(t, anchor, outers) for t in tops]
-    return [_with_outer(score_pair(t, b), anchor) for t in tops for b in bottoms]
+        return [score_pair(t, anchor, outers) for t in tops if _compatible(t, anchor)]
+    return [_with_outer(score_pair(t, b), anchor) for t in tops for b in bottoms
+            if _compatible(t, b, anchor)]
 
 
 def recommend(items: list[WardrobeItem], top_k: int = 5,
-              anchor: WardrobeItem | None = None) -> list[Outfit]:
+              anchor: WardrobeItem | None = None, gender: str | None = None) -> list[Outfit]:
     """Recommend at most ``top_k`` outfits from the wardrobe, best first.
 
     With ``anchor`` every outfit contains that garment (see step 6 above); a dress or
     a garment without a type or color gives ``[]``.
     """
     try:
+        if gender is not None:
+            if anchor is not None and anchor.gender not in (gender, "unisex"):
+                return []
+            items = [item for item in items if item.gender in (gender, "unisex")]
         candidates = _candidates(items, anchor)
         order = {i.id: n for n, i in enumerate(items)}
         order.setdefault(anchor.id if anchor else "", len(order))

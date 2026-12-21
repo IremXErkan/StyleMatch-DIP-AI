@@ -68,6 +68,7 @@ def test_wardrobe_samples_get_their_true_labels_and_make_outfits():
     assert len(stored) == len(samples)
     for item in stored:                   # the label, not the model's guess
         assert item.category == samples[item.name].category
+        assert item.gender == samples[item.name].gender
         if samples[item.name].pattern:    # no pattern label (leopard): the model decides
             assert item.pattern == samples[item.name].pattern
     next(b for b in app.button if b.label == "Add our sample photos").click().run()

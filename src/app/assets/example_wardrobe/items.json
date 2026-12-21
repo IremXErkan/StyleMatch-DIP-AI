@@ -6,7 +6,8 @@
     "caption": "Red sleeveless tee, Fashion Product Images test split (t-shirt, solid)",
     "category": "t-shirt",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_9767",
@@ -15,7 +16,8 @@
     "caption": "Blue sports tee, Fashion Product Images test split (t-shirt, solid)",
     "category": "t-shirt",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_12590",
@@ -24,7 +26,8 @@
     "caption": "White printed tee, Fashion Product Images test split (t-shirt, printed)",
     "category": "t-shirt",
     "pattern": "printed",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "unisex"
   },
   {
     "key": "product_38624",
@@ -33,7 +36,8 @@
     "caption": "Navy striped polo, Fashion Product Images test split (t-shirt, striped)",
     "category": "t-shirt",
     "pattern": "striped",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_12371",
@@ -42,7 +46,8 @@
     "caption": "Gray checked shirt, Fashion Product Images test split (shirt, checked)",
     "category": "shirt",
     "pattern": "checked",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_17726",
@@ -51,7 +56,8 @@
     "caption": "Purple striped shirt, Fashion Product Images test split (shirt, striped)",
     "category": "shirt",
     "pattern": "striped",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_14752",
@@ -60,7 +66,8 @@
     "caption": "White dress shirt, Fashion Product Images test split (shirt, solid)",
     "category": "shirt",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_37763",
@@ -69,7 +76,8 @@
     "caption": "Coral linen shirt, Fashion Product Images test split (shirt, striped)",
     "category": "shirt",
     "pattern": "striped",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_18569",
@@ -78,7 +86,8 @@
     "caption": "Rust V-neck sweater, Fashion Product Images test split (sweater, solid)",
     "category": "sweater",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_22626",
@@ -87,7 +96,8 @@
     "caption": "Charcoal sweater, Fashion Product Images test split (sweater, solid)",
     "category": "sweater",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "unisex"
   },
   {
     "key": "product_18969",
@@ -96,7 +106,8 @@
     "caption": "Indigo V-neck sweater, Fashion Product Images test split (sweater, solid)",
     "category": "sweater",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_14092",
@@ -105,7 +116,8 @@
     "caption": "Green striped sweater, Fashion Product Images test split (sweater, striped)",
     "category": "sweater",
     "pattern": "striped",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "women"
   },
   {
     "key": "product_31111",
@@ -114,7 +126,8 @@
     "caption": "Navy jeans, Fashion Product Images test split (pants, solid)",
     "category": "pants",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "unisex"
   },
   {
     "key": "product_13248",
@@ -123,7 +136,8 @@
     "caption": "Black trousers, Fashion Product Images test split (pants, solid)",
     "category": "pants",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "unisex"
   },
   {
     "key": "product_13781",
@@ -132,7 +146,8 @@
     "caption": "Light gray trousers, Fashion Product Images test split (pants, solid)",
     "category": "pants",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_27906",
@@ -141,7 +156,8 @@
     "caption": "Cream chinos, Fashion Product Images test split (pants, solid)",
     "category": "pants",
     "pattern": "solid",
-    "labelled_by": "us (pattern)"
+    "labelled_by": "us (pattern)",
+    "gender": "unisex"
   },
   {
     "key": "product_8885",
@@ -150,7 +166,8 @@
     "caption": "Olive trousers, Fashion Product Images test split (pants, solid)",
     "category": "pants",
     "pattern": "solid",
-    "labelled_by": "us (pattern)"
+    "labelled_by": "us (pattern)",
+    "gender": "men"
   },
   {
     "key": "product_13300",
@@ -159,7 +176,8 @@
     "caption": "Beige shorts, Fashion Product Images test split (shorts, solid)",
     "category": "shorts",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_13293",
@@ -168,7 +186,8 @@
     "caption": "White shorts, Fashion Product Images test split (shorts, solid)",
     "category": "shorts",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_9345",
@@ -177,7 +196,8 @@
     "caption": "Green checked shorts, Fashion Product Images test split (shorts, checked)",
     "category": "shorts",
     "pattern": "checked",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_15333",
@@ -186,7 +206,8 @@
     "caption": "Navy sports shorts, Fashion Product Images test split (shorts, solid)",
     "category": "shorts",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_13340",
@@ -195,7 +216,8 @@
     "caption": "Black mini skirt, Fashion Product Images test split (skirt, solid)",
     "category": "skirt",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "women"
   },
   {
     "key": "product_29171",
@@ -204,7 +226,8 @@
     "caption": "Denim tiered skirt, Fashion Product Images test split (skirt, solid)",
     "category": "skirt",
     "pattern": "solid",
-    "labelled_by": "us (pattern)"
+    "labelled_by": "us (pattern)",
+    "gender": "women"
   },
   {
     "key": "product_25931",
@@ -213,7 +236,8 @@
     "caption": "Pink pencil skirt, Fashion Product Images test split (skirt, solid)",
     "category": "skirt",
     "pattern": "solid",
-    "labelled_by": "us (pattern)"
+    "labelled_by": "us (pattern)",
+    "gender": "women"
   },
   {
     "key": "product_15012",
@@ -222,7 +246,8 @@
     "caption": "Blue puffer jacket, Fashion Product Images test split (jacket, solid)",
     "category": "jacket",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_20376",
@@ -231,7 +256,8 @@
     "caption": "Purple hooded jacket, Fashion Product Images test split (jacket, solid)",
     "category": "jacket",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "women"
   },
   {
     "key": "product_15006",
@@ -240,7 +266,8 @@
     "caption": "White track jacket, Fashion Product Images test split (jacket, solid)",
     "category": "jacket",
     "pattern": "solid",
-    "labelled_by": "dataset"
+    "labelled_by": "dataset",
+    "gender": "men"
   },
   {
     "key": "product_9532",
@@ -249,6 +276,7 @@
     "caption": "Orange windbreaker, Fashion Product Images test split (jacket, solid)",
     "category": "jacket",
     "pattern": "solid",
-    "labelled_by": "us (pattern)"
+    "labelled_by": "us (pattern)",
+    "gender": "unisex"
   }
 ]
