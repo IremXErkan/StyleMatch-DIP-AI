@@ -1,5 +1,6 @@
 """Smoke tests: every screen runs headless without an exception."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -80,9 +81,21 @@ def test_wardrobe_samples_get_their_true_labels_and_make_outfits():
 
 def test_example_wardrobe_is_balanced_and_outfits_build_around_a_garment():
     examples = services.list_example_wardrobe()
-    tops = [e for e in examples if e.category in ("t-shirt", "shirt", "sweater")]
-    bottoms = [e for e in examples if e.category in ("pants", "shorts", "skirt")]
-    assert len(examples) == 28 and len(tops) == len(bottoms) == 12
+    assert len(examples) == 14
+    for gender in ("women", "men"):
+        garments = [e for e in examples if e.gender == gender]
+        assert len(garments) == 7
+        assert any(e.category in ("t-shirt", "shirt", "sweater") for e in garments)
+        assert any(e.category in ("pants", "shorts", "skirt") for e in garments)
+    folder = services.EXAMPLE_WARDROBE_DIR
+    entries = json.loads((folder / "items.json").read_text(encoding="utf-8"))
+    assert {e["file"] for e in entries} == {p.name for p in folder.glob("*.jpg")}
+    assert not list(folder.glob("product_*.jpg"))
+    assert (folder / "CREDITS.md").exists()
+    assert all(e["labelled_by"] == "manual" and e["photographer"] and
+               e["license"] in ("Pexels License", "Unsplash License") and
+               e["source_url"].startswith(("https://www.pexels.com/", "https://unsplash.com/"))
+               for e in entries)
     app = run("views/wardrobe.py")
     next(b for b in app.button if b.label == "Add our sample photos").click().run()
     next(b for b in app.button if b.label == "Add example wardrobe").click().run()

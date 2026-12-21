@@ -68,3 +68,19 @@ def test_outfits_never_mix_gender_including_anchors_and_jackets(gender):
                 assert genders <= {gender, "unisex"}
             if anchor:
                 assert anchor.id in {i.id for i in outfit.items}
+
+
+@pytest.mark.parametrize("kind", ["memory", "sqlite"])
+def test_clear_wardrobe(tmp_path, kind):
+    store = InMemoryStore() if kind == "memory" else SQLiteStore(tmp_path / "w.db")
+    for gender in ("men", "women", "unisex"):
+        store.add(garment("shirt", gender))
+    store.clear()
+    assert len(store) == 0
+    assert store.list() == []
+    store.clear()
+    if kind == "sqlite":
+        store = SQLiteStore(tmp_path / "w.db")
+        assert store.list() == []
+    store.add(garment("pants", "men"))
+    assert len(store) == 1

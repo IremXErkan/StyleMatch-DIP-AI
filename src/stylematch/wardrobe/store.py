@@ -2,7 +2,7 @@
 
 Contract for the teammate who writes the SQLite store:
 
-* Implement the ``WardrobeStore`` protocol (``add``, ``list``, ``remove``).
+* Implement the ``WardrobeStore`` protocol (``add``, ``list``, ``remove``, ``clear``).
 * ``add`` stores a copy of the item and returns its id (use ``item.id``).
 * ``list(**filters)`` supports the keyword filters ``category``, ``pattern``,
   ``color`` (a color name such as ``"navy"``, matched against all dominant
@@ -56,6 +56,7 @@ class WardrobeStore(Protocol):
     def add(self, item: WardrobeItem) -> str: ...
     def list(self, **filters) -> list[WardrobeItem]: ...
     def remove(self, item_id: str) -> None: ...
+    def clear(self) -> None: ...
 
 
 def matches(item: WardrobeItem, category: str | None = None, pattern: str | None = None,
@@ -95,6 +96,9 @@ class InMemoryStore:
 
     def remove(self, item_id: str) -> None:
         self._items.pop(item_id, None)
+
+    def clear(self) -> None:
+        self._items.clear()
 
     def __len__(self) -> int:
         return len(self._items)

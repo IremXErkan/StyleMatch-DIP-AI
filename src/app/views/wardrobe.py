@@ -86,6 +86,21 @@ def confirm_remove(item: WardrobeItem) -> None:
             st.rerun()
 
 
+@st.dialog("Clear wardrobe?", width="small")
+def confirm_clear() -> None:
+    store = state.wardrobe()
+    st.write(f"Delete all {len(store.list())} garments? This cannot be undone.")
+    with st.container(horizontal=True, horizontal_alignment="right"):
+        if st.button("Cancel", key="clear-cancel"):
+            st.rerun()
+        if st.button("Delete all", type="primary", key="clear-ok"):
+            store.clear()
+            _clear_filters()
+            st.session_state.pop("outfit-anchor", None)
+            st.toast("Wardrobe cleared", icon=":material/delete:")
+            st.rerun()
+
+
 def garment_card(item: WardrobeItem) -> None:
     with theme.card(f"row-item-{item.id}", gap="small"):
         if item.colors:
@@ -126,6 +141,7 @@ if not everything:
                    "photos to try the filters and outfits.", key="wardrobe-empty",
                    action=("Analyze a garment", _go_analyze),
                    secondary=("Add our sample photos", _add_samples))
+    st.button("Add example wardrobe", icon=":material/checkroom:", on_click=_add_examples)
     st.stop()
 
 colors = sorted({c.name for item in everything for c in item.colors})
@@ -147,8 +163,10 @@ with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
                   on_click=_add_samples, width="stretch",
                   help="Our 21 photos, with their true garment type and pattern")
         st.button("Add example wardrobe", icon=":material/checkroom:", on_click=_add_examples,
-                  width="stretch", help="28 product photos (12 tops, 12 bottoms, 4 jackets) "
-                                        "from the Fashion Product Images test split")
+                  width="stretch", help="Modern free-licensed photos with manually labelled garment types, "
+                                        "patterns and genders")
+        if st.button("Clear wardrobe", icon=":material/delete:", width="stretch"):
+            confirm_clear()
 gender = st.radio("Wardrobe", ["all", "women", "men"], horizontal=True,
                   format_func=str.capitalize, key="wardrobe-gender")
 color = st.pills("Color", colors, key="wardrobe-color", format_func=str.capitalize)

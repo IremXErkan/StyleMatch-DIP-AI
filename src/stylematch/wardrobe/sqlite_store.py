@@ -99,6 +99,10 @@ class SQLiteStore:
         with closing(self._connect()) as con, con:
             con.execute("DELETE FROM items WHERE id = ?", (item_id,))
 
+    def clear(self) -> None:
+        with closing(self._connect()) as con, con:
+            con.execute("DELETE FROM items")
+
     def __len__(self) -> int:
         with closing(self._connect()) as con:
             return con.execute("SELECT COUNT(*) FROM items").fetchone()[0]

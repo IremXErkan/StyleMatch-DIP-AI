@@ -652,9 +652,5 @@ def list_samples(folder: Path = SAMPLES_DIR, manifest_name: str = "samples.json"
 
 
 def list_example_wardrobe(folder: Path = EXAMPLE_WARDROBE_DIR) -> list[Sample]:
-    """Product photos for a fuller demo wardrobe, described in ``items.json``.
-
-    They come from the test split of the Fashion Product Images dataset (never seen in
-    training) and carry the dataset's labels.
-    """
+    """Free-licensed garment photos with manual labels in ``items.json``."""
     return list_samples(folder, "items.json")

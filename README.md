@@ -85,13 +85,13 @@ Both wardrobe buttons store the **true** garment type and pattern from the photo
 a wrong guess (a shirt taken for a jacket, a tank top taken for pants) produced outfits
 with two tops and no bottom. Garments added from the Analyze page still use the model.
 
-`src/app/assets/example_wardrobe/` holds 28 product photos for a fuller demo wardrobe:
-12 tops (4 t-shirts, 4 shirts, 4 sweaters), 12 bottoms (5 pants, 4 shorts, 3 skirts) and
-4 jackets, picked by hand for varied colors from the **test split** of the Fashion
-Product Images dataset (Kaggle, via the Hugging Face copy used for CNN v2), so the model
-never saw them in training. Category and pattern come from the dataset (`items.json`);
-for 5 photos without a pattern label we set "solid" by eye (`labelled_by`). The photos
-show no white sheet, so their colors are measured without a reference.
+`src/app/assets/example_wardrobe/` holds 14 modern garment photos (7 women, 7 men)
+from Pexels and Unsplash under their free licenses. Category, pattern and gender
+are manually assigned in `items.json`; photo links, photographers and licenses
+are listed in `CREDITS.md`. The original 21 sample photos remain separate.
+The new example photos do not contain a white reference sheet, so their colors
+are measured without one. Use **Clear wardrobe** and confirm to remove all saved
+garments before adding the new examples, if you no longer need the saved items.
 
 **Design.** "Swatch book": the app measures true color, so the interface is a neutral
 swatch book and the garments' own colors are the only strong colors on screen.
