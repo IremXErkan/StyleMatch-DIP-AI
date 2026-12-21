@@ -673,5 +673,5 @@ def list_samples(folder: Path = SAMPLES_DIR, manifest_name: str = "samples.json"
 
 
 def list_example_wardrobe(folder: Path = EXAMPLE_WARDROBE_DIR) -> list[Sample]:
-    """Free-licensed garment photos with manual labels in ``items.json``."""
+    """Example garment photos with known labels and sources in ``items.json``."""
     return list_samples(folder, "items.json")

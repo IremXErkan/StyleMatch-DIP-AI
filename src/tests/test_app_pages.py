@@ -81,21 +81,33 @@ def test_wardrobe_samples_get_their_true_labels_and_make_outfits():
 
 def test_example_wardrobe_is_balanced_and_outfits_build_around_a_garment():
     examples = services.list_example_wardrobe()
-    assert len(examples) == 14
+    assert len(examples) == 19
+    assert {gender: sum(e.gender == gender for e in examples)
+            for gender in ("women", "men", "unisex")} == {"women": 6, "men": 8, "unisex": 5}
     for gender in ("women", "men"):
-        garments = [e for e in examples if e.gender == gender]
-        assert len(garments) == 7
+        garments = [e for e in examples if e.gender in (gender, "unisex")]
         assert any(e.category in ("t-shirt", "shirt", "sweater") for e in garments)
         assert any(e.category in ("pants", "shorts", "skirt") for e in garments)
     folder = services.EXAMPLE_WARDROBE_DIR
     entries = json.loads((folder / "items.json").read_text(encoding="utf-8"))
     assert {e["file"] for e in entries} == {p.name for p in folder.glob("*.jpg")}
-    assert not list(folder.glob("product_*.jpg"))
     assert (folder / "CREDITS.md").exists()
+    restored = [e for e in entries if e.get("source_type") == "original_dataset"]
+    assert {e["key"] for e in restored} == {
+        "product_29171", "product_13340", "product_22626", "product_15333",
+        "product_14752", "product_12590", "product_31111", "product_13248",
+        "product_9532", "product_13300"
+    }
+    assert all(e["labelled_by"] in ("dataset", "us (pattern)") and
+               e["source_url"] == "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small" and
+               e["license"] == "Individual photo rights not independently verified"
+               for e in restored)
+    licensed = [e for e in entries if e.get("source_type") != "original_dataset"]
+    assert len(licensed) == 9
     assert all(e["labelled_by"] == "manual" and e["photographer"] and
                e["license"] in ("Pexels License", "Unsplash License") and
                e["source_url"].startswith(("https://www.pexels.com/", "https://unsplash.com/"))
-               for e in entries)
+               for e in licensed)
     app = run("views/wardrobe.py")
     next(b for b in app.button if b.label == "Add our sample photos").click().run()
     next(b for b in app.button if b.label == "Add example wardrobe").click().run()

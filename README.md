@@ -85,10 +85,13 @@ Both wardrobe buttons store the **true** garment type and pattern from the photo
 a wrong guess (a shirt taken for a jacket, a tank top taken for pants) produced outfits
 with two tops and no bottom. Garments added from the Analyze page still use the model.
 
-`src/app/assets/example_wardrobe/` holds 14 modern garment photos (7 women, 7 men)
-from Pexels and Unsplash under their free licenses. Category, pattern and gender
-are manually assigned in `items.json`; photo links, photographers and licenses
-are listed in `CREDITS.md`. The original 21 sample photos remain separate.
+`src/app/assets/example_wardrobe/` holds 19 garment photos (6 women, 8 men,
+5 unisex). Nine are from Pexels and Unsplash; ten are restored from the original
+Fashion Product Images test-split examples for this academic demo. Category,
+pattern, gender and label provenance are recorded in `items.json`; source and
+license information is in `CREDITS.md`. The rights of individual restored
+dataset photos have not been independently verified. The original 21 sample
+photos remain separate.
 The new example photos do not contain a white reference sheet, so their colors
 are measured without one. Use **Clear wardrobe** and confirm to remove all saved
 garments before adding the new examples, if you no longer need the saved items.

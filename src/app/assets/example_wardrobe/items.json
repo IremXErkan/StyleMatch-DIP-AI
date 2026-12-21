@@ -39,17 +39,17 @@
     "license": "Pexels License"
   },
   {
-    "key": "ex_sweater_1",
-    "file": "ex_sweater_1.jpg",
-    "title": "Black cropped sweater",
-    "caption": "Black cropped sweater",
+    "key": "product_22626",
+    "file": "product_22626.jpg",
+    "title": "Charcoal sweater",
+    "caption": "Charcoal sweater, Fashion Product Images test split (sweater, solid)",
     "category": "sweater",
     "pattern": "solid",
-    "gender": "women",
-    "labelled_by": "manual",
-    "source_url": "https://www.pexels.com/photo/pullover-on-hang-in-simple-room-6046230/",
-    "photographer": "Skylar Kang",
-    "license": "Pexels License"
+    "labelled_by": "dataset",
+    "gender": "unisex",
+    "source_url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "source_type": "original_dataset",
+    "license": "Individual photo rights not independently verified"
   },
   {
     "key": "ex_pants_1",
@@ -65,30 +65,30 @@
     "license": "Pexels License"
   },
   {
-    "key": "ex_dress_1",
-    "file": "ex_dress_1.jpg",
-    "title": "Swirl print dress",
-    "caption": "Swirl print dress",
-    "category": "dress",
-    "pattern": "printed",
+    "key": "product_29171",
+    "file": "product_29171.jpg",
+    "title": "Denim tiered skirt",
+    "caption": "Denim tiered skirt, Fashion Product Images test split (skirt, solid)",
+    "category": "skirt",
+    "pattern": "solid",
+    "labelled_by": "us (pattern)",
     "gender": "women",
-    "labelled_by": "manual",
-    "source_url": "https://www.pexels.com/photo/a-spaghetti-black-and-white-dress-hanging-on-a-wooden-hanger-14513896/",
-    "photographer": "Marcelo Verfe",
-    "license": "Pexels License"
+    "source_url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "source_type": "original_dataset",
+    "license": "Individual photo rights not independently verified"
   },
   {
-    "key": "ex_jacket_1",
-    "file": "ex_jacket_1.jpg",
-    "title": "Black leather jacket",
-    "caption": "Black leather jacket",
-    "category": "jacket",
+    "key": "product_13340",
+    "file": "product_13340.jpg",
+    "title": "Black mini skirt",
+    "caption": "Black mini skirt, Fashion Product Images test split (skirt, solid)",
+    "category": "skirt",
     "pattern": "solid",
+    "labelled_by": "dataset",
     "gender": "women",
-    "labelled_by": "manual",
-    "source_url": "https://unsplash.com/photos/a-black-leather-jacket-laying-on-top-of-a-bed-YehJ089r0uY",
-    "photographer": "Anna Evans",
-    "license": "Unsplash License"
+    "source_url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "source_type": "original_dataset",
+    "license": "Individual photo rights not independently verified"
   },
   {
     "key": "ex_t-shirt_3",
@@ -130,17 +130,17 @@
     "license": "Pexels License"
   },
   {
-    "key": "ex_shirt_2",
-    "file": "ex_shirt_2.jpg",
-    "title": "Light blue button-up",
-    "caption": "Light blue button-up",
+    "key": "product_14752",
+    "file": "product_14752.jpg",
+    "title": "White dress shirt",
+    "caption": "White dress shirt, Fashion Product Images test split (shirt, solid)",
     "category": "shirt",
     "pattern": "solid",
+    "labelled_by": "dataset",
     "gender": "men",
-    "labelled_by": "manual",
-    "source_url": "https://www.pexels.com/photo/blue-button-up-shirt-hanging-on-white-metal-bar-9558723/",
-    "photographer": "MART PRODUCTION",
-    "license": "Pexels License"
+    "source_url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "source_type": "original_dataset",
+    "license": "Individual photo rights not independently verified"
   },
   {
     "key": "ex_pants_2",
@@ -169,16 +169,81 @@
     "license": "Pexels License"
   },
   {
-    "key": "ex_jacket_3",
-    "file": "ex_jacket_3.jpg",
-    "title": "Black tailored blazer",
-    "caption": "Black tailored blazer",
+    "key": "product_15333",
+    "file": "product_15333.jpg",
+    "title": "Navy sports shorts",
+    "caption": "Navy sports shorts, Fashion Product Images test split (shorts, solid)",
+    "category": "shorts",
+    "pattern": "solid",
+    "labelled_by": "dataset",
+    "gender": "men",
+    "source_url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "source_type": "original_dataset",
+    "license": "Individual photo rights not independently verified"
+  },
+  {
+    "key": "product_12590",
+    "file": "product_12590.jpg",
+    "title": "White printed tee",
+    "caption": "White printed tee, Fashion Product Images test split (t-shirt, printed)",
+    "category": "t-shirt",
+    "pattern": "printed",
+    "labelled_by": "dataset",
+    "gender": "unisex",
+    "source_url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "source_type": "original_dataset",
+    "license": "Individual photo rights not independently verified"
+  },
+  {
+    "key": "product_31111",
+    "file": "product_31111.jpg",
+    "title": "Navy jeans",
+    "caption": "Navy jeans, Fashion Product Images test split (pants, solid)",
+    "category": "pants",
+    "pattern": "solid",
+    "labelled_by": "dataset",
+    "gender": "unisex",
+    "source_url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "source_type": "original_dataset",
+    "license": "Individual photo rights not independently verified"
+  },
+  {
+    "key": "product_13248",
+    "file": "product_13248.jpg",
+    "title": "Black trousers",
+    "caption": "Black trousers, Fashion Product Images test split (pants, solid)",
+    "category": "pants",
+    "pattern": "solid",
+    "labelled_by": "dataset",
+    "gender": "unisex",
+    "source_url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "source_type": "original_dataset",
+    "license": "Individual photo rights not independently verified"
+  },
+  {
+    "key": "product_9532",
+    "file": "product_9532.jpg",
+    "title": "Orange windbreaker",
+    "caption": "Orange windbreaker, Fashion Product Images test split (jacket, solid)",
     "category": "jacket",
     "pattern": "solid",
+    "labelled_by": "us (pattern)",
+    "gender": "unisex",
+    "source_url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "source_type": "original_dataset",
+    "license": "Individual photo rights not independently verified"
+  },
+  {
+    "key": "product_13300",
+    "file": "product_13300.jpg",
+    "title": "Beige shorts",
+    "caption": "Beige shorts, Fashion Product Images test split (shorts, solid)",
+    "category": "shorts",
+    "pattern": "solid",
+    "labelled_by": "dataset",
     "gender": "men",
-    "labelled_by": "manual",
-    "source_url": "https://unsplash.com/photos/black-suit-jacket-on-white-plastic-clothes-hanger-VsCBt8j-qg4",
-    "photographer": "Victoria Priessnitz",
-    "license": "Unsplash License"
+    "source_url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
+    "source_type": "original_dataset",
+    "license": "Individual photo rights not independently verified"
   }
 ]
