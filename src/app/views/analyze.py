@@ -219,6 +219,42 @@ def result_panel(a: services.Analysis, source: state.PhotoSource) -> None:
             st.page_link("views/wardrobe.py", label="Open wardrobe")
 
 
+GRADCAM_CAPTION = "Red = regions that drove the prediction most; blue = regions it ignored."
+GRADCAM_TITLES = {"category": "Category", "pattern": "Pattern"}
+
+
+def model_attention(source: state.PhotoSource, settings: services.Settings) -> None:
+    """Grad-CAM overlays, computed only while the section is open."""
+    section = st.expander("Where the model looked", icon=":material/visibility:",
+                          key="gradcam-open", on_change="rerun")
+    with section:
+        if not section.open:
+            return
+        with st.spinner("Computing the heat maps…"):
+            result = services.explain_bytes(source.data, settings)
+        if result is None:
+            st.html('<div class="sm-callout neutral"><span class="ic" aria-hidden="true">'
+                    'model_training</span><div><b>Model coming soon</b><br><span '
+                    'class="sm-muted">The heat maps need the trained category and pattern '
+                    'models.</span></div></div>')
+            return
+        cols = st.columns(4, gap="medium")
+        for col, task in zip(cols, GRADCAM_TITLES):
+            e = result.get(task)
+            with col:
+                if e is None:
+                    st.html(f'<p class="sm-muted">{GRADCAM_TITLES[task]}: '
+                            'not available yet</p>')
+                    continue
+                st.html(f'<p><b>{GRADCAM_TITLES[task]}:</b> <span style="text-transform:'
+                        f'capitalize">{escape(e.label)}</span> '
+                        f'<span class="sm-muted">({e.confidence:.0%})</span></p>')
+                st.image(services.to_rgb(e.overlay), width="stretch")
+                if e.attention is not None:
+                    st.caption(f"Attention on garment: {e.attention:.0%}")
+        st.caption(GRADCAM_CAPTION)
+
+
 def technical_details(a: services.Analysis) -> None:
     with st.expander("Technical details", icon=":material/data_object:"):
         colors, hist, timing = st.tabs(["Color values", "HSV histogram", "Processing time"])
@@ -299,4 +335,5 @@ colors_col, compare_col, side_col = st.columns(3, gap="medium")
 color_results(analysis, colors_col, compare_col)
 with side_col:
     result_panel(analysis, source)
+model_attention(source, settings)
 technical_details(analysis)

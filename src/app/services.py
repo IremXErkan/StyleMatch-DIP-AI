@@ -30,6 +30,7 @@ if str(SRC) not in sys.path:
 
 from stylematch.analysis.color import (DominantColor, delta_e,  # noqa: E402
                                        dominant_colors, hsv_histogram, name_color)
+from stylematch.classification.gradcam import Explanation, explain  # noqa: E402
 from stylematch.classification.predict import Prediction, predict  # noqa: E402
 from stylematch.conditions import all_lighting_conditions  # noqa: E402
 from stylematch.evaluation.color_ablation import (CorrectionConfig,  # noqa: E402
@@ -474,6 +475,26 @@ def analyze_bytes(data: bytes, settings: Settings,
 
 def is_cached(data: bytes, settings: Settings) -> bool:
     return (image_hash(data), settings) in _caches()["analysis"]
+
+
+@st.cache_resource(show_spinner=False)
+def _explanation_cache() -> LRUCache:
+    return LRUCache(24)
+
+
+def explain_bytes(data: bytes, settings: Settings) -> dict[str, Explanation] | None:
+    """Grad-CAM for both classifiers, cached by image hash and settings.
+
+    Uses the image and mask of the (cached) analysis, so it explains exactly the
+    prediction shown on the page. None when no model is available.
+    """
+    cache, key = _explanation_cache(), (image_hash(data), settings)
+    if key in cache:
+        return cache.get(key)
+    a = analyze_bytes(data, settings)
+    result = explain(a.image, a.mask)
+    cache.put(key, result)
+    return result
 
 
 # ---------------------------------------------------------------------------

@@ -410,6 +410,32 @@ only) was right for 11/20: Fashionpedia shows garments worn by people, our photo
 them flat or hanging (trousers were called shorts, tops jacket or sweater). Version 2
 (with product photos) gets 14/20; jeans on a hanger are still called shorts.
 
+### Explaining the predictions (Grad-CAM)
+
+```bash
+python src/experiments/gradcam_figures.py    # about a minute; needs the real photos and both CNNs
+```
+
+Grad-CAM (Selvaraju et al., 2017) shows which parts of the garment crop drove a CNN
+prediction: the activation maps of the last convolutional block (`layer4`) are weighted
+by the gradient of the class score, and the positive part is drawn as a heat map (red =
+drove the prediction most, blue = ignored). It is written by hand with PyTorch hooks in
+`src/stylematch/classification/gradcam.py`, on exactly the input `predict` uses. The
+Analyze page shows it for both models under "Where the model looked", computed only when
+that section is opened.
+
+The script runs the Analyze pipeline on the 20 real photos and writes
+[`reports/tables/gradcam_attention.md`](reports/tables/gradcam_attention.md) (and `.csv`):
+for each photo the share of each heat map that falls inside the garment mask, and the
+mean for photos whose category was predicted right or wrong. The figure shows three photos
+with a wrong category (`sura_4`, `extra_1`, `sura_1`) and five with the right one.
+
+![Grad-CAM on our real photos](reports/figures/gradcam_real_photos.png)
+
+Selvaraju, R. R., Cogswell, M., Das, A., Vedantam, R., Parikh, D., & Batra, D. (2017).
+Grad-CAM: Visual explanations from deep networks via gradient-based localization.
+ICCV, 618–626.
+
 ## Training the CNNs
 
 All Colab steps (dataset building from Fashionpedia and Fashion Product Images, training,

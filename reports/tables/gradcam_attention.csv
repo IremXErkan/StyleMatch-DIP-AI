@@ -1,0 +1,21 @@
+file,description,true_category,pred_category,category_conf,category_correct,category_attention,true_pattern,pred_pattern,pattern_conf,pattern_attention
+asli_1.png,gray sweatshirt (small logo),t-shirt,t-shirt,0.69,True,0.835,solid,solid,0.48,0.819
+asli_2.png,black sweatshirt with a large print,t-shirt,t-shirt,0.85,True,0.857,printed,printed,1.0,0.841
+asli_3.png,white trousers lying diagonally,pants,pants,0.32,True,0.654,solid,solid,0.85,0.679
+asli_4.png,beige trousers,pants,pants,0.42,True,0.736,solid,solid,0.73,0.756
+asli_5.png,striped t-shirt,t-shirt,t-shirt,0.92,True,0.733,striped,striped,0.99,0.845
+asli_6.png,leopard print camisole (pattern not in our classes),t-shirt,skirt,0.55,False,0.851,,dotted,0.52,0.805
+asli_7.png,yellow strappy crop top,t-shirt,t-shirt,0.43,True,0.787,solid,solid,0.98,0.727
+asli_8.png,black skort,skirt,skirt,0.64,True,0.807,solid,solid,0.64,0.824
+asli_9.png,black ribbed t-shirt,t-shirt,t-shirt,0.97,True,0.791,solid,solid,0.45,0.689
+asli_10.png,gray pleated skirt,skirt,skirt,0.47,True,0.881,solid,checked,0.98,0.788
+sura_1.png,jeans on a hanger,pants,shorts,0.49,False,0.757,solid,solid,1.0,0.804
+sura_2.png,navy half-zip sweater on a hanger,sweater,sweater,0.53,True,0.732,solid,solid,1.0,0.673
+sura_3.png,striped sweater on a hanger,sweater,t-shirt,0.63,False,0.733,striped,striped,1.0,0.65
+sura_4.png,denim dress on a hanger,dress,sweater,0.62,False,0.899,solid,floral,0.66,0.895
+sura_5.png,brown long-sleeve top on a hanger,t-shirt,t-shirt,0.91,True,0.735,solid,solid,1.0,0.733
+extra_1.png,khaki tank top with rhinestones,t-shirt,pants,0.57,False,0.884,solid,solid,0.69,0.711
+extra_2.png,striped tank top,t-shirt,t-shirt,0.41,True,0.804,striped,striped,0.97,0.785
+extra_3.png,burgundy checked shirt,shirt,shirt,0.78,True,0.837,checked,checked,1.0,0.774
+extra_4.png,white grid shirt,shirt,jacket,0.4,False,0.832,checked,striped,0.79,0.872
+extra_5.png,denim skirt with a belt,skirt,skirt,0.88,True,0.767,solid,checked,0.47,0.414
