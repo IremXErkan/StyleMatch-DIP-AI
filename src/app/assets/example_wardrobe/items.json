@@ -245,5 +245,57 @@
     "source_url": "https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small",
     "source_type": "original_dataset",
     "license": "Individual photo rights not independently verified"
+  },
+  {
+    "key": "ex_shorts_1",
+    "file": "ex_shorts_1.jpg",
+    "title": "Light blue denim shorts",
+    "caption": "Light blue denim shorts",
+    "category": "shorts",
+    "pattern": "solid",
+    "gender": "women",
+    "labelled_by": "manual",
+    "source_url": "https://www.pexels.com/photo/blue-denim-shorts-on-white-background-4554337/",
+    "photographer": "Engin Akyurt",
+    "license": "Pexels License"
+  },
+  {
+    "key": "ex_sweater_2",
+    "file": "ex_sweater_2.jpg",
+    "title": "Red knit cardigan",
+    "caption": "Red knit cardigan",
+    "category": "sweater",
+    "pattern": "solid",
+    "gender": "women",
+    "labelled_by": "manual",
+    "source_url": "https://www.pexels.com/photo/bright-red-knit-cardigan-on-hanger-display-36129313/",
+    "photographer": "Polina Chistyakova",
+    "license": "Pexels License"
+  },
+  {
+    "key": "ex_jacket_4",
+    "file": "ex_jacket_4.jpg",
+    "title": "Black zip leather jacket",
+    "caption": "Black zip leather jacket (cropped from source photo)",
+    "category": "jacket",
+    "pattern": "solid",
+    "gender": "women",
+    "labelled_by": "manual",
+    "source_url": "https://www.pexels.com/photo/modern-black-leather-jacket-on-white-background-6044143/",
+    "photographer": "Skylar Kang",
+    "license": "Pexels License"
+  },
+  {
+    "key": "ex_dress_2",
+    "file": "ex_dress_2.jpg",
+    "title": "Red floral casual dress",
+    "caption": "Red floral casual dress",
+    "category": "dress",
+    "pattern": "floral",
+    "gender": "women",
+    "labelled_by": "manual",
+    "source_url": "https://www.pexels.com/photo/red-floral-dress-on-a-hanger-19895983/",
+    "photographer": "Marcelo Verfe",
+    "license": "Pexels License"
   }
 ]

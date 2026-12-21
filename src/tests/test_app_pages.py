@@ -81,9 +81,9 @@ def test_wardrobe_samples_get_their_true_labels_and_make_outfits():
 
 def test_example_wardrobe_is_balanced_and_outfits_build_around_a_garment():
     examples = services.list_example_wardrobe()
-    assert len(examples) == 19
+    assert len(examples) == 23
     assert {gender: sum(e.gender == gender for e in examples)
-            for gender in ("women", "men", "unisex")} == {"women": 6, "men": 8, "unisex": 5}
+            for gender in ("women", "men", "unisex")} == {"women": 10, "men": 8, "unisex": 5}
     for gender in ("women", "men"):
         garments = [e for e in examples if e.gender in (gender, "unisex")]
         assert any(e.category in ("t-shirt", "shirt", "sweater") for e in garments)
@@ -103,7 +103,7 @@ def test_example_wardrobe_is_balanced_and_outfits_build_around_a_garment():
                e["license"] == "Individual photo rights not independently verified"
                for e in restored)
     licensed = [e for e in entries if e.get("source_type") != "original_dataset"]
-    assert len(licensed) == 9
+    assert len(licensed) == 13
     assert all(e["labelled_by"] == "manual" and e["photographer"] and
                e["license"] in ("Pexels License", "Unsplash License") and
                e["source_url"].startswith(("https://www.pexels.com/", "https://unsplash.com/"))

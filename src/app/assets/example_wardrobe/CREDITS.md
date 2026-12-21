@@ -1,6 +1,6 @@
 # Example wardrobe photo credits
 
-Nine photos are from Pexels or Unsplash under their respective licenses. Two are cropped to isolate the garment; all are resized. Ten product photos are restored from the original StyleMatch example wardrobe (Fashion Product Images test split) for the academic demo. Their individual photo rights have not been independently verified; verify them before wider redistribution. Styling labels are recorded in items.json.
+Thirteen photos are from Pexels or Unsplash under their respective licenses. Three are cropped to isolate the garment; all are resized. Ten product photos are restored from the original StyleMatch example wardrobe (Fashion Product Images test split) for the academic demo. Their individual photo rights have not been independently verified; verify them before wider redistribution. Styling labels are recorded in items.json.
 
 | File | Photographer / source | Photo / dataset | License |
 | --- | --- | --- | --- |
@@ -23,3 +23,7 @@ Nine photos are from Pexels or Unsplash under their respective licenses. Two are
 | product_13248.jpg | Fashion Product Images / original example wardrobe | [Dataset](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small) | Individual photo rights not independently verified |
 | product_9532.jpg | Fashion Product Images / original example wardrobe | [Dataset](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small) | Individual photo rights not independently verified |
 | product_13300.jpg | Fashion Product Images / original example wardrobe | [Dataset](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small) | Individual photo rights not independently verified |
+| ex_shorts_1.jpg | Engin Akyurt | [Photo](https://www.pexels.com/photo/blue-denim-shorts-on-white-background-4554337/) | [Pexels License](https://www.pexels.com/license/) |
+| ex_sweater_2.jpg | Polina Chistyakova | [Photo](https://www.pexels.com/photo/bright-red-knit-cardigan-on-hanger-display-36129313/) | [Pexels License](https://www.pexels.com/license/) |
+| ex_jacket_4.jpg | Skylar Kang | [Photo](https://www.pexels.com/photo/modern-black-leather-jacket-on-white-background-6044143/) | [Pexels License](https://www.pexels.com/license/) |
+| ex_dress_2.jpg | Marcelo Verfe | [Photo](https://www.pexels.com/photo/red-floral-dress-on-a-hanger-19895983/) | [Pexels License](https://www.pexels.com/license/) |

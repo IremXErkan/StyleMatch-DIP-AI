@@ -85,8 +85,8 @@ Both wardrobe buttons store the **true** garment type and pattern from the photo
 a wrong guess (a shirt taken for a jacket, a tank top taken for pants) produced outfits
 with two tops and no bottom. Garments added from the Analyze page still use the model.
 
-`src/app/assets/example_wardrobe/` holds 19 garment photos (6 women, 8 men,
-5 unisex). Nine are from Pexels and Unsplash; ten are restored from the original
+`src/app/assets/example_wardrobe/` holds 23 garment photos (10 women, 8 men,
+5 unisex). Thirteen are from Pexels and Unsplash; ten are restored from the original
 Fashion Product Images test-split examples for this academic demo. Category,
 pattern, gender and label provenance are recorded in `items.json`; source and
 license information is in `CREDITS.md`. The rights of individual restored
