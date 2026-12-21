@@ -15,7 +15,7 @@ import theme
 from components.settings_panel import settings_popover
 
 log = logging.getLogger("stylematch.app")
-DEFAULT_SAMPLE = "extra_3"          # a clear color: easy to see the drift
+DEFAULT_SAMPLE = "asli_7"          # a clear color: easy to see the drift
 
 
 def verdict(delta: float) -> str:

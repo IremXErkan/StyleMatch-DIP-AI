@@ -9,7 +9,7 @@ import services
 import state
 import theme
 
-HERO_SAMPLE = "extra_3"            # strong color, a clear correction, a confident model
+HERO_SAMPLE = "asli_7"           # strong color, a clear correction, a confident model
 
 
 def _start_with_sample() -> None:
