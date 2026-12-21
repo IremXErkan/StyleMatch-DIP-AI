@@ -102,3 +102,21 @@ def test_wardrobe_is_kept_after_restarting_the_app():
     restarted = run("views/wardrobe.py")                    # new session, same database
     assert not restarted.exception
     assert len(restarted.session_state["wardrobe"]) == 1
+
+
+def test_grad_cam_section_runs_only_when_opened(monkeypatch):
+    calls = []
+    real = services.explain_bytes
+    monkeypatch.setattr(services, "explain_bytes",
+                        lambda *a: calls.append(1) or real(*a))
+    app = run("views/analyze.py")
+    app.button(key="sample-extra_3").click().run()
+    assert not app.exception
+    assert any(e.label == "Where the model looked" for e in app.expander)
+    assert not calls
+    app.session_state["gradcam-open"] = True
+    app.run()
+    assert not app.exception
+    assert calls
+    texts = " ".join(h.proto.body for h in app.get("html"))
+    assert "heat maps need the trained" in texts      # no models in the tests

@@ -92,3 +92,19 @@ def test_segmentation_comparison_makes_the_sample_first(tmp_path, monkeypatch):
     (tmp_path / "seg_raw.csv").write_text("id\n")
     assert run_all.segmentation_steps(quick=True)[0].args == [
         "segmentation_comparison.py", "--figures-only"]
+
+
+def test_gradcam_step_needs_photos_and_both_models(tmp_path, monkeypatch):
+    photos, labels = tmp_path / "photos", tmp_path / "real.csv"
+    photos.mkdir()
+    (photos / "one.png").write_bytes(b"x")
+    labels.write_text("file,category,pattern\n")
+    category, pattern = tmp_path / "cat.pt", tmp_path / "pat.pt"
+    monkeypatch.setattr(run_all, "REAL_PHOTOS", photos)
+    monkeypatch.setattr(run_all, "REAL_LABELS", labels)
+    monkeypatch.setattr(run_all, "GRADCAM_MODELS", ((tmp_path / "v2.pt", category), (pattern,)))
+    category.write_bytes(b"x")
+    assert run_all.gradcam_step().args is None
+    pattern.write_bytes(b"x")
+    assert run_all.gradcam_step().args == ["gradcam_figures.py"]
+    assert any(s.name == "Grad-CAM" for s in run_all.plan(quick=True))
