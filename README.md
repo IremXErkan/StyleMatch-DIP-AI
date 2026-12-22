@@ -44,13 +44,110 @@ tests/             unit tests
 
 ## Installation
 
-```bash
+### Prerequisites
+
+- Git
+- Python 3.12 (tested with Python 3.12.10 on macOS ARM64)
+- Internet connection for dependencies, models and datasets
+
+### Clone the repository
+
+~~~bash
 git clone https://github.com/IremXErkan/StyleMatch-DIP-AI.git
 cd StyleMatch-DIP-AI
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+~~~
+
+### macOS / Linux
+
+~~~bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
+~~~
+
+### Windows
+
+Create the virtual environment:
+
+~~~powershell
+py -3.12 -m venv .venv
+~~~
+
+Activate it in PowerShell:
+
+~~~powershell
+.\.venv\Scripts\Activate.ps1
+~~~
+
+Or in Command Prompt:
+
+~~~cmd
+.venv\Scripts\activate.bat
+~~~
+
+Then install dependencies:
+
+~~~bash
+pip install -r requirements.txt
+~~~
+
+### Download the trained models
+
+Download the following three files from the
+[v1.0 release](https://github.com/IremXErkan/StyleMatch-DIP-AI/releases/tag/v1.0)
+and place them inside `models/` without renaming them:
+
+- `category_resnet18.pt`
+- `category_resnet18_v2.pt`
+- `pattern_resnet18.pt`
+
+The U2-Net model is downloaded automatically when required.
+
+### Prepare experiment datasets
+
+The application can be launched without the full experiment datasets.
+To reproduce all experiments, prepare the following files:
+
+| Data | Destination |
+|---|---|
+| Fashionpedia annotations and image ZIP | `data/raw/fashionpedia/` |
+| Extracted `stylematch_data.zip` | `data/processed/stylematch_data/` |
+| Extracted `stylematch_data_v2.zip` | `data/processed/stylematch_data_v2/` |
+| Original labelled garment photos | `data/raw/real_photos/` |
+| Test-condition photos | `data/test_conditions/` |
+
+Fashionpedia download links are provided in
+[data/README.md](data/README.md). Do not extract `val_test2020.zip`.
+
+The two StyleMatch dataset archives and the original photos
+are stored in the team Drive. Access must be provided by the team.
+
+Each extracted StyleMatch dataset directory must contain
+`labels.csv` and the `crops/` folder directly inside it.
+
+The filenames in `data/raw/real_photos/` must match the entries
+in `data/real_photos_labels.csv`. Make sure all 20 original photos
+are available before running the full lighting classification
+experiment. Missing files may cause the experiment to fail.
+
+Some experiments are skipped when their required data is missing.
+
+### Run experiments and tests
+
+~~~bash
+python src/experiments/run_all.py --dry-run
+python src/experiments/run_all.py
+python -m pytest -q src/tests
+~~~
+
+The dry run checks experiment availability but does not guarantee
+that all individual input files are present.
+
+On the first Streamlit launch, the optional email prompt can be
+left blank by pressing Enter.
+
+See [clean installation check](docs/clean_install_check.md)
+for the recorded macOS test results.
 
 ## Run the app
 
