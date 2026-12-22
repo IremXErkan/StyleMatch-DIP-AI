@@ -120,8 +120,8 @@ Fashionpedia download links are provided in
 [data/README.md](data/README.md). Do not extract `val_test2020.zip`.
 
 The two StyleMatch dataset archives (`stylematch_data.zip`,
-`stylematch_data_v2.zip`) and the original labelled photos
-(`real_photos.zip`) are available in the project's
+`stylematch_data_v2.zip`) and the 20 original labelled photos
+(`real_photos/` folder; place it as `data/raw/real_photos/`) are available in the project's
 [Google Drive folder](https://drive.google.com/drive/folders/1Pv1qbyvDBx6SzHZKSKIQmoL3YPDgyeLW).
 `stylematch_data_v2.zip` already contains every image of `stylematch_data.zip`
 (its `source == fashionpedia` rows), so downloading v2 alone is enough for most
