@@ -132,6 +132,25 @@ experiment. Missing files may cause the experiment to fail.
 
 Some experiments are skipped when their required data is missing.
 
+### Installation preflight check
+
+Before launching the application, check its prerequisites:
+
+~~~bash
+python src/check_installation.py
+~~~
+
+To check the additional datasets and labelled photos required
+for the experiments:
+
+~~~bash
+python src/check_installation.py --full
+~~~
+
+The checker reports missing files and dependencies before
+running expensive experiments. The full check returns a
+non-zero exit status when prerequisites are missing.
+
 ### Run experiments and tests
 
 ~~~bash
